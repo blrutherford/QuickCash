@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "281726006601",
+    "project_id": "quickcash-f0692",
+    "storage_bucket": "quickcash-f0692.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:281726006601:android:7098fd04ec41ba38f41698",
+        "android_client_info": {
+          "package_name": "com.dalcs.quickcash"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAWMdzoNW8ktYwJZHb6Jx-d6iiS005rKFU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
