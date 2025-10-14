@@ -1,4 +1,4 @@
-package com.dalcs.quickcash;
+package com.dalcs.quickcash.firebase;
 
 /**
  * This class represents an object in the "users" database and stores a user's email and role
