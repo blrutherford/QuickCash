@@ -1,4 +1,4 @@
-package com.dalcs.quickcash;
+package com.dalcs.quickcash.ui;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -14,15 +14,11 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.auth.FirebaseUser;
-import com.google.firebase.database.DatabaseReference;
-import com.google.firebase.database.FirebaseDatabase;
+import com.dalcs.quickcash.R;
+import com.dalcs.quickcash.firebase.UserCRUD;
 
 public class RegistrationActivity extends AppCompatActivity {
 
-    private FirebaseAuth mAuth;
-    private DatabaseReference mDatabase;
     private Spinner regRoleSpinner;
 
     @Override
@@ -36,10 +32,6 @@ public class RegistrationActivity extends AppCompatActivity {
             return insets;
         });
 
-        //firebase prereqs
-        mAuth = FirebaseAuth.getInstance();
-        mDatabase = FirebaseDatabase.getInstance().getReference();
-
         //set up role choosing spinner
         regRoleSpinner = findViewById(R.id.regRoleSpinner);
         ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(
@@ -52,10 +44,10 @@ public class RegistrationActivity extends AppCompatActivity {
 
         //set up listener for register button
         Button regSubmitButton = findViewById(R.id.regSubmitButton);
-        regSubmitButton.setOnClickListener(v -> registerUser());
+        regSubmitButton.setOnClickListener(v -> checkValidityThenRegister());
     }
 
-    private void registerUser() {
+    private void checkValidityThenRegister() {
 
         //get values from fields
         EditText regEmailEditText = findViewById(R.id.regEmailEditText);
@@ -67,24 +59,18 @@ public class RegistrationActivity extends AppCompatActivity {
         //validate and set-up toast messages for errors here
 
 
-        //if everything seems good, then register user
-        mAuth.createUserWithEmailAndPassword(email, password)
-                .addOnCompleteListener(this, task -> {
-
+        //if everything seems valid, then register user
+        UserCRUD userCRUD = new UserCRUD();
+        userCRUD.registerUser(email, password, role)
+                .addOnCompleteListener(task -> {
                     if (task.isSuccessful()) {
-
-                        //store user and role in the "users" database
-                        String userId = mAuth.getCurrentUser().getUid();
-                        DatabaseReference userRef = FirebaseDatabase.getInstance().getReference("users").child(userId);
-                        userRef.setValue(new User(email, role));
-
-                        //successful toast message
                         Toast.makeText(this, "Registration successful!", Toast.LENGTH_SHORT).show();
 
-                        //redirect to login page when finished
-                        //startActivity(new Intent(this, LoginActivity.class));
-                    }
-                    else {
+                        //redirect to login page upon success
+                        Intent intent = new Intent(RegistrationActivity.this, loginActivity.class);
+                        startActivity(intent);
+                        finish();
+                    } else {
                         Toast.makeText(this, "Registration failed: " + task.getException().getMessage(), Toast.LENGTH_SHORT).show();
                     }
                 });

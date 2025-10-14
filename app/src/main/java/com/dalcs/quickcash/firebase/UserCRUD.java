@@ -1,4 +1,28 @@
 package com.dalcs.quickcash.firebase;
 
-public class userCRUD {
+import com.dalcs.quickcash.util.User;
+import com.google.android.gms.tasks.Task;
+import com.google.firebase.auth.AuthResult;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
+
+public class UserCRUD {
+
+    private final FirebaseAuth mAuth;
+    private final DatabaseReference usersDbRef;
+
+    public UserCRUD() {
+        mAuth = FirebaseAuth.getInstance();
+        usersDbRef = FirebaseDatabase.getInstance().getReference("users");
+    }
+
+    public Task<AuthResult> registerUser(String email, String password, String role) {
+        return mAuth.createUserWithEmailAndPassword(email, password)
+                .addOnSuccessListener(authResult -> {
+                    String uid = authResult.getUser().getUid();
+                    User user = new User(email, role);
+                    usersDbRef.child(uid).setValue(user);
+                });
+    }
 }

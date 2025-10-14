@@ -1,4 +1,4 @@
 package com.dalcs.quickcash.firebase;
 
-public class jobCRUD {
+public class JobCRUD {
 }
