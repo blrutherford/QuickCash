@@ -1,4 +1,4 @@
-package com.dalcs.quickcash;
+package com.dalcs.quickcash.ui;
 
 import android.os.Bundle;
 
@@ -8,7 +8,9 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-public class emailValidation extends AppCompatActivity {
+import com.dalcs.quickcash.R;
+
+public class emailValidationActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
