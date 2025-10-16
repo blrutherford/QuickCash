@@ -1,8 +1,3 @@
 <resources>
     <string name="app_name">QuickCash</string>
-
-    <string-array name="user_roles">
-        <item>Employer</item>
-        <item>Employee</item>
-    </string-array>
 </resources>
