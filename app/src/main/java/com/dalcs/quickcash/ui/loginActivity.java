@@ -4,9 +4,9 @@ package com.dalcs.quickcash.ui;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
-import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -14,13 +14,13 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import com.dalcs.quickcash.MainActivity;
 import com.dalcs.quickcash.R;
+import com.dalcs.quickcash.firebase.UserCRUD;
 import com.google.firebase.auth.FirebaseAuth;
 
 public class loginActivity extends AppCompatActivity {
-    FirebaseAuth auth = FirebaseAuth.getInstance();
 
+    UserCRUD userCRUD = new UserCRUD();
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -36,22 +36,19 @@ public class loginActivity extends AppCompatActivity {
 
     private void handlePage(){
         Button loginBtn = findViewById(R.id.loginBtn);
-        loginBtn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                String email  = ((EditText) findViewById(R.id.etEmail)).getText().toString();
-                String password = ((EditText) findViewById(R.id.etPassword)).getText().toString();
+        loginBtn.setOnClickListener(v -> {
+            String email  = ((EditText) findViewById(R.id.etEmail)).getText().toString();
+            String password = ((EditText) findViewById(R.id.etPassword)).getText().toString();
 
-                if (auth.signInWithEmailAndPassword(email, password).isSuccessful()){
-                    setLongTermLogin();
-                    createToast("Successfully Logged In");
-                    Intent intent = new Intent(loginActivity.this, MainActivity.class);
-                    startActivity(intent);
-                    finish();
-                } else {
-                    createToast("Error Logging In");
-                    loginBtn.setText("");
-                }
+            if (userCRUD.loginWithEmailAndPassword(email, password)){
+                setLongTermLogin();
+                createToast("Successfully Logged In");
+                Intent intent = new Intent(loginActivity.this, MainActivity.class);
+                startActivity(intent);
+                finish();
+            } else {
+                createToast("Error Logging In");
+                loginBtn.setText("");
             }
         });
     }
@@ -59,6 +56,8 @@ public class loginActivity extends AppCompatActivity {
     private void setLongTermLogin(){
         SharedPreferences sharedPreferences = getSharedPreferences("UserPrefs", MODE_PRIVATE);
         SharedPreferences.Editor editor = sharedPreferences.edit();
+        String Uid = UserCRUD.getUserId();
+        editor.putString("Uid", Uid);
         editor.putBoolean("isLoggedIn", true);
         editor.apply();
     }
