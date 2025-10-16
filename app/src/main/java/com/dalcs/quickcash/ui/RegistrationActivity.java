@@ -2,6 +2,7 @@ package com.dalcs.quickcash.ui;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Patterns;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
@@ -17,9 +18,8 @@ import androidx.core.view.WindowInsetsCompat;
 import com.dalcs.quickcash.R;
 import com.dalcs.quickcash.firebase.UserCRUD;
 
-import com.google.firebase.auth.FirebaseAuthException;
 import com.google.firebase.auth.FirebaseAuthUserCollisionException;
-import java.util.regex.Pattern;
+import com.google.firebase.auth.FirebaseAuthWeakPasswordException;
 
 public class RegistrationActivity extends AppCompatActivity {
 
@@ -48,10 +48,10 @@ public class RegistrationActivity extends AppCompatActivity {
 
         //set up listener for register button
         Button regSubmitButton = findViewById(R.id.regSubmitButton);
-        regSubmitButton.setOnClickListener(v -> checkValidityThenRegister());
+        regSubmitButton.setOnClickListener(v -> registerButtonClicked());
     }
 
-    private void checkValidityThenRegister() {
+    private void registerButtonClicked() {
 
         //get values from fields
         EditText regEmailEditText = findViewById(R.id.regEmailEditText);
@@ -60,26 +60,32 @@ public class RegistrationActivity extends AppCompatActivity {
         String password = regPasswordEditText.getText().toString().trim();
         String role = regRoleSpinner.getSelectedItem().toString();
 
-        //validate and set-up toast messages for errors here
-        if (isEmpty(email) || isEmpty(password) || regRoleSpinner.getSelectedItem() == null) {
-            Toast.makeText(this, "Please fill all fields", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        
-        if (!EMAIL_PATTERN.matcher(email).matches()) {
-            Toast.makeText(this, "Invalid email format", Toast.LENGTH_SHORT).show();
+        //local validation and toast messages for errors
+        if (email.isEmpty()) {
+            Toast.makeText(this, "Email is required", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        if ("Select role".equalsIgnoreCase(role)) {
-            Toast.makeText(this, "Please fill all fields", Toast.LENGTH_SHORT).show();
+        if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            Toast.makeText(this, "Please enter a valid email", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        //if everything seems valid, then register user
+        if (password.isEmpty()) {
+            Toast.makeText(this, "Password is required", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (password.length() < 6) {
+            Toast.makeText(this, "Password must be at least 6 characters", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        //local validation passed, attempt to register user
         UserCRUD userCRUD = new UserCRUD();
         userCRUD.registerUser(email, password, role)
                 .addOnCompleteListener(task -> {
+
                     if (task.isSuccessful()) {
                         Toast.makeText(this, "Registration successful!", Toast.LENGTH_SHORT).show();
 
@@ -87,30 +93,20 @@ public class RegistrationActivity extends AppCompatActivity {
                         Intent intent = new Intent(RegistrationActivity.this, loginActivity.class);
                         startActivity(intent);
                         finish();
-                    } else {
-                        Toast.makeText(this, "Registration failed: " + task.getException().getMessage(), Toast.LENGTH_SHORT).show();
+                    }
+                    //get failure reason from firebase
+                    else {
+                        Exception firebaseRegException = task.getException();
+                        if (firebaseRegException instanceof FirebaseAuthUserCollisionException) {
+                            Toast.makeText(this, "Email already in use", Toast.LENGTH_SHORT).show();
+                        }
+                        else if (firebaseRegException instanceof FirebaseAuthWeakPasswordException) {
+                            Toast.makeText(this, "Weak password: " + ((FirebaseAuthWeakPasswordException) firebaseRegException).getReason(), Toast.LENGTH_SHORT).show();
+                        }
+                        else {
+                            Toast.makeText(this, "Registration failed: " + firebaseRegException.getMessage(), Toast.LENGTH_SHORT).show();
+                        }
                     }
                 });
-    }
-    //Judge the format of the email
-    private static final Pattern EMAIL_PATTERN =
-            Pattern.compile("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
-
-    private boolean isEmpty(String s) {
-        return s == null || s.trim().isEmpty();
-    }
-
-    //Determine the user's email address filling status
-    private String mapFirebaseError(Throwable t) {
-        if (t instanceof FirebaseAuthUserCollisionException) {
-            return "Email already in use";
-        }
-        if (t instanceof FirebaseAuthException) {
-            String code = ((FirebaseAuthException) t).getErrorCode();
-            if ("ERROR_INVALID_EMAIL".equals(code))          return "Invalid email format";
-            if ("ERROR_WEAK_PASSWORD".equals(code))          return "Password too weak";
-            if ("ERROR_NETWORK_REQUEST_FAILED".equals(code)) return "Network error. Please try again.";
-        }
-        return "Registration failed. Please try again.";
     }
 }
