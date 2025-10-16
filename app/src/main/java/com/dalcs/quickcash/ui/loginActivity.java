@@ -16,7 +16,6 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.dalcs.quickcash.R;
 import com.dalcs.quickcash.firebase.UserCRUD;
-import com.google.firebase.auth.FirebaseAuth;
 
 public class loginActivity extends AppCompatActivity {
 
@@ -51,6 +50,13 @@ public class loginActivity extends AppCompatActivity {
                 loginBtn.setText("");
             }
         });
+
+        Button registerBtn = findViewById(R.id.registerBtn);
+        registerBtn.setOnClickListener(v -> {
+            Intent intent = new Intent(loginActivity.this, RegistrationActivity.class);
+            startActivity(intent);
+        });
+
     }
 
     private void setLongTermLogin(){
