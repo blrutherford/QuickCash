@@ -71,5 +71,5 @@ public class loginActivity extends AppCompatActivity {
     public void createToast(String string){
         Toast toast = Toast.makeText(this, string, Toast.LENGTH_LONG);
     }
-
+    
 }
