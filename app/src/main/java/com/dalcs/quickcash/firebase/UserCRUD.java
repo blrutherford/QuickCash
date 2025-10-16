@@ -17,15 +17,34 @@ public class UserCRUD {
         usersDbRef = FirebaseDatabase.getInstance().getReference("users");
     }
 
-    public boolean loginWithEmailAndPassword(String email, String password){
-        try {
-            mAuth.signInWithEmailAndPassword(email, password);
-            return true;
-        } catch (Exception e) {
-            return false;
-        }
+    public String loginWithEmailAndPassword(String email, String password){
+        String message = "";
+        AuthResult result = mAuth.signInWithEmailAndPassword(email, password).getResult();
+        message = result.toString();
+        return message;
     }
 
+    public interface LoginCallBack {
+        void onLoginResult(String message, boolean success);
+    }
+    public void loginWithEmailAndPassword(String email, String password, LoginCallBack callBack){
+        mAuth.signInWithEmailAndPassword(email, password).addOnCompleteListener(task -> {
+            if (task.isSuccessful()){
+                String userEmail = mAuth.getCurrentUser() != null
+                        ? mAuth.getCurrentUser().getEmail()
+                        : "Unknown email";
+                callBack.onLoginResult("Successful Login For + " + userEmail, true);
+            } else {
+                Exception e = task.getException();
+                String message = e.getMessage();
+                callBack.onLoginResult(message, false);
+            }
+        });
+    }
+
+    public boolean isUserLoggedIn(){
+        return mAuth.getCurrentUser() != null;
+    }
     public Task<AuthResult> registerUser(String email, String password, String role) {
         return mAuth.createUserWithEmailAndPassword(email, password)
                 .addOnSuccessListener(authResult -> {

@@ -39,16 +39,25 @@ public class loginActivity extends AppCompatActivity {
             String email  = ((EditText) findViewById(R.id.etEmail)).getText().toString();
             String password = ((EditText) findViewById(R.id.etPassword)).getText().toString();
 
-            if (userCRUD.loginWithEmailAndPassword(email, password)){
-                setLongTermLogin();
-                createToast("Successfully Logged In");
-                Intent intent = new Intent(loginActivity.this, EmployerDashboardActivity.class);
-                startActivity(intent);
-                finish();
-            } else {
-                createToast("Error Logging In");
-                loginBtn.setText("");
+            if (email.isEmpty() || password.isEmpty()){
+                createToast("Please Enter Credentials");
+                return;
             }
+
+            loginBtn.setEnabled(false);
+
+            userCRUD.loginWithEmailAndPassword(email, password, (message, success) ->{
+                if (success) {
+                    setLongTermLogin();
+                    createToast("Successfully Logged In");
+                    Intent intent = new Intent(loginActivity.this, MainActivity.class);
+                    startActivity(intent);
+                    finish();
+                } else {
+                    createToast(message);
+                    loginBtn.setEnabled(true);
+                }
+            });
         });
 
         Button registerBtn = findViewById(R.id.registerBtn);
@@ -70,6 +79,7 @@ public class loginActivity extends AppCompatActivity {
 
     public void createToast(String string){
         Toast toast = Toast.makeText(this, string, Toast.LENGTH_LONG);
+        toast.show();
     }
     
 }
