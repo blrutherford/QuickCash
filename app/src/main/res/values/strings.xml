@@ -1,7 +1,16 @@
 <resources>
     <string name="app_name">QuickCash</string>
 
+    <string name="msg_fill_all">Please fill all fields</string>
+    <string name="msg_bad_email">Invalid email format</string>
+    <string name="msg_email_used">Email already in use</string>
+    <string name="msg_net_error">Network error. Please try again.</string>
+    <string name="msg_reg_success">Registration successful!</string>
+    <string name="msg_reg_failed">Registration failed. Please try again.</string>
+    <string name="btn_register">Register</string>
+
     <string-array name="user_roles">
+        <item>Select role</item>
         <item>Employer</item>
         <item>Employee</item>
     </string-array>
