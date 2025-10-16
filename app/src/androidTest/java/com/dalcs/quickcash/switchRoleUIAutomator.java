@@ -1,7 +1,5 @@
 package com.dalcs.quickcash;
 
-import static androidx.test.platform.app.InstrumentationRegistry.getInstrumentation;
-
 import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
@@ -21,9 +19,6 @@ import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
-
-import com.dalcs.quickcash.ui.emailValidationActivity;
-
 
 
 @RunWith(AndroidJUnit4.class)
