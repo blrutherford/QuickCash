@@ -17,6 +17,10 @@ import androidx.core.view.WindowInsetsCompat;
 import com.dalcs.quickcash.R;
 import com.dalcs.quickcash.firebase.UserCRUD;
 
+import com.google.firebase.auth.FirebaseAuthException;
+import com.google.firebase.auth.FirebaseAuthUserCollisionException;
+import java.util.regex.Pattern;
+
 public class RegistrationActivity extends AppCompatActivity {
 
     private Spinner regRoleSpinner;
@@ -57,7 +61,20 @@ public class RegistrationActivity extends AppCompatActivity {
         String role = regRoleSpinner.getSelectedItem().toString();
 
         //validate and set-up toast messages for errors here
+        if (isEmpty(email) || isEmpty(password) || regRoleSpinner.getSelectedItem() == null) {
+            Toast.makeText(this, "Please fill all fields", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        
+        if (!EMAIL_PATTERN.matcher(email).matches()) {
+            Toast.makeText(this, "Invalid email format", Toast.LENGTH_SHORT).show();
+            return;
+        }
 
+        if ("Select role".equalsIgnoreCase(role)) {
+            Toast.makeText(this, "Please fill all fields", Toast.LENGTH_SHORT).show();
+            return;
+        }
 
         //if everything seems valid, then register user
         UserCRUD userCRUD = new UserCRUD();
@@ -74,5 +91,26 @@ public class RegistrationActivity extends AppCompatActivity {
                         Toast.makeText(this, "Registration failed: " + task.getException().getMessage(), Toast.LENGTH_SHORT).show();
                     }
                 });
+    }
+    //Judge the format of the email
+    private static final Pattern EMAIL_PATTERN =
+            Pattern.compile("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
+
+    private boolean isEmpty(String s) {
+        return s == null || s.trim().isEmpty();
+    }
+
+    //Determine the user's email address filling status
+    private String mapFirebaseError(Throwable t) {
+        if (t instanceof FirebaseAuthUserCollisionException) {
+            return "Email already in use";
+        }
+        if (t instanceof FirebaseAuthException) {
+            String code = ((FirebaseAuthException) t).getErrorCode();
+            if ("ERROR_INVALID_EMAIL".equals(code))          return "Invalid email format";
+            if ("ERROR_WEAK_PASSWORD".equals(code))          return "Password too weak";
+            if ("ERROR_NETWORK_REQUEST_FAILED".equals(code)) return "Network error. Please try again.";
+        }
+        return "Registration failed. Please try again.";
     }
 }
