@@ -40,11 +40,10 @@ public class ResetPasswordActivity extends AppCompatActivity {
         btnSubmit.setEnabled(false);
 
         authManager.sendPasswordReset(email,
-                unused -> {
+                () -> {
                     Toast.makeText(ResetPasswordActivity.this,
                             "Reset email sent. Check your inbox.",
                             Toast.LENGTH_LONG).show();
-                    finish();
                 },
                 e -> {
                     Toast.makeText(ResetPasswordActivity.this,

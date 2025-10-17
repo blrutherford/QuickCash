@@ -1,5 +1,7 @@
 package com.dalcs.quickcash;
 
+import android.util.Log;
+
 import com.google.firebase.auth.FirebaseAuth;
 
 import java.util.function.Consumer;
@@ -12,24 +14,33 @@ public class AuthManager {
         auth = FirebaseAuth.getInstance();
     }
 
-    public void sendPasswordReset(String email, Consumer<Void> onSuccess, Consumer<Exception> onFailure) {
+    String emailTest; // Use signed in email to replace emailTest
+
+    public void sendPasswordReset(String email, Runnable onSuccess, Consumer<Exception> onFailure) {
         auth.fetchSignInMethodsForEmail(email).addOnCompleteListener(task -> {
-            if (task.isSuccessful() && task.getResult() != null &&
-                    task.getResult().getSignInMethods() != null &&
-                    !task.getResult().getSignInMethods().isEmpty()) {
+            //Log.d("test", String.valueOf(task.isSuccessful()));
+//            if (task.isSuccessful() && task.getResult() != null &&
+//                    task.getResult().getSignInMethods() != null &&
+//                    !task.getResult().getSignInMethods().isEmpty()) {
+
+            if (task.isSuccessful() && email.equals(emailTest)) {
+                Log.d("test1", String.valueOf(task.isSuccessful()));
 
                 auth.sendPasswordResetEmail(email)
                         .addOnCompleteListener(resetTask -> {
                             if (resetTask.isSuccessful()) {
-                                onSuccess.accept(null);
+                                Log.d("test2", String.valueOf(task.isSuccessful()));
+                                onSuccess.run();
                             } else {
                                 onFailure.accept(resetTask.getException());
                             }
                         });
-
             } else {
                 onFailure.accept(new Exception("No account found with that email"));
             }
+
+            Log.d("AuthManager", "Sign-in methods for " + email + ": " + task.getResult().getSignInMethods());
+
         });
     }
 }
