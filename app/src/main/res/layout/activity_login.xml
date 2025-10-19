@@ -44,4 +44,14 @@
         android:layout_marginTop="12dp"
         android:layout_marginBottom="12dp" />
 
+    <Button
+        android:id="@+id/registerBtn"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Register"
+        android:layout_marginTop="0dp"
+        android:layout_marginBottom="12dp"
+        android:paddingLeft="4dp"
+        android:paddingRight="4dp" />
+
 </LinearLayout>

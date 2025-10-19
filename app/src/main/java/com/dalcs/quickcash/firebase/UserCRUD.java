@@ -17,6 +17,15 @@ public class UserCRUD {
         usersDbRef = FirebaseDatabase.getInstance().getReference("users");
     }
 
+    public boolean loginWithEmailAndPassword(String email, String password){
+        try {
+            mAuth.signInWithEmailAndPassword(email, password);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     public Task<AuthResult> registerUser(String email, String password, String role) {
         return mAuth.createUserWithEmailAndPassword(email, password)
                 .addOnSuccessListener(authResult -> {
@@ -24,5 +33,16 @@ public class UserCRUD {
                     User user = new User(email, role);
                     usersDbRef.child(uid).setValue(user);
                 });
+    }
+
+    public static String getUserId(){
+        String userId;
+        try {
+            userId = FirebaseAuth.getInstance().getCurrentUser().getUid();
+        } catch (NullPointerException e) {
+            userId = "";
+        }
+
+        return userId;
     }
 }
