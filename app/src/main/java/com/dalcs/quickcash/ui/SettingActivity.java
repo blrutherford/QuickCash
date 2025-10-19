@@ -2,6 +2,7 @@ package com.dalcs.quickcash.ui;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.MenuItem;
 import android.widget.Button;
 import android.widget.Toast;
 
@@ -29,6 +30,12 @@ public class SettingActivity extends AppCompatActivity {
             v.setPadding(sb.left, sb.top, sb.right, sb.bottom);
             return insets;
         });
+
+        Intent intent = new Intent(SettingActivity.this, EmailValidationActivity.class);
+        Button switchRoleBtn = findViewById(R.id.switchRoleBtn);
+        switchRoleBtn.setOnClickListener(v ->
+                startActivity(intent)
+                );
 
         auth = FirebaseAuth.getInstance();
 
