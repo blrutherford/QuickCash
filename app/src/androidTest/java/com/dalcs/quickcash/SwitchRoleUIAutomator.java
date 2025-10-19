@@ -22,7 +22,7 @@ import org.junit.runner.RunWith;
 
 
 @RunWith(AndroidJUnit4.class)
-public class switchRoleUIAutomator {
+public class SwitchRoleUIAutomator {
 
     private static final int LAUNCH_TIMEOUT = 5000;
     final String launcherPackage = "com.dal.cs.quickcash";

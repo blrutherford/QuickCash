@@ -24,7 +24,7 @@ import com.dalcs.quickcash.ui.EmailValidationActivity;
  * @see <a href="http://d.android.com/tools/testing">Testing documentation</a>
  */
 @RunWith(AndroidJUnit4.class)
-public class switchRoleUIEspresso {
+public class SwitchRoleUIEspresso {
     ActivityScenario<EmailValidationActivity> activityScenario;
 
     @Before

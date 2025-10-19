@@ -25,16 +25,28 @@
         android:id="@+id/inputEmailText"
         android:layout_width="246dp"
         android:layout_height="84dp"
+        android:layout_marginStart="82dp"
+        android:layout_marginTop="126dp"
+        android:layout_marginEnd="83dp"
+        android:layout_marginBottom="76dp"
         android:ems="10"
         android:inputType="textEmailAddress"
-        tools:layout_editor_absoluteX="82dp"
-        tools:layout_editor_absoluteY="126dp" />
+        app:layout_constraintBottom_toTopOf="@+id/emailValidationButton"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
     <TextView
         android:id="@+id/statusLabel"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        tools:layout_editor_absoluteX="173dp"
-        tools:layout_editor_absoluteY="235dp" />
+        android:layout_marginStart="173dp"
+        android:layout_marginTop="260dp"
+        android:layout_marginEnd="173dp"
+        android:layout_marginBottom="452dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -1,6 +1,7 @@
 <resources>
     <string name="app_name">QuickCash</string>
-
+    <string name="EMPLOYEE_TO_EMPLOYER">You are now switching from Employee to Employer. Input your email to proceed.</string>
+    <string name="EMPLOYER_TO_EMPLOYEE">You are now switching from Employer to Employee. Input your email to proceed.</string>
     <string-array name="user_roles">
         <item>Employer</item>
         <item>Employee</item>
