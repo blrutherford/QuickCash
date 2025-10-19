@@ -46,8 +46,21 @@ public class UserCRUD {
         return userId;
     }
 
-    public void swapRoleFB(){
+    public static String getUserEmail(){
+        if (FirebaseAuth.getInstance().getCurrentUser() != null){
+            return FirebaseAuth.getInstance().getCurrentUser().getEmail();
+        }
+        return null;
+    }
 
+    public void updateRole(String email, String newRole){
+        String currEmail = getUserEmail();
+        if(currEmail.equals(email)){
+            String uid = getUserId();
+            if (!uid.isEmpty()){
+                usersDbRef.child(uid).child("role").setValue(newRole);
+            }
+        }
     }
 
 }

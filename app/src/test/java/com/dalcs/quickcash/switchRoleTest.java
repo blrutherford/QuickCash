@@ -47,4 +47,5 @@ public class switchRoleTest {
         //assertEquals("Employee", validator.swapRole(currentUser));
     }
 
+
 }

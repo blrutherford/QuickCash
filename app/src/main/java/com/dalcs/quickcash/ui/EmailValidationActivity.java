@@ -5,6 +5,7 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -13,33 +14,31 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.dalcs.quickcash.R;
+import com.dalcs.quickcash.firebase.UserCRUD;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.database.FirebaseDatabase;
 
 public class EmailValidationActivity extends AppCompatActivity implements View.OnClickListener {
 
-    FirebaseAuth auth = FirebaseAuth.getInstance();
+    UserCRUD crud = null;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_email_validation);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
-
         this.setupSubmitBtn();
         this.setUpEmailField();
+        this.crud = new UserCRUD();
     }
 
     public void setupSubmitBtn(){
-        Button submitBtn = findViewById(R.id.regSubmitButton);
+        Button submitBtn = findViewById(R.id.emailValidationButton);
         submitBtn.setOnClickListener(this);
     }
 
-    protected void setUpEmailField(){
+    public void setUpEmailField(){
         EditText emailField = findViewById(R.id.inputEmailText);
         emailField.setOnClickListener(this);
     }
@@ -49,20 +48,13 @@ public class EmailValidationActivity extends AppCompatActivity implements View.O
         return email.getText().toString().trim();
     }
 
-    private String getRole(String email){
+    private String getRole(){
         return null;
     }
 
-    public String swapRole(String email){
-        String currRole = getRole(email);
-        if (currRole != null && currRole.equals("Employee")){
-            currRole = "Employer";
-            setStatusMessage(getString(R.string.EMPLOYEE_TO_EMPLOYER));
-        } else if (currRole != null && currRole.equals("Employer")){
-            currRole = "Employee";
-            setStatusMessage(getString(R.string.EMPLOYER_TO_EMPLOYEE));
-        }
-        return currRole;
+    protected FirebaseDatabase getFirebaseDatabase(){
+        String url = getString(R.string.FIREBASE_DB_URL);
+        return FirebaseDatabase.getInstance(url);
     }
 
     protected void setStatusMessage(String message) {
@@ -70,9 +62,23 @@ public class EmailValidationActivity extends AppCompatActivity implements View.O
         statusLabel.setText(message.trim());
     }
 
+    protected void manageUserAccess(){
+
+    }
+
     public void onClick(View view){
         String email = getEmail();
-        String role = getRole(email);
+        FirebaseUser currUser = FirebaseAuth.getInstance().getCurrentUser();
+        if (currUser != null){
+            String loggedInEmail = currUser.getEmail();
+            if (!loggedInEmail.equals(email)){
+                Toast.makeText(EmailValidationActivity.this, getString(R.string.INVALID_EMAIL), Toast.LENGTH_SHORT).show();
+                setStatusMessage(getString(R.string.INVALID_EMAIL));
+            } else {
+                manageUserAccess();
+                setStatusMessage("");
+            }
+        }
     }
 
 
