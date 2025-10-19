@@ -9,27 +9,29 @@
 
     <Button
         android:id="@+id/emailValidationButton"
-        android:layout_width="137dp"
+        android:layout_width="290dp"
         android:layout_height="78dp"
         android:layout_marginStart="159dp"
-        android:layout_marginTop="27dp"
         android:layout_marginEnd="159dp"
         android:layout_marginBottom="318dp"
         android:text="Submit"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.502"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/inputEmailText" />
+        app:layout_constraintTop_toTopOf="@+id/statusLabel"
+        app:layout_constraintVertical_bias="0.413" />
 
     <EditText
         android:id="@+id/inputEmailText"
-        android:layout_width="246dp"
-        android:layout_height="84dp"
-        android:layout_marginStart="82dp"
+        android:layout_width="235dp"
+        android:layout_height="82dp"
+        android:layout_marginStart="87dp"
         android:layout_marginTop="126dp"
-        android:layout_marginEnd="83dp"
-        android:layout_marginBottom="76dp"
+        android:layout_marginEnd="89dp"
+        android:layout_marginBottom="83dp"
         android:ems="10"
+        android:hint="Email"
         android:inputType="textEmailAddress"
         app:layout_constraintBottom_toTopOf="@+id/emailValidationButton"
         app:layout_constraintEnd_toEndOf="parent"
@@ -38,14 +40,15 @@
 
     <TextView
         android:id="@+id/statusLabel"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_width="2dp"
+        android:layout_height="41dp"
         android:layout_marginStart="173dp"
-        android:layout_marginTop="260dp"
+        android:layout_marginTop="213dp"
         android:layout_marginEnd="173dp"
-        android:layout_marginBottom="452dp"
+        android:layout_marginBottom="477dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.492"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 

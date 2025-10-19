@@ -45,4 +45,9 @@ public class UserCRUD {
 
         return userId;
     }
+
+    public void swapRoleFB(){
+
+    }
+
 }

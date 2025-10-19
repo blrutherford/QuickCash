@@ -42,7 +42,7 @@ public class SwitchRoleUIEspresso {
 
     @Test
     public void invalidEmailTest(){
-        onView(withId(R.id.inputEmailText)).perform(typeText("test45@gmail.com"));
+        onView(withId(R.id.inputEmailText)).perform(typeText("test"));
         onView(withId(R.id.regSubmitButton)).perform(click());
         onView(withId(R.id.statusLabel)).check(matches(withText("Incorrect E-mail")));
     }

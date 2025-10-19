@@ -29,6 +29,9 @@ public class EmailValidationActivity extends AppCompatActivity implements View.O
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+
+        this.setupSubmitBtn();
+        this.setUpEmailField();
     }
 
     public void setupSubmitBtn(){
@@ -48,11 +51,6 @@ public class EmailValidationActivity extends AppCompatActivity implements View.O
 
     private String getRole(String email){
         return null;
-    }
-
-    public boolean checkValidEmail(String email){
-
-        return false;
     }
 
     public String swapRole(String email){

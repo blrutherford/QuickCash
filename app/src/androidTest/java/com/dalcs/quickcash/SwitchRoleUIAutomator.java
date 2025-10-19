@@ -25,11 +25,11 @@ import org.junit.runner.RunWith;
 public class SwitchRoleUIAutomator {
 
     private static final int LAUNCH_TIMEOUT = 5000;
-    final String launcherPackage = "com.dal.cs.quickcash";
+    final String launcherPackage = "com.dalcs.quickcash";
     private UiDevice device;
 
     @Before
-    public void setup(){
+    public void setup() throws UiObjectNotFoundException {
         device  = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());
         Context context = ApplicationProvider.getApplicationContext();
         Intent launcherIntent = context.getPackageManager().getLaunchIntentForPackage(launcherPackage);
@@ -37,6 +37,14 @@ public class SwitchRoleUIAutomator {
         launcherIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK);
         context.startActivity(launcherIntent);
         device.wait(Until.hasObject(By.pkg(launcherPackage).depth(0)), LAUNCH_TIMEOUT);
+
+        UiObject editLogin = device.findObject(new UiSelector().text("Email"));
+        editLogin.setText("testrole@gmail.com");
+        UiObject pswd = device.findObject(new UiSelector().text("Password"));
+        pswd.setText("password");
+        UiObject login = device.findObject(new UiSelector().text("Login"));
+        login.clickAndWaitForNewWindow();
+
     }
 
     @Test
@@ -50,7 +58,7 @@ public class SwitchRoleUIAutomator {
     @Test
     public void emailValidationWindowEmployer() throws UiObjectNotFoundException {
         UiObject emailBox = device.findObject(new UiSelector().text("Email"));
-        emailBox.setText("testing@xyz.com");
+        emailBox.setText("testrole@gmail.com");
         UiObject submitBtn = device.findObject(new UiSelector().text("Submit"));
         submitBtn.clickAndWaitForNewWindow();
         UiObject dbLabel = device.findObject(new UiSelector().text("Employer Dashboard"));
