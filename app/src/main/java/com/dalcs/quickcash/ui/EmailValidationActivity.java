@@ -1,5 +1,6 @@
 package com.dalcs.quickcash.ui;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -48,10 +49,6 @@ public class EmailValidationActivity extends AppCompatActivity implements View.O
         return email.getText().toString().trim();
     }
 
-    private String getRole(){
-        return null;
-    }
-
     protected FirebaseDatabase getFirebaseDatabase(){
         String url = getString(R.string.FIREBASE_DB_URL);
         return FirebaseDatabase.getInstance(url);
@@ -63,7 +60,29 @@ public class EmailValidationActivity extends AppCompatActivity implements View.O
     }
 
     protected void manageUserAccess(){
+        crud.getRole(new UserCRUD.RoleCallback() {
+            @Override
+            public void onRoleReceived(String role) {
+                if(role.equals("Employee")){
+                    role = "Employer";
+                    crud.updateRole(getEmail(), role);
+                }
+                else if(role.equals("Employer")){
+                    role = "Employee";
+                    crud.updateRole(getEmail(), role);
+                }
+                if ("Employee".equals(role)){
+                    showEmployeeView();
+                }
+                else if("Employer".equals(role)){
+                    showEmployerView();
+                }
+            }
 
+            @Override
+            public void onError(Exception e) {
+            }
+        });
     }
 
     public void onClick(View view){
@@ -75,10 +94,20 @@ public class EmailValidationActivity extends AppCompatActivity implements View.O
                 Toast.makeText(EmailValidationActivity.this, getString(R.string.INVALID_EMAIL), Toast.LENGTH_SHORT).show();
                 setStatusMessage(getString(R.string.INVALID_EMAIL));
             } else {
-                manageUserAccess();
                 setStatusMessage("");
+                manageUserAccess();
             }
         }
+    }
+
+    private void showEmployeeView(){
+        Intent intent = new Intent(EmailValidationActivity.this, EmployeeDashboardActivity.class);
+        startActivity(intent);
+    }
+    private void showEmployerView(){
+        Intent intent = new Intent(EmailValidationActivity.this, EmployerDashboardActivity.class);
+        startActivity(intent);
+
     }
 
 

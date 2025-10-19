@@ -53,6 +53,22 @@ public class UserCRUD {
         return null;
     }
 
+    public interface RoleCallback {
+        void onRoleReceived(String role);
+        void onError(Exception e);
+    }
+    public void getRole(RoleCallback callback){
+        String uid = FirebaseAuth.getInstance().getCurrentUser().getUid();
+        DatabaseReference roleRef = FirebaseDatabase.getInstance().getReference("users")
+                .child(uid).child("role");
+        roleRef.get().addOnSuccessListener(dataSnapshot -> {
+            String role = dataSnapshot.getValue(String.class);
+            callback.onRoleReceived(role);
+        }).addOnFailureListener(e -> {
+            callback.onError(e);
+        });
+    }
+
     public void updateRole(String email, String newRole){
         String currEmail = getUserEmail();
         if(currEmail.equals(email)){
