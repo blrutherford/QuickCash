@@ -1,20 +1,23 @@
 package com.dalcs.quickcash.ui;
 
 import android.content.Intent;
-<<<<<<< HEAD:app/src/main/java/com/dalcs/quickcash/ui/MainActivity.java
 import android.content.SharedPreferences;
-=======
->>>>>>> feature/logout:app/src/main/java/com/dalcs/quickcash/MainActivity.java
 import android.os.Bundle;
+
+import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 import com.dalcs.quickcash.R;
 
 public class MainActivity extends AppCompatActivity {
-    @Override protected void onCreate(Bundle savedInstanceState) {
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-<<<<<<< HEAD:app/src/main/java/com/dalcs/quickcash/ui/MainActivity.java
         if (!isUserLoggedIn()){
             Intent intent = new Intent(MainActivity.this, loginActivity.class);
             startActivity(intent);
@@ -23,8 +26,8 @@ public class MainActivity extends AppCompatActivity {
         }
 
         EdgeToEdge.enable(this);
-        setContentView(R.layout.activity_login);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.login), (v, insets) -> {
+        setContentView(R.layout.activity_main);
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
@@ -37,9 +40,3 @@ public class MainActivity extends AppCompatActivity {
         return isLoggedIn;
     }
 }
-=======
-        startActivity(new Intent(this, EmployerDashboardActivity.class));
-        finish();
-    }
-}
->>>>>>> feature/logout:app/src/main/java/com/dalcs/quickcash/MainActivity.java

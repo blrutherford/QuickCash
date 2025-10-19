@@ -1,4 +1,4 @@
-package com.dalcs.quickcash;
+package com.dalcs.quickcash.ui;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -12,6 +12,8 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.dalcs.quickcash.R;
+import com.dalcs.quickcash.ui.SettingActivity;
 import com.google.firebase.auth.FirebaseAuth;
 
 public class EmployerDashboardActivity extends AppCompatActivity {
@@ -61,7 +63,7 @@ public class EmployerDashboardActivity extends AppCompatActivity {
 
 
         if (com.google.firebase.auth.FirebaseAuth.getInstance().getCurrentUser() == null) {
-            Intent i = new Intent(this, LoginActivity.class);
+            Intent i = new Intent(this, loginActivity.class);
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(i);
         }
