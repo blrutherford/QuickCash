@@ -1,8 +1,10 @@
 package com.dalcs.quickcash.ui;
 
+import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.widget.Button;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -19,13 +21,14 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
 
         if (!isUserLoggedIn()){
-            Intent intent = new Intent(MainActivity.this, loginActivity.class);
+            Intent intent = new Intent(MainActivity.this, EmployerDashboardActivity.class);
             startActivity(intent);
             finish();
             return;
         }
 
         EdgeToEdge.enable(this);
+
         setContentView(R.layout.activity_main);
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
