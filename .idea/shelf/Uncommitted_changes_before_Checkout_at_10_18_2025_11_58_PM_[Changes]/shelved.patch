@@ -1,0 +1,19 @@
+Index: app/src/main/java/com/dalcs/quickcash/ui/MainActivity.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package com.dalcs.quickcash.ui;\r\n\r\nimport android.content.Intent;\r\nimport android.content.SharedPreferences;\r\nimport android.os.Bundle;\r\n\r\nimport androidx.activity.EdgeToEdge;\r\nimport androidx.appcompat.app.AppCompatActivity;\r\nimport androidx.core.graphics.Insets;\r\nimport androidx.core.view.ViewCompat;\r\nimport androidx.core.view.WindowInsetsCompat;\r\n\r\nimport com.dalcs.quickcash.R;\r\n\r\npublic class MainActivity extends AppCompatActivity {\r\n\r\n    @Override\r\n    protected void onCreate(Bundle savedInstanceState) {\r\n        super.onCreate(savedInstanceState);\r\n\r\n        if (!isUserLoggedIn()){\r\n            Intent intent = new Intent(MainActivity.this, loginActivity.class);\r\n            startActivity(intent);\r\n            finish();\r\n            return;\r\n        }\r\n\r\n        EdgeToEdge.enable(this);\r\n        setContentView(R.layout.activity_main);\r\n        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {\r\n            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());\r\n            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);\r\n            return insets;\r\n        });\r\n    }\r\n\r\n    private boolean isUserLoggedIn() {\r\n        SharedPreferences sharedPreferences = getSharedPreferences(\"MyPrefs\", MODE_PRIVATE);\r\n        boolean isLoggedIn = sharedPreferences.getBoolean(\"isLoggedIn\", true);\r\n        return isLoggedIn;\r\n    }\r\n}
+===================================================================
+diff --git a/app/src/main/java/com/dalcs/quickcash/ui/MainActivity.java b/app/src/main/java/com/dalcs/quickcash/ui/MainActivity.java
+--- a/app/src/main/java/com/dalcs/quickcash/ui/MainActivity.java	(revision aaab48bc37ed001158b9459ff95c4703404a2b7b)
++++ b/app/src/main/java/com/dalcs/quickcash/ui/MainActivity.java	(date 1760842640252)
+@@ -26,8 +26,8 @@
+         }
+ 
+         EdgeToEdge.enable(this);
+-        setContentView(R.layout.activity_main);
+-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
++        setContentView(R.layout.activity_login);
++        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.login), (v, insets) -> {
+             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+             return insets;

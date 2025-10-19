@@ -12,7 +12,23 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.QuickCash">
         <activity
+<<<<<<< HEAD
             android:name=".ui.RegistrationActivity"
+=======
+            android:name=".EmployerDashboardActivity"
+            android:exported="false" />
+        <activity
+            android:name=".LoginActivity"
+            android:exported="false" />
+        <activity
+            android:name=".EmployerDashboardActivity"
+            android:exported="false" />
+        <activity
+            android:name=".SettingActivity"
+            android:exported="false" />
+        <activity
+            android:name=".RegistrationActivity"
+>>>>>>> feature/logout
             android:exported="false" />
         <activity
             android:name=".ui.MainActivity"
