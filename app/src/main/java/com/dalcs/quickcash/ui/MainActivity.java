@@ -1,11 +1,8 @@
 package com.dalcs.quickcash.ui;
 
-import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
-import android.widget.Button;
-
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
@@ -21,7 +18,7 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
 
         if (!isUserLoggedIn()){
-            Intent intent = new Intent(MainActivity.this, EmployerDashboardActivity.class);
+            Intent intent = new Intent(MainActivity.this, loginActivity.class);
             startActivity(intent);
             finish();
             return;
