@@ -102,12 +102,14 @@ public class EmailValidationActivity extends AppCompatActivity implements View.O
 
     private void showEmployeeView(){
         Intent intent = new Intent(EmailValidationActivity.this, EmployeeDashboardActivity.class);
+        intent.putExtra("SHOW_ROLE_SWITCH_TOAST_EMPLOYEE", true);
         startActivity(intent);
+
     }
     private void showEmployerView(){
         Intent intent = new Intent(EmailValidationActivity.this, EmployerDashboardActivity.class);
+        intent.putExtra("SHOW_ROLE_SWITCH_TOAST_EMPLOYER", true);
         startActivity(intent);
-
     }
 
 

@@ -1,6 +1,7 @@
 package com.dalcs.quickcash.ui;
 
 import android.os.Bundle;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -22,5 +23,10 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+
+        boolean shouldShowToast = getIntent().getBooleanExtra("SHOW_ROLE_SWITCH_TOAST_EMPLOYEE", false);
+        if (shouldShowToast){
+            Toast.makeText(this, "Successfully changed to Employee", Toast.LENGTH_SHORT).show();
+        }
     }
 }
