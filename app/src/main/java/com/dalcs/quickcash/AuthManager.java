@@ -14,7 +14,7 @@ public class AuthManager {
         this(FirebaseAuth.getInstance());
     }
 
-    //String emailTest; // Use signed in email to replace emailTest
+    String emailTest; // Use signed in email to replace emailTest
 
     public AuthManager(FirebaseAuth auth) {
         this.auth = auth;
