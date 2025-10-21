@@ -12,7 +12,7 @@ public class AuthManagerTest {
 
         FirebaseAuth mockAuth = mock(FirebaseAuth.class);
 
-        AuthManager manager = new AuthManager();
+        AuthManager manager = new AuthManager(mockAuth);
 
         manager.sendPasswordReset("test@example.com", () -> {}, e -> {});
 

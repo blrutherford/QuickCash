@@ -14,7 +14,11 @@ public class AuthManager {
         auth = FirebaseAuth.getInstance();
     }
 
-    String emailTest; // Use signed in email to replace emailTest
+    //String emailTest; // Use signed in email to replace emailTest
+
+    public AuthManager(FirebaseAuth auth) {
+        this.auth = auth;
+    }
 
     public void sendPasswordReset(String email, Runnable onSuccess, Consumer<Exception> onFailure) {
         auth.fetchSignInMethodsForEmail(email).addOnCompleteListener(task -> {
@@ -23,7 +27,10 @@ public class AuthManager {
 //                    task.getResult().getSignInMethods() != null &&
 //                    !task.getResult().getSignInMethods().isEmpty()) {
 
-            if (task.isSuccessful() && email.equals(emailTest)) {
+            if (task.isSuccessful()
+                    && task.getResult() != null
+                    && task.getResult().getSignInMethods() != null
+                    && !task.getResult().getSignInMethods().isEmpty()) {
                 Log.d("test1", String.valueOf(task.isSuccessful()));
 
                 auth.sendPasswordResetEmail(email)
