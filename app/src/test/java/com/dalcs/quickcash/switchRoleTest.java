@@ -34,18 +34,4 @@ public class switchRoleTest {
     public void invalidEmailTest(){
         assertFalse(validator.checkValidEmail("test"));
     }
-
-    @Test
-    public void employeeToEmployerTest(){
-        String currentUser = "testing@xyz.com";
-        //assertEquals("Employer", validator.swapRole(currentUser));
-    }
-
-    @Test
-    public void employerToEmployeeTest(){
-        String currentUser = "testing@xyz.com";
-        //assertEquals("Employee", validator.swapRole(currentUser));
-    }
-
-
 }

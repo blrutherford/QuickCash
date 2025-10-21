@@ -32,6 +32,8 @@ public class EmailValidationActivity extends AppCompatActivity implements View.O
         this.setupSubmitBtn();
         this.setUpEmailField();
         this.crud = new UserCRUD();
+        setUpSwitchMessage();
+
     }
 
     public void setupSubmitBtn(){
@@ -44,14 +46,29 @@ public class EmailValidationActivity extends AppCompatActivity implements View.O
         emailField.setOnClickListener(this);
     }
 
+    public void setUpSwitchMessage(){
+        TextView message = findViewById(R.id.roleMessage);
+        crud.getRole(new UserCRUD.RoleCallback() {
+            @Override
+            public void onRoleReceived(String role) {
+                if(role.equals("Employee")){
+                    message.setText("You are now switching from Employee to Employer. Input your email to proceed");
+                }
+                else if (role.equals("Employer")){
+                    message.setText("You are now switching from Employer to Employee. Input your email to proceed");
+                }
+            }
+
+            @Override
+            public void onError(Exception e) {
+            }
+        });
+
+    }
+
     private String getEmail(){
         EditText email = findViewById(R.id.inputEmailText);
         return email.getText().toString().trim();
-    }
-
-    protected FirebaseDatabase getFirebaseDatabase(){
-        String url = getString(R.string.FIREBASE_DB_URL);
-        return FirebaseDatabase.getInstance(url);
     }
 
     protected void setStatusMessage(String message) {

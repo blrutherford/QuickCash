@@ -7,4 +7,12 @@
     android:layout_height="match_parent"
     tools:context=".ui.EmployeeDashboardActivity">
 
+    <TextView
+        android:id="@+id/employeeLabel"
+        android:layout_width="63dp"
+        android:layout_height="38dp"
+        android:padding="24dp"
+        android:text="Employee"
+        tools:layout_editor_absoluteX="189dp"
+        tools:layout_editor_absoluteY="259dp" />
 </androidx.constraintlayout.widget.ConstraintLayout>
