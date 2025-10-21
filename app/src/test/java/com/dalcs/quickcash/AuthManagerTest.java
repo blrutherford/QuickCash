@@ -14,6 +14,8 @@ public class AuthManagerTest {
     @Test
     public void testSendPasswordReset_callsFirebase() {
         FirebaseAuth mockAuth = mock(FirebaseAuth.class);
+        Task mockTask = mock(Task.class);
+        when(mockAuth.fetchSignInMethodsForEmail("test@example.com")).thenReturn(mockTask);
         AuthManager manager = new AuthManager(mockAuth);
         manager.sendPasswordReset("test@example.com", () -> {}, e -> {});
         verify(mockAuth).fetchSignInMethodsForEmail("test@example.com");
