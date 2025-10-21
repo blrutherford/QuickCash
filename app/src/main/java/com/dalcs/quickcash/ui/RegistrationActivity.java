@@ -18,6 +18,7 @@ import androidx.core.view.WindowInsetsCompat;
 import com.dalcs.quickcash.R;
 import com.dalcs.quickcash.firebase.UserCRUD;
 
+import com.dalcs.quickcash.util.AuthValidator;
 import com.google.firebase.auth.FirebaseAuthUserCollisionException;
 import com.google.firebase.auth.FirebaseAuthWeakPasswordException;
 
@@ -60,24 +61,11 @@ public class RegistrationActivity extends AppCompatActivity {
         String password = regPasswordEditText.getText().toString().trim();
         String role = regRoleSpinner.getSelectedItem().toString();
 
-        //local validation and toast messages for errors
-        if (email.isEmpty()) {
-            Toast.makeText(this, "Email is required", Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-            Toast.makeText(this, "Please enter a valid email", Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        if (password.isEmpty()) {
-            Toast.makeText(this, "Password is required", Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        if (password.length() < 6) {
-            Toast.makeText(this, "Password must be at least 6 characters", Toast.LENGTH_SHORT).show();
+        //TTD Unit tests: local validation, tests should fail
+        //TTD UI tests: toast messages for local validation failed, tests should fail
+        String validity = AuthValidator.validateCredentials(email, password);
+        if (!(validity.isEmpty())) {
+            Toast.makeText(this, validity, Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -89,7 +77,7 @@ public class RegistrationActivity extends AppCompatActivity {
                     if (task.isSuccessful()) {
                         Toast.makeText(this, "Registration successful!", Toast.LENGTH_SHORT).show();
 
-                        //redirect to login page upon success
+                        //TTD UI tests: redirect to login page upon success, tests should pass
                         Intent intent = new Intent(RegistrationActivity.this, loginActivity.class);
                         startActivity(intent);
                         finish();
@@ -97,15 +85,7 @@ public class RegistrationActivity extends AppCompatActivity {
                     //get failure reason from firebase
                     else {
                         Exception firebaseRegException = task.getException();
-                        if (firebaseRegException instanceof FirebaseAuthUserCollisionException) {
-                            Toast.makeText(this, "Email already in use", Toast.LENGTH_SHORT).show();
-                        }
-                        else if (firebaseRegException instanceof FirebaseAuthWeakPasswordException) {
-                            Toast.makeText(this, "Weak password: " + ((FirebaseAuthWeakPasswordException) firebaseRegException).getReason(), Toast.LENGTH_SHORT).show();
-                        }
-                        else {
-                            Toast.makeText(this, "Registration failed: " + firebaseRegException.getMessage(), Toast.LENGTH_SHORT).show();
-                        }
+                        //TTD UI tests: toast messages displaying reason for error, tests should fail
                     }
                 });
     }
