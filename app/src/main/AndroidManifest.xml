@@ -12,10 +12,10 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.QuickCash">
         <activity
-            android:name=".RegistrationActivity"
+            android:name=".ui.RegistrationActivity"
             android:exported="false" />
         <activity
-            android:name=".MainActivity"
+            android:name=".ui.MainActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -27,6 +27,9 @@
             android:name=".JobPosting"
             android:exported="false">
         </activity>
+        <activity android:name=".ui.loginActivity" />
+        <activity android:name=".ui.SettingActivity"/>
+
     </application>
 
 </manifest>
