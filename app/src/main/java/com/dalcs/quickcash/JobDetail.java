@@ -1,0 +1,104 @@
+package com.dalcs.quickcash;
+
+import android.app.Application;
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.activity.EdgeToEdge;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+
+import org.w3c.dom.Text;
+
+public class JobDetail extends AppCompatActivity {
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        EdgeToEdge.enable(this);
+        setContentView(R.layout.acativiy_jobdetail);
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
+            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+            return insets;
+        });
+
+        TextView title_xml = findViewById(R.id.textView);
+        TextView category_xml = findViewById(R.id.textView2);
+        TextView employerId_xml = findViewById(R.id.textView3);
+        TextView location_xml = findViewById(R.id.textView4);
+        TextView payRate_xml = findViewById(R.id.textView5);
+        TextView timestamp_xml = findViewById(R.id.textView6);
+        TextView description_xml = findViewById(R.id.textView7);
+        Button Application_xml = findViewById(R.id.Application);
+        Button Back_xml = findViewById(R.id.Back);
+        // connect components
+
+        Intent intent = getIntent();
+        String title = intent.getStringExtra("title");
+        String category = intent.getStringExtra("category");
+        String employerId = intent.getStringExtra("employerId");
+        String location = intent.getStringExtra("Location");
+        String payRate = intent.getStringExtra("payRate");
+        Long timestamp = intent.getLongExtra("timestamp", 0);
+        String description = intent.getStringExtra("description");
+        // get the information in firebase
+
+        if(title == null || title.trim().isEmpty()){
+            title_xml.setText("Title: N/A" );
+        }else{
+            title_xml.setText("Title: " + title);
+        }
+        if(category == null || category.trim().isEmpty()){
+            category_xml.setText("Category: N/A" );
+        }else {
+            category_xml.setText("Category: " + category);
+        }
+        if(employerId == null || employerId.trim().isEmpty()){
+            employerId_xml.setText("EmployerId: N/A" );
+        }else{
+            employerId_xml.setText("EmployerId: " + employerId);
+        }
+        if(location == null || location.trim().isEmpty()){
+            location_xml.setText("Location: N/A" );
+        }else{
+            location_xml.setText("Location: " + location);
+        }
+        if(payRate == null || payRate.trim().isEmpty()){
+            payRate_xml.setText("PayRate: N/A" );
+        }else{
+            payRate_xml.setText("PayRate: " + payRate);
+        }
+        if(timestamp <= 0){
+            timestamp_xml.setText("Timestamp: N/A" );
+        }else{
+            timestamp_xml.setText("Timestamp: " + timestamp);
+        }
+        if(description == null || description.trim().isEmpty()){
+            description_xml.setText("Description: N/A" );
+        }else{
+            description_xml.setText("Description: " + description);
+        }
+        // Upload different information to different components.
+
+        Application_xml.setOnClickListener(new View.OnClickListener(){
+            @Override
+            public void onClick(View view){
+                Toast.makeText(JobDetail.this, "Application Successful!", Toast.LENGTH_SHORT).show();
+            }
+        });
+        //use application button, it has a toast message
+
+        Back_xml.setOnClickListener(new View.OnClickListener(){
+            @Override
+            public void onClick(View view){
+               finish();
+            }
+        });
+        //if use back button, go back search page
+    }
+}
