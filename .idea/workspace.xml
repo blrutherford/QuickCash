@@ -21,7 +21,9 @@
     <option name="autoReloadType" value="NONE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="5ea0821d-180c-4407-b4c6-a7b9678aa102" name="Changes" comment="" />
+    <list default="true" id="5ea0821d-180c-4407-b4c6-a7b9678aa102" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/app/src/test/java/com/dalcs/quickcash/AuthManagerTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/androidTest/java/com/dalcs/quickcash/AuthManagerTest.java" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
