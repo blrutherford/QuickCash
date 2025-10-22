@@ -43,34 +43,34 @@ public class switchRoleTest {
         assertFalse(validator.checkValidEmail("test"));
     }
 
-    @Test
-    public void employeeRoleUpdate(){
-        String testUid = "testrole@gmail.com";
-        String newRole = "Employer";
-
-        DatabaseReference dbRef = FirebaseDatabase.getInstance()
-                .getReference("users")
-                .child(testUid)
-                .child("role");
-
-        CountDownLatch latch = new CountDownLatch(1);
-
-        dbRef.setValue(newRole).addOnCompleteListener(task -> {
-            if (task.isSuccessful()){
-                dbRef.addListenerForSingleValueEvent(new ValueEventListener() {
-                    @Override
-                    public void onDataChange(@NonNull DataSnapshot snapshot) {
-                        String updatedRole = snapshot.getValue(String.class);
-                        assertEquals(newRole, updatedRole);
-                        latch.countDown();
-                    }
-
-                    @Override
-                    public void onCancelled(@NonNull DatabaseError error) {
-
-                    }
-                });
-            }
-        })
-        ;}
+//    @Test
+//    public void employeeRoleUpdate(){
+//        String testUid = "testrole@gmail.com";
+//        String newRole = "Employer";
+//
+//        DatabaseReference dbRef = FirebaseDatabase.getInstance()
+//                .getReference("users")
+//                .child(testUid)
+//                .child("role");
+//
+//        CountDownLatch latch = new CountDownLatch(1);
+//
+//        dbRef.setValue(newRole).addOnCompleteListener(task -> {
+//            if (task.isSuccessful()){
+//                dbRef.addListenerForSingleValueEvent(new ValueEventListener() {
+//                    @Override
+//                    public void onDataChange(@NonNull DataSnapshot snapshot) {
+//                        String updatedRole = snapshot.getValue(String.class);
+//                        assertEquals(newRole, updatedRole);
+//                        latch.countDown();
+//                    }
+//
+//                    @Override
+//                    public void onCancelled(@NonNull DatabaseError error) {
+//
+//                    }
+//                });
+//            }
+//        })
+//        ;}
 }

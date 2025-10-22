@@ -10,25 +10,25 @@
         android:theme="@style/Theme.QuickCash">
         <activity
             android:name=".ui.EmployeeDashboardActivity"
-            android:exported="false" />
+            android:exported="true" />
         <activity
             android:name=".ui.EmployerDashboardActivity"
-            android:exported="false" />
+            android:exported="true" />
         <activity
             android:name=".ui.SettingActivity"
-            android:exported="false" />
+            android:exported="true" />
         <activity
             android:name=".ui.RegistrationActivity"
             android:exported="false" />
         <activity
             android:name=".ui.MainActivity"
-            android:exported="false" />
+            android:exported="true" />
         <activity
             android:name=".ui.EmailValidationActivity"
             android:exported="false" />
         <activity
             android:name=".ui.loginActivity"
-            android:exported="true">
+            android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

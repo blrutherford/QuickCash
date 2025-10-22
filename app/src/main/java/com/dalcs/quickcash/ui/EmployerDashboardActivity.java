@@ -14,8 +14,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.dalcs.quickcash.R;
-import com.dalcs.quickcash.ui.SettingActivity;
-import com.google.firebase.auth.FirebaseAuth;
+
 
 public class EmployerDashboardActivity extends AppCompatActivity {
 
@@ -25,7 +24,7 @@ public class EmployerDashboardActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_employer_dashboard2);
 
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.employer), (v, insets) -> {
             Insets sb = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(sb.left, sb.top, sb.right, sb.bottom);
             return insets;
@@ -38,8 +37,6 @@ public class EmployerDashboardActivity extends AppCompatActivity {
             Toast.makeText(this, "Successfully changed to Employer", Toast.LENGTH_SHORT).show();
         }
     }
-
-
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.menu_dashboard, menu);
@@ -54,7 +51,6 @@ public class EmployerDashboardActivity extends AppCompatActivity {
         }
         return super.onOptionsItemSelected(item);
     }
-
     @Override
     protected void onStart() {
         super.onStart();
@@ -65,5 +61,6 @@ public class EmployerDashboardActivity extends AppCompatActivity {
             startActivity(i);
         }
     }
+
 
 }

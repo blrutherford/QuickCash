@@ -31,7 +31,7 @@ public class SettingActivity extends AppCompatActivity {
             return insets;
         });
 
-        Intent intent = new Intent(SettingActivity.this, EmailValidationActivity.class);
+        Intent intent = new Intent(SettingActivity.this, EmployerDashboardActivity.class);
         Button switchRoleBtn = findViewById(R.id.switchRoleBtn);
         switchRoleBtn.setOnClickListener(v ->
                 startActivity(intent)
@@ -45,9 +45,11 @@ public class SettingActivity extends AppCompatActivity {
                         .setTitle("Log Out")
                         .setMessage("Are you sure you want to log out?")
                         .setPositiveButton("Log Out", (d, w) -> doLogout())
+
                         .setNegativeButton("Cancel", null)
                         .show()
         );
+
     }
 
     private void doLogout() {
@@ -55,6 +57,6 @@ public class SettingActivity extends AppCompatActivity {
         Intent i = new Intent(this, loginActivity.class);
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(i);
-        Toast.makeText(this, "Logged out successfully", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, "You have successfully logged out!", Toast.LENGTH_SHORT).show();
     }
 }
