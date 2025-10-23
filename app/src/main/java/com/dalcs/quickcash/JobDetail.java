@@ -1,6 +1,5 @@
 package com.dalcs.quickcash;
 
-import android.app.Application;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
@@ -14,28 +13,26 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 
-import org.w3c.dom.Text;
-
 public class JobDetail extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
-        setContentView(R.layout.acativiy_jobdetail);
+        setContentView(R.layout.activiy_jobdetail);
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
 
-        TextView title_xml = findViewById(R.id.textView);
-        TextView category_xml = findViewById(R.id.textView2);
-        TextView employerId_xml = findViewById(R.id.textView3);
-        TextView location_xml = findViewById(R.id.textView4);
-        TextView payRate_xml = findViewById(R.id.textView5);
-        TextView timestamp_xml = findViewById(R.id.textView6);
-        TextView description_xml = findViewById(R.id.textView7);
-        Button Application_xml = findViewById(R.id.Application);
-        Button Back_xml = findViewById(R.id.Back);
+        TextView title_xml = findViewById(R.id.title);
+        TextView category_xml = findViewById(R.id.Category);
+        TextView employerId_xml = findViewById(R.id.employerId);
+        TextView location_xml = findViewById(R.id.Location);
+        TextView payRate_xml = findViewById(R.id.payRate);
+        TextView timestamp_xml = findViewById(R.id.timestamp);
+        TextView description_xml = findViewById(R.id.description);
+        Button Application_xml = findViewById(R.id.application);
+        Button Back_xml = findViewById(R.id.back);
         // connect components
 
         Intent intent = getIntent();
