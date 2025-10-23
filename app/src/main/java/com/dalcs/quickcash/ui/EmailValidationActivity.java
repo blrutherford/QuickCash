@@ -10,15 +10,11 @@ import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 
 import com.dalcs.quickcash.R;
 import com.dalcs.quickcash.firebase.UserCRUD;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
-import com.google.firebase.database.FirebaseDatabase;
 
 public class EmailValidationActivity extends AppCompatActivity implements View.OnClickListener {
 
@@ -33,7 +29,6 @@ public class EmailValidationActivity extends AppCompatActivity implements View.O
         this.setUpEmailField();
         this.crud = new UserCRUD();
         setUpSwitchMessage();
-
     }
 
     public void setupSubmitBtn(){
@@ -58,14 +53,11 @@ public class EmailValidationActivity extends AppCompatActivity implements View.O
                     message.setText("You are now switching from Employer to Employee. Input your email to proceed");
                 }
             }
-
             @Override
             public void onError(Exception e) {
             }
         });
-
     }
-
     private String getEmail(){
         EditText email = findViewById(R.id.inputEmailText);
         return email.getText().toString().trim();
@@ -107,7 +99,7 @@ public class EmailValidationActivity extends AppCompatActivity implements View.O
         FirebaseUser currUser = FirebaseAuth.getInstance().getCurrentUser();
         if (currUser != null){
             String loggedInEmail = currUser.getEmail();
-            if (!loggedInEmail.equals(email)){
+            if (loggedInEmail != null && !loggedInEmail.equals(email)){
                 Toast.makeText(EmailValidationActivity.this, getString(R.string.INVALID_EMAIL), Toast.LENGTH_SHORT).show();
                 setStatusMessage(getString(R.string.INVALID_EMAIL));
             } else {

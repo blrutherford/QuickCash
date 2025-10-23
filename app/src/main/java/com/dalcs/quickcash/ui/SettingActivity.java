@@ -31,7 +31,7 @@ public class SettingActivity extends AppCompatActivity {
             return insets;
         });
 
-        Intent intent = new Intent(SettingActivity.this, EmployerDashboardActivity.class);
+        Intent intent = new Intent(SettingActivity.this, EmailValidationActivity.class);
         Button switchRoleBtn = findViewById(R.id.switchRoleBtn);
         switchRoleBtn.setOnClickListener(v ->
                 startActivity(intent)

@@ -30,7 +30,7 @@
         android:layout_marginTop="126dp"
         android:layout_marginEnd="89dp"
         android:layout_marginBottom="83dp"
-        android:autofillHints="Email"
+        android:hint="Email"
         android:ems="10"
         android:inputType="textEmailAddress"
         app:layout_constraintBottom_toTopOf="@+id/emailValidationButton"
@@ -85,7 +85,9 @@
         android:text="Email Verification"
         app:layout_constraintBottom_toTopOf="@+id/inputEmailText"
         app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.408" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -35,19 +35,19 @@ public class SwitchRoleUIAutomator {
     @Before
     public void setup() throws InterruptedException {
 
-        final CountDownLatch latch = new CountDownLatch(1);
+        device  = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());
 
+        final CountDownLatch latch = new CountDownLatch(1);
         FirebaseAuth.getInstance().signInWithEmailAndPassword("testrole@gmail.com", "password")
                 .addOnCompleteListener(task -> {
                     latch.countDown();
                 });
         latch.await(10, TimeUnit.SECONDS);
 
-        device  = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());
         Context context = ApplicationProvider.getApplicationContext();
         Intent launcherIntent = new Intent();
         launcherIntent.setClassName("com.dalcs.quickcash", "com.dalcs.quickcash.ui.SettingActivity");
-        launcherIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        launcherIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         context.startActivity(launcherIntent);
         device.wait(Until.hasObject(By.pkg(launcherPackage).depth(0)), LAUNCH_TIMEOUT);
         }
@@ -68,7 +68,7 @@ public class SwitchRoleUIAutomator {
         emailBox.setText("testrole@gmail.com");
         UiObject btn = device.findObject(new UiSelector().text("Submit"));
         btn.clickAndWaitForNewWindow();
-        UiObject dbLabel = device.findObject(new UiSelector().text("Employer/Employee Dashboard (placeholder)"));
+        UiObject dbLabel = device.findObject(new UiSelector().text("Employer Dashboard"));
         assertTrue(dbLabel.exists());
     }
 
@@ -80,7 +80,7 @@ public class SwitchRoleUIAutomator {
         emailBox.setText("testrole@gmail.com");
         UiObject btn = device.findObject(new UiSelector().text("Submit"));
         btn.clickAndWaitForNewWindow();
-        UiObject dbLabel = device.findObject(new UiSelector().text("Employee"));
+        UiObject dbLabel = device.findObject(new UiSelector().text("Employee Dashboard"));
         assertTrue(dbLabel.exists());
     }
 
