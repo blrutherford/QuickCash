@@ -20,11 +20,6 @@ import org.junit.Test;
 
 import java.util.concurrent.CountDownLatch;
 
-/**
- * Example local unit test, which will execute on the development machine (host).
- *
- * @see <a href="http://d.android.com/tools/testing">Testing documentation</a>
- */
 public class switchRoleTest {
     CredentialValidator validator;
 
@@ -42,35 +37,4 @@ public class switchRoleTest {
     public void invalidEmailTest(){
         assertFalse(validator.checkValidEmail("test"));
     }
-
-//    @Test
-//    public void employeeRoleUpdate(){
-//        String testUid = "testrole@gmail.com";
-//        String newRole = "Employer";
-//
-//        DatabaseReference dbRef = FirebaseDatabase.getInstance()
-//                .getReference("users")
-//                .child(testUid)
-//                .child("role");
-//
-//        CountDownLatch latch = new CountDownLatch(1);
-//
-//        dbRef.setValue(newRole).addOnCompleteListener(task -> {
-//            if (task.isSuccessful()){
-//                dbRef.addListenerForSingleValueEvent(new ValueEventListener() {
-//                    @Override
-//                    public void onDataChange(@NonNull DataSnapshot snapshot) {
-//                        String updatedRole = snapshot.getValue(String.class);
-//                        assertEquals(newRole, updatedRole);
-//                        latch.countDown();
-//                    }
-//
-//                    @Override
-//                    public void onCancelled(@NonNull DatabaseError error) {
-//
-//                    }
-//                });
-//            }
-//        })
-//        ;}
 }
