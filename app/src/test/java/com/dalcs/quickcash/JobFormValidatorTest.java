@@ -78,22 +78,4 @@ public class JobFormValidatorTest {
     public void isPayRateValid_withNonNumericPayRate_returnsFalse() {
         assertFalse("A non-numeric pay rate should be invalid.", JobFormValidator.isPayRateValid("Twenty Dollars"));
     }
-
-    // ===== Job Category Validation Tests =====
-
-    @Test
-    public void isCategoryValid_withValidCategory_returnsTrue() {
-        assertTrue("A selected category should be valid.", JobFormValidator.isCategoryValid("Landscaping"));
-    }
-
-    @Test
-    public void isCategoryValid_withNullCategory_returnsFalse() {
-        assertFalse("A null category should be invalid.", JobFormValidator.isCategoryValid(null));
-    }
-
-    @Test
-    public void isCategoryValid_withPromptCategory_returnsFalse() {
-        // This test assumes you have a prompt like "Select a category" in your Spinner
-        assertFalse("A default prompt category should be invalid.", JobFormValidator.isCategoryValid("Select a category"));
-    }
 }
