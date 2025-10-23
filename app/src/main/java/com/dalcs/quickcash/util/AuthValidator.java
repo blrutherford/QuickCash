@@ -1,5 +1,8 @@
 package com.dalcs.quickcash.util;
 
+/**
+ * Responsible for local validation
+ */
 public class AuthValidator {
 
     /**
@@ -10,11 +13,11 @@ public class AuthValidator {
      */
     public static String validateCredentials(String email, String password) {
 
+        //email completeness check
+
         //email format check
 
-        //duplicate email check
-
         //password length check
-        return "";
+        return "To Be Finished";
     }
 }
