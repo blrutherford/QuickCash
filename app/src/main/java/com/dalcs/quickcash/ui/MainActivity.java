@@ -39,13 +39,11 @@ public class MainActivity extends AppCompatActivity {
 
         Button goToPostJobButton = findViewById(R.id.goToPostJobButton);
 
-        // 2. Set a click listener on the button to define what happens on click.
         goToPostJobButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                // 3. Create an Intent to describe which activity to start.
-                // It specifies the current context (MainActivity.this) and the target class (JobPosting.class).
-                Intent intent = new Intent(MainActivity.this, JobPosting.class);
+
+                Intent intent = new Intent(MainActivity.this, JobPostingActivity.class);
 
                 // 4. Start the new activity using the intent.
                 startActivity(intent);

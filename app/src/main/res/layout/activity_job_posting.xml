@@ -42,6 +42,19 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/jobNameEditText" />
 
+    <!-- Input for Pay Rate -->
+    <EditText
+        android:id="@+id/payRateEditText"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:hint="Payment per hour (e.g., 20)"
+        android:inputType="numberDecimal"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/jobLocationEditText" />
+
+
     <!-- Input for Job Description -->
     <EditText
         android:id="@+id/jobDescriptionEditText"
@@ -55,7 +68,7 @@
         android:scrollbars="vertical"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/jobLocationEditText" />
+        app:layout_constraintTop_toBottomOf="@+id/payRateEditText" />
 
     <!-- Label for the category Spinner -->
     <TextView

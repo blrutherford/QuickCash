@@ -14,8 +14,9 @@
         <activity
             android:name=".ui.RegistrationActivity"
             android:exported="false" />
-        <activity
-            android:name=".ui.MainActivity"
+        <activity android:name=".ui.MainActivity" />
+        <activity android:name=".ui.JobPostingActivity" />
+        <activity android:name=".ui.loginActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -23,11 +24,6 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity
-            android:name=".JobPosting"
-            android:exported="false">
-        </activity>
-        <activity android:name=".ui.loginActivity" />
         <activity android:name=".ui.SettingActivity"/>
 
     </application>
