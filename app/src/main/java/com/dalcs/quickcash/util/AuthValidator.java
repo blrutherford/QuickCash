@@ -18,6 +18,6 @@ public class AuthValidator {
         //email format check
 
         //password length check
-        return "To Be Finished";
+        return "";
     }
 }
