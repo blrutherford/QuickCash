@@ -96,3 +96,10 @@ instrumentedTests:
     - adb wait-for-device
     - adb shell input keyevent 82 &
     - ./gradlew connectedDebugAndroidTest
+  artifacts:
+    when: always
+    paths:
+      - app/build/reports/androidTests/connected/
+      - app/build/outputs/androidTest-results/connected/
+    reports:
+      junit: app/build/outputs/androidTest-results/connected/*.xml
