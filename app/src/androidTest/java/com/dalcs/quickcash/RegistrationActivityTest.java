@@ -4,15 +4,21 @@ import static androidx.test.espresso.Espresso.onView;
 import static androidx.test.espresso.action.ViewActions.click;
 import static androidx.test.espresso.action.ViewActions.closeSoftKeyboard;
 import static androidx.test.espresso.action.ViewActions.typeText;
+import static androidx.test.espresso.intent.matcher.IntentMatchers.hasComponent;
 import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;
 
 
+import static java.lang.Thread.sleep;
+
+import androidx.test.espresso.Espresso;
+import androidx.test.espresso.intent.Intents;
 import androidx.test.ext.junit.rules.ActivityScenarioRule;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
 import com.dalcs.quickcash.ui.RegistrationActivity;
+import com.dalcs.quickcash.ui.loginActivity;
 
 import org.junit.Rule;
 import org.junit.Test;
@@ -35,16 +41,21 @@ public class RegistrationActivityTest {
     //ui test that displays firebase fail toast messages
 
     /**
-     * ui test that makes sure redirects to login upon successful registration
+     * UI test that makes sure redirects to login upon successful registration
+     * @author Lathika Kathiresan
      */
     @Test
-    public void registrationNavigatesToLogin_onSuccess() throws InterruptedException {
+    public void registrationNavigatesToLogin_onSuccess(){
+        Intents.init();
 
-        // Enter valid email
+        //Generate a random valid email
+        String uniqueEmail = "testuser_" + System.currentTimeMillis() + "@gmail.com";
+
+        //Enter valid email
         onView(withId(R.id.regEmailEditText))
-                .perform(typeText("idkwhy@gmail.com"), closeSoftKeyboard());
+                .perform(typeText(uniqueEmail), closeSoftKeyboard());
 
-        // Enter valid password
+        //Enter valid password
         onView(withId(R.id.regPasswordEditText))
                 .perform(typeText("pleasework234"), closeSoftKeyboard());
 
@@ -52,8 +63,13 @@ public class RegistrationActivityTest {
         onView(withId(R.id.regSubmitButton))
                 .perform(click());
 
-        //Check if LoginActivity is displayed by looking for login button
-        onView(withId(R.id.loginBtn)).check(matches(isDisplayed()));
+        try {
+            Thread.sleep(3000);
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
 
+        Intents.intended(hasComponent(com.dalcs.quickcash.ui.loginActivity.class.getName()));
+        Intents.release();
     }
 }
