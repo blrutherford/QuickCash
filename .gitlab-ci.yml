@@ -89,7 +89,7 @@ debugTests:
 
 instrumentedTests:
   stage: test
-  needs: [assembleDebug]
+  needs: [lintDebug, assembleDebug]
   script:
     - echo "no" | avdmanager create avd -n test -k "system-images;android-${ANDROID_COMPILE_SDK};google_apis;x86_64" --device "pixel"
     - nohup emulator -avd test -no-snapshot -no-window -gpu swiftshader_indirect -noaudio &
