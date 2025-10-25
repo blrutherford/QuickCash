@@ -2,29 +2,18 @@ package com.dalcs.quickcash;
 
 import static androidx.test.espresso.Espresso.onView;
 import static androidx.test.espresso.action.ViewActions.click;
-import static androidx.test.espresso.action.ViewActions.closeSoftKeyboard;
 import static androidx.test.espresso.action.ViewActions.typeText;
 import static androidx.test.espresso.intent.matcher.IntentMatchers.hasComponent;
-import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
-import static androidx.test.espresso.assertion.ViewAssertions.matches;
-
-
-import static java.lang.Thread.sleep;
-
-import androidx.test.espresso.Espresso;
 import androidx.test.espresso.intent.Intents;
 import androidx.test.ext.junit.rules.ActivityScenarioRule;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
 import com.dalcs.quickcash.ui.RegistrationActivity;
-import com.dalcs.quickcash.ui.loginActivity;
 
 import org.junit.Rule;
 import org.junit.Test;
-import org.junit.runner.RunWith;
 
-@RunWith(AndroidJUnit4.class)
 public class RegistrationActivityTest {
 
     @Rule
@@ -45,7 +34,7 @@ public class RegistrationActivityTest {
      * @author Lathika Kathiresan
      */
     @Test
-    public void registrationNavigatesToLogin_onSuccess(){
+    public void registrationCallsLoginOnSuccess(){
         Intents.init();
 
         //Generate a random valid email
@@ -53,16 +42,17 @@ public class RegistrationActivityTest {
 
         //Enter valid email
         onView(withId(R.id.regEmailEditText))
-                .perform(typeText(uniqueEmail), closeSoftKeyboard());
+                .perform(typeText(uniqueEmail));
 
         //Enter valid password
         onView(withId(R.id.regPasswordEditText))
-                .perform(typeText("pleasework234"), closeSoftKeyboard());
+                .perform(typeText("pleasework234"));
 
         //Click on register button
         onView(withId(R.id.regSubmitButton))
                 .perform(click());
 
+        //waiting time cause emulator is slow
         try {
             Thread.sleep(3000);
         } catch (InterruptedException e) {
