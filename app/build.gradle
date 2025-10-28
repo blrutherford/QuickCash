@@ -46,4 +46,6 @@ dependencies {
     testImplementation libs.espresso.core
     androidTestImplementation libs.ext.junit
     androidTestImplementation libs.espresso.core
+    androidTestImplementation libs.espresso.intents
+    androidTestImplementation libs.uiautomator
 }

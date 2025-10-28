@@ -33,7 +33,7 @@ public class UserCRUD {
                 String userEmail = mAuth.getCurrentUser() != null
                         ? mAuth.getCurrentUser().getEmail()
                         : "Unknown email";
-                callBack.onLoginResult("Successful Login For + " + userEmail, true);
+                callBack.onLoginResult("Successful Login", true);
             } else {
                 Exception e = task.getException();
                 String message = e.getMessage();
@@ -54,7 +54,7 @@ public class UserCRUD {
                 });
     }
 
-    public static String getUserId(){
+    public String getUserId(){
         String userId;
         try {
             userId = FirebaseAuth.getInstance().getCurrentUser().getUid();
