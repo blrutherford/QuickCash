@@ -15,4 +15,8 @@ public class User {
         this.email = email;
         this.role = role;
     }
+
+    public String swapRole(){
+        return null;
+    }
 }
