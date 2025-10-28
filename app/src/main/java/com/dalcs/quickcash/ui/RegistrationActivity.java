@@ -78,7 +78,7 @@ public class RegistrationActivity extends AppCompatActivity {
                         Toast.makeText(this, "Registration successful!", Toast.LENGTH_SHORT).show();
 
                         //TTD UI tests: redirect to login page upon success, tests should pass
-                        Intent intent = new Intent(RegistrationActivity.this, loginActivity.class);
+                        Intent intent = new Intent(RegistrationActivity.this, LoginActivity.class);
                         startActivity(intent);
                         finish();
                     }
