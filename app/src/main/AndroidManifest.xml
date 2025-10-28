@@ -12,19 +12,32 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.QuickCash">
         <activity
-            android:name=".ui.RegistrationActivity"
+            android:name=".ui.EmployeeDashboardActivity"
             android:exported="false" />
         <activity
+            android:name=".ui.EmployerDashboardActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.SettingActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.RegistrationActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".ui.MainActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.EmailValidationActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.loginActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity android:name=".ui.loginActivity" />
 
     </application>
-
 </manifest>

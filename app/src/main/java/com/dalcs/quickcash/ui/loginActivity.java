@@ -42,7 +42,7 @@ public class loginActivity extends AppCompatActivity {
             if (userCRUD.loginWithEmailAndPassword(email, password)){
                 setLongTermLogin();
                 createToast("Successfully Logged In");
-                Intent intent = new Intent(loginActivity.this, MainActivity.class);
+                Intent intent = new Intent(loginActivity.this, EmployerDashboardActivity.class);
                 startActivity(intent);
                 finish();
             } else {

@@ -45,4 +45,42 @@ public class UserCRUD {
 
         return userId;
     }
+
+    public static String getUserEmail(){
+        if (FirebaseAuth.getInstance().getCurrentUser() != null){
+            return FirebaseAuth.getInstance().getCurrentUser().getEmail();
+        }
+        return null;
+    }
+
+
+    //create interface to collect role of current user
+    public interface RoleCallback {
+        void onRoleReceived(String role);
+        void onError(Exception e);
+    }
+
+    //get users current role
+    public void getRole(RoleCallback callback){
+        String uid = FirebaseAuth.getInstance().getCurrentUser().getUid();
+        DatabaseReference roleRef = FirebaseDatabase.getInstance().getReference("users")
+                .child(uid).child("role");
+        roleRef.get().addOnSuccessListener(dataSnapshot -> {
+            String role = dataSnapshot.getValue(String.class);
+            callback.onRoleReceived(role);
+        }).addOnFailureListener(e -> {
+            callback.onError(e);
+        });
+    }
+
+    //update role in Firebase
+    public void updateRole(String email, String newRole){
+        String currEmail = getUserEmail();
+        if(currEmail.equals(email)){
+            String uid = getUserId();
+            if (!uid.isEmpty()){
+                usersDbRef.child(uid).child("role").setValue(newRole);
+            }
+        }
+    }
 }

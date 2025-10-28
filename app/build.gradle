@@ -37,6 +37,8 @@ dependencies {
     implementation libs.constraintlayout
     implementation libs.firebase.database
     implementation libs.firebase.auth
+    implementation libs.uiautomator
+    implementation libs.core
     implementation libs.espresso.intents
     implementation libs.ext.junit
     testImplementation libs.junit
