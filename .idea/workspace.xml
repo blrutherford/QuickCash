@@ -31,9 +31,7 @@
     <option name="autoReloadType" value="NONE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="5ea0821d-180c-4407-b4c6-a7b9678aa102" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-    </list>
+    <list default="true" id="5ea0821d-180c-4407-b4c6-a7b9678aa102" name="Changes" comment="" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -90,40 +88,40 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "Android App.app.executor": "Run",
-    "Android Instrumented Tests.UIAutomatorTest.executor": "Run",
-    "Android Instrumented Tests.checkFindKeyword().executor": "Run",
-    "Android Instrumented Tests.checkIfButtons().executor": "Run",
-    "Android Instrumented Tests.checkIfButtonsVisible().executor": "Run",
-    "Android Instrumented Tests.checkIfClickItemOpensDetail().executor": "Run",
-    "Android Instrumented Tests.checkIfFirstRecyclerItemOpensDetail().executor": "Run",
-    "Android Instrumented Tests.checkIfJobDetailLaunchesDirectly().executor": "Run",
-    "Android Instrumented Tests.checkIfLandingPageIsVisible().executor": "Run",
-    "Android Instrumented Tests.checkIfSearchShowsNoResult().executor": "Run",
-    "Android Instrumented Tests.checkIfSpinnerCanBeUsed().executor": "Run",
-    "Android Instrumented Tests.checkJobDetailPage().executor": "Run",
-    "Android Instrumented Tests.checkNavigateJobDetailPage().executor": "Run",
-    "Android Instrumented Tests.checkSearchNoResult().executor": "Run",
-    "Android Instrumented Tests.jobDetail_scrollToBottom_buttonsVisible().executor": "Run",
-    "Android Instrumented Tests.jobSearch().executor": "Run",
-    "Android Instrumented Tests.jobSearch_search_Submit().executor": "Run",
-    "Android Instrumented Tests.searchTriggersOnlyOnSubmit().executor": "Run",
-    "ModuleVcsDetector.initialDetectionPerformed": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.cidr.known.project.marker": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "RunOnceActivity.readMode.enableVisualFormatting": "true",
-    "cf.first.check.clang-format": "false",
-    "cidr.known.project.marker": "true",
-    "git-widget-placeholder": "jobsearch",
-    "last_opened_file_path": "C:/Users/lenovo/git/csci3130/Porject_1/group_5_3130_fall_2025",
-    "project.structure.last.edited": "Modules",
-    "project.structure.proportion": "0.17",
-    "project.structure.side.proportion": "0.2"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;Android App.app.executor&quot;: &quot;Run&quot;,
+    &quot;Android Instrumented Tests.UIAutomatorTest.executor&quot;: &quot;Run&quot;,
+    &quot;Android Instrumented Tests.checkFindKeyword().executor&quot;: &quot;Run&quot;,
+    &quot;Android Instrumented Tests.checkIfButtons().executor&quot;: &quot;Run&quot;,
+    &quot;Android Instrumented Tests.checkIfButtonsVisible().executor&quot;: &quot;Run&quot;,
+    &quot;Android Instrumented Tests.checkIfClickItemOpensDetail().executor&quot;: &quot;Run&quot;,
+    &quot;Android Instrumented Tests.checkIfFirstRecyclerItemOpensDetail().executor&quot;: &quot;Run&quot;,
+    &quot;Android Instrumented Tests.checkIfJobDetailLaunchesDirectly().executor&quot;: &quot;Run&quot;,
+    &quot;Android Instrumented Tests.checkIfLandingPageIsVisible().executor&quot;: &quot;Run&quot;,
+    &quot;Android Instrumented Tests.checkIfSearchShowsNoResult().executor&quot;: &quot;Run&quot;,
+    &quot;Android Instrumented Tests.checkIfSpinnerCanBeUsed().executor&quot;: &quot;Run&quot;,
+    &quot;Android Instrumented Tests.checkJobDetailPage().executor&quot;: &quot;Run&quot;,
+    &quot;Android Instrumented Tests.checkNavigateJobDetailPage().executor&quot;: &quot;Run&quot;,
+    &quot;Android Instrumented Tests.checkSearchNoResult().executor&quot;: &quot;Run&quot;,
+    &quot;Android Instrumented Tests.jobDetail_scrollToBottom_buttonsVisible().executor&quot;: &quot;Run&quot;,
+    &quot;Android Instrumented Tests.jobSearch().executor&quot;: &quot;Run&quot;,
+    &quot;Android Instrumented Tests.jobSearch_search_Submit().executor&quot;: &quot;Run&quot;,
+    &quot;Android Instrumented Tests.searchTriggersOnlyOnSubmit().executor&quot;: &quot;Run&quot;,
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.cidr.known.project.marker&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.readMode.enableVisualFormatting&quot;: &quot;true&quot;,
+    &quot;cf.first.check.clang-format&quot;: &quot;false&quot;,
+    &quot;cidr.known.project.marker&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;jobsearch&quot;,
+    &quot;last_opened_file_path&quot;: &quot;C:/Users/lenovo/git/csci3130/Porject_1/group_5_3130_fall_2025&quot;,
+    &quot;project.structure.last.edited&quot;: &quot;Modules&quot;,
+    &quot;project.structure.proportion&quot;: &quot;0.17&quot;,
+    &quot;project.structure.side.proportion&quot;: &quot;0.2&quot;
   }
-}]]></component>
+}</component>
   <component name="RecentsManager">
     <key name="android.template.490691379">
       <recent name="com.dalcs.quickcash" />
