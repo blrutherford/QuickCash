@@ -48,6 +48,6 @@ public class AuthValidatorTest {
     @Test
     public void validateCredentials_valid() {
         String expected = "";
-        assertEquals(expected, AuthValidator.validateCredentials("asdfghjkl@gmail.com", "abcde"));
+        assertEquals(expected, AuthValidator.validateCredentials("asdfghjkl@gmail.com", "abcdef123"));
     }
 }
