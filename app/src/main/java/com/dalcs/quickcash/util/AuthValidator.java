@@ -15,25 +15,31 @@ public class AuthValidator {
      * @param password
      * @return empty string when credentials are valid
      */
-    public static String validateCredentials(String email, String password) {
-
-        if (isEmpty(email) || isEmpty(password) || regRoleSpinner.getSelectedItem() == null) {
-            Toast.makeText(this, "Please fill all fields", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        if (!EMAIL_PATTERN.matcher(email).matches()) {
-            Toast.makeText(this, "Invalid email format", Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        return "";
-    }
 
     //Judge the format of the email
     private static final Pattern EMAIL_PATTERN =
             Pattern.compile("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
+    public static String validateCredentials(String email, String password) {
+        String e = (email == null) ? "" : email.trim();
+        String p = (password == null) ? "" : password;
 
-    private boolean isEmpty(String s) {
-        return s == null || s.trim().isEmpty();
+        // 1) empty email
+        if (e.isEmpty()) {
+            return "Email field cannot be empty.";
+        }
+        // 2) invalid email
+        if (!EMAIL_PATTERN.matcher(e).matches()) {
+            return "Please enter a valid email address.";
+        }
+        // 3) empty  password
+        if (p.isEmpty()) {
+            return "Password field cannot be empty.";
+        }
+        // 4) short password
+        if (p.length() < 6) {
+            return "Password must be at least 6 characters long.";
+        }
+        // 5) pass
+        return "";
     }
 }
