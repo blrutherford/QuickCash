@@ -20,4 +20,15 @@ public class EmailValidatorTest {
     public void nullEmail_returnsFalse() {
         assertFalse(validator.isValid(null));
     }
+
+    @Test public void email_withPlusAlias_isValid() {
+        assertTrue(validator.isValid("first.last+note@dal.ca"));}
+
+    @Test public void email_withSpaces_isTrimmedAndValid() {
+        assertTrue(validator.isValid("  user@outlook.com  "));}
+
+    @Test public void emptyOrBlank_returnsFalse() {
+        assertFalse(validator.isValid(""));
+        assertFalse(validator.isValid("   "));}
+
 }

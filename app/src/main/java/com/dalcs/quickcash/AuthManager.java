@@ -1,53 +1,52 @@
 package com.dalcs.quickcash;
 
-import android.util.Log;
-
 import com.google.firebase.auth.FirebaseAuth;
-
+import java.util.concurrent.Executor;
 import java.util.function.Consumer;
 
 public class AuthManager {
 
     private final FirebaseAuth auth;
-
+    private final Executor executor;
     public AuthManager() {
-        this(FirebaseAuth.getInstance());
+        this(FirebaseAuth.getInstance(), Runnable::run);
     }
-
-    String emailTest; // Use signed in email to replace emailTest
-
     public AuthManager(FirebaseAuth auth) {
+        this(auth, Runnable::run);
+    }
+    public AuthManager(FirebaseAuth auth, Executor executor) {
         this.auth = auth;
+        this.executor = executor;
     }
 
     public void sendPasswordReset(String email, Runnable onSuccess, Consumer<Exception> onFailure) {
-        auth.fetchSignInMethodsForEmail(email).addOnCompleteListener(task -> {
-            //Log.d("test", String.valueOf(task.isSuccessful()));
-//            if (task.isSuccessful() && task.getResult() != null &&
-//                    task.getResult().getSignInMethods() != null &&
-//                    !task.getResult().getSignInMethods().isEmpty()) {
+        auth.fetchSignInMethodsForEmail(email)
+                .addOnCompleteListener(executor, task -> {
+                    if (!task.isSuccessful()) {
+                        onFailure.accept(task.getException() != null
+                                ? task.getException()
+                                : new Exception("Network error while checking email"));
+                        return;
+                    }
+                    if (task.getResult() == null || task.getResult().getSignInMethods() == null) {
+                        onFailure.accept(new Exception("Unexpected response from server"));
+                        return;
+                    }
+                    if (task.getResult().getSignInMethods().isEmpty()) {
+                        onFailure.accept(new java.util.NoSuchElementException("NO_ACCOUNT"));
+                        return;
+                    }
 
-            if (task.isSuccessful()
-                    && task.getResult() != null
-                    && task.getResult().getSignInMethods() != null
-                    && !task.getResult().getSignInMethods().isEmpty()) {
-                Log.d("test1", String.valueOf(task.isSuccessful()));
-
-                auth.sendPasswordResetEmail(email)
-                        .addOnCompleteListener(resetTask -> {
-                            if (resetTask.isSuccessful()) {
-                                Log.d("test2", String.valueOf(task.isSuccessful()));
-                                onSuccess.run();
-                            } else {
-                                onFailure.accept(resetTask.getException());
-                            }
-                        });
-            } else {
-                onFailure.accept(new Exception("No account found with that email"));
-            }
-
-            Log.d("AuthManager", "Sign-in methods for " + email + ": " + task.getResult().getSignInMethods());
-
-        });
+                    auth.sendPasswordResetEmail(email)
+                            .addOnCompleteListener(executor, resetTask -> {
+                                if (resetTask.isSuccessful()) {
+                                    onSuccess.run();
+                                } else {
+                                    onFailure.accept(resetTask.getException() != null
+                                            ? resetTask.getException()
+                                            : new Exception("Failed to send reset email"));
+                                }
+                            });
+                });
     }
 }

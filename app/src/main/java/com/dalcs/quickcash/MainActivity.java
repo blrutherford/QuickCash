@@ -1,5 +1,7 @@
 package com.dalcs.quickcash;
 
+import com.dalcs.quickcash.R;
+import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
 
@@ -19,7 +21,7 @@ public class MainActivity extends AppCompatActivity {
 
     FirebaseDatabase database;
     DatabaseReference dbref;
-    String DBURL = "https://console.firebase.google.com/project/quickcash-f0692/database/quickcash-f0692-default-rtdb/data/~2F";
+    String DBURL = "https://quickcash-f0692-default-rtdb.firebaseio.com/";
 
     private void connectDB() {
         database = FirebaseDatabase.getInstance(DBURL);
@@ -31,6 +33,9 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
+        findViewById(R.id.btnGoReset).setOnClickListener(v ->
+                startActivity(new Intent(this, ResetPasswordActivity.class))
+        );
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);

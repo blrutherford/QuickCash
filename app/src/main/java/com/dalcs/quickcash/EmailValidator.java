@@ -4,6 +4,8 @@ import android.util.Patterns;
 
 public class EmailValidator {
     public boolean isValid(String email) {
-        return email != null && Patterns.EMAIL_ADDRESS.matcher(email).matches();
+        if (email == null) return false;
+        String s = email.trim();
+        return !s.isEmpty() && android.util.Patterns.EMAIL_ADDRESS.matcher(s).matches();
     }
 }
