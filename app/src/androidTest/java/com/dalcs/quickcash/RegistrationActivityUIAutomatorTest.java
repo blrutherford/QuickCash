@@ -10,7 +10,6 @@ import androidx.test.platform.app.InstrumentationRegistry;
 import androidx.test.uiautomator.By;
 import androidx.test.uiautomator.UiDevice;
 import androidx.test.uiautomator.UiObject;
-import androidx.test.uiautomator.UiObject2;
 import androidx.test.uiautomator.UiObjectNotFoundException;
 import androidx.test.uiautomator.UiSelector;
 import androidx.test.uiautomator.Until;
@@ -18,7 +17,7 @@ import androidx.test.uiautomator.Until;
 import org.junit.Before;
 import org.junit.Test;
 
-public class RegistrationActivityUIAutomator {
+public class RegistrationActivityUIAutomatorTest {
 
     private static final int LAUNCH_TIMEOUT = 5000;
     final String launcherPackage = "com.dalcs.quickcash";
@@ -55,6 +54,7 @@ public class RegistrationActivityUIAutomator {
         UiObject registerButton = device.findObject(new UiSelector().text("Register"));
         registerButton.clickAndWaitForNewWindow();
 
+        //wait for login page
         UiObject loginLabel = device.findObject(new UiSelector().text("Login"));
         assertTrue(loginLabel.exists());
     }
