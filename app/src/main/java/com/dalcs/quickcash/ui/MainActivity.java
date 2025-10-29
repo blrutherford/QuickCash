@@ -1,3 +1,4 @@
+package com.dalcs.quickcash.ui;
 
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -9,6 +10,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.dalcs.quickcash.R;
+import com.dalcs.quickcash.ui.loginActivity;
 
 public class MainActivity extends AppCompatActivity {
 

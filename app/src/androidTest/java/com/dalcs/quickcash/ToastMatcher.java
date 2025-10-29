@@ -11,21 +11,16 @@ import org.hamcrest.TypeSafeMatcher;
 /** Matches a platform Toast window. */
 public class ToastMatcher extends TypeSafeMatcher<Root> {
 
-    @Override
-    public void describeTo(Description description) {
-        description.appendText("is toast");
-    }
 
-    @Override
-    public boolean matchesSafely(Root root) {
-        // TYPE_TOAST is used for Toasts.
-        int type = root.getWindowLayoutParams().get().type;
-        if (type == WindowManager.LayoutParams.TYPE_TOAST) {
-            return true;
+    @Override protected boolean matchesSafely(Root root) {
+        if ((root.getWindowLayoutParams().get().type == WindowManager.LayoutParams.TYPE_TOAST)) {
+            IBinder windowToken = root.getDecorView().getWindowToken();
+            IBinder appToken = root.getDecorView().getApplicationWindowToken();
+            return windowToken == appToken; // this window isn't contained by any other window.
         }
-
-        IBinder windowToken = root.getDecorView().getWindowToken();
-        IBinder appToken = root.getDecorView().getApplicationWindowToken();
-        return windowToken == appToken;
+        return false;
+    }
+    @Override public void describeTo(Description description) {
+        description.appendText("is toast");
     }
 }
