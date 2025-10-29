@@ -1,68 +1,53 @@
 package com.dalcs.quickcash;
 
-import android.util.Log;
+import com.google.android.gms.tasks.Task;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.SignInMethodQueryResult;
+
+import java.util.List;
 import java.util.concurrent.Executor;
 import java.util.function.Consumer;
 
 public class AuthManager {
-    private static final String TAG = "AuthManager";
-    private final FirebaseAuth auth;
-    private final Executor executor;
 
-    public AuthManager() { this(FirebaseAuth.getInstance(), Runnable::run); }
-    public AuthManager(FirebaseAuth auth) { this(auth, Runnable::run); }
-    public AuthManager(FirebaseAuth auth, Executor executor) {
+    private final FirebaseAuth auth;
+    private final Executor post;
+
+    public AuthManager(FirebaseAuth auth, Executor postToMain) {
         this.auth = auth;
-        this.executor = executor;
+        this.post = postToMain;
     }
 
-    public void sendPasswordReset(String email, Runnable onSuccess, Consumer<Exception> onFailure) {
-        if (auth == null) {
-            Log.e(TAG, "FirebaseAuth is null");
-            onFailure.accept(new IllegalStateException("Auth not initialized"));
-            return;
-        }
-        Log.d(TAG, "Checking sign-in methods for: " + email);
+    public void sendPasswordReset(
+            String email,
+            Runnable onSuccess,
+            Consumer<Exception> onFailure
+    ) {
+        Task<SignInMethodQueryResult> checkTask = auth.fetchSignInMethodsForEmail(email);
+        checkTask.addOnCompleteListener(resultTask -> {
+            if (!resultTask.isSuccessful()) {
+                post.execute(() -> onFailure.accept(resultTask.getException()));
+                return;
+            }
 
-        auth.fetchSignInMethodsForEmail(email)
-                .addOnCompleteListener(executor, task -> {
-                    String proj = auth.getApp() != null && auth.getApp().getOptions() != null
-                            ? auth.getApp().getOptions().getProjectId() : "<unknown>";
-                    Log.d(TAG, "Firebase projectId = " + proj + " ; email=" + email);
+            List<String> methods = resultTask.getResult() != null
+                    ? resultTask.getResult().getSignInMethods()
+                    : null;
 
-                    if (!task.isSuccessful()) {
-                        Exception e = task.getException();
-                        Log.e(TAG, "fetchSignInMethods failed", e);
-                        onFailure.accept(e != null ? e : new Exception("Network error"));
-                        return;
-                    }
+            boolean exists = methods != null && !methods.isEmpty();
+            if (!exists) {
+                post.execute(() -> onFailure.accept(new RuntimeException("No account found for " + email)));
+                return;
+            }
 
-                    java.util.List<String> methods =
-                            task.getResult() != null ? task.getResult().getSignInMethods() : null;
-                    Log.d(TAG, "signInMethods(" + email + ") = " + methods);
-
-                    if (methods == null || methods.isEmpty()) {
-                        onFailure.accept(new java.util.NoSuchElementException("NO_ACCOUNT"));
-                        return;
-                    }
-                    if (!methods.contains("password")) {
-                        onFailure.accept(new IllegalStateException("ACCOUNT_HAS_NO_PASSWORD"));
-                        return;
-                    }
-
-                    auth.sendPasswordResetEmail(email)
-                            .addOnCompleteListener(executor, resetTask -> {
-                                if (resetTask.isSuccessful()) {
-                                    Log.d(TAG, "Password reset email sent");
-                                    onSuccess.run();
-                                } else {
-                                    Exception e = resetTask.getException();
-                                    Log.e(TAG, "sendPasswordResetEmail failed", e);
-                                    onFailure.accept(e != null ? e : new Exception("Failed to send reset email"));
-                                }
-                            });
-                });
+            Task<Void> resetTask = auth.sendPasswordResetEmail(email);
+            resetTask.addOnCompleteListener(t -> {
+                if (t.isSuccessful()) {
+                    post.execute(onSuccess);
+                } else {
+                    post.execute(() -> onFailure.accept(t.getException()));
+                }
+            });
+        });
     }
 }
