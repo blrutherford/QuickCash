@@ -54,17 +54,11 @@ public class LoginActivity extends AppCompatActivity {
             userCRUD.loginWithEmailAndPassword(email, password, (message, success) ->{
                 if (success) {
                     setLongTermLogin();
-                    new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
-                        @Override
-                        public void run() {
-                            Intent intent = new Intent(LoginActivity.this, MainActivity.class);
-                            startActivity(intent);
-                            finish();
-                        }
-                    }, 5000);
                     createSnackBar("Successfully Logged In");
 
-
+                    Intent intent = new Intent(LoginActivity.this, MainActivity.class);
+                    startActivity(intent);
+                    finish();
                 } else {
                     createSnackBar(message);
                     loginBtn.setEnabled(true);
