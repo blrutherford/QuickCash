@@ -7,6 +7,8 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.dalcs.quickcash.R;
+import com.dalcs.quickcash.firebase.UserCRUD;
 import com.dalcs.quickcash.firebase.UserCRUD;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
@@ -44,7 +46,6 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void redirectUser(String role) {
-        Log.i("role: ", role);
         Intent intent;
         if ("Employer".equals(role)) {
             intent = new Intent(this, EmployerDashboardActivity.class);
@@ -61,7 +62,7 @@ public class MainActivity extends AppCompatActivity {
 
 
     private void goToLogin() {
-        Intent intent = new Intent(MainActivity.this, loginActivity.class);
+        Intent intent = new Intent(MainActivity.this, LoginActivity.class);
         startActivity(intent);
         finish();
     }

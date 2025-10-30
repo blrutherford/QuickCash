@@ -19,8 +19,10 @@ import com.dalcs.quickcash.R;
 import com.dalcs.quickcash.firebase.UserCRUD;
 
 import com.dalcs.quickcash.util.AuthValidator;
+import com.google.firebase.auth.FirebaseAuthException;
 import com.google.firebase.auth.FirebaseAuthUserCollisionException;
-import com.google.firebase.auth.FirebaseAuthWeakPasswordException;
+
+import java.util.regex.Pattern;
 
 public class RegistrationActivity extends AppCompatActivity {
 
@@ -61,8 +63,7 @@ public class RegistrationActivity extends AppCompatActivity {
         String password = regPasswordEditText.getText().toString().trim();
         String role = regRoleSpinner.getSelectedItem().toString();
 
-        //TTD Unit tests: local validation, tests should fail
-        //TTD UI tests: toast messages for local validation failed, tests should fail
+        //TTD Unit tests, UI tests: toast messages for local validation failed
         String validity = AuthValidator.validateCredentials(email, password);
         if (!(validity.isEmpty())) {
             Toast.makeText(this, validity, Toast.LENGTH_SHORT).show();
@@ -78,15 +79,32 @@ public class RegistrationActivity extends AppCompatActivity {
                         Toast.makeText(this, "Registration successful!", Toast.LENGTH_SHORT).show();
 
                         //TTD UI tests: redirect to login page upon success, tests should pass
-                        Intent intent = new Intent(RegistrationActivity.this, loginActivity.class);
+                        Intent intent = new Intent(RegistrationActivity.this, LoginActivity.class);
                         startActivity(intent);
                         finish();
                     }
-                    //get failure reason from firebase
                     else {
+                        //get failure reason from firebase
                         Exception firebaseRegException = task.getException();
+
                         //TTD UI tests: toast messages displaying reason for error, tests should fail
+                        Toast.makeText(this, mapFirebaseError(task.getException()), Toast.LENGTH_SHORT).show();
+
                     }
                 });
+    }
+
+    //Determine the user's email address filling status
+    private String mapFirebaseError(Throwable t) {
+        if (t instanceof FirebaseAuthUserCollisionException) {
+            return "Email already in use";
+        }
+        if (t instanceof FirebaseAuthException) {
+            String code = ((FirebaseAuthException) t).getErrorCode();
+            if ("ERROR_INVALID_EMAIL".equals(code))          return "Invalid email format";
+            if ("ERROR_WEAK_PASSWORD".equals(code))          return "Password too weak";
+            if ("ERROR_NETWORK_REQUEST_FAILED".equals(code)) return "Network error. Please try again.";
+        }
+        return "Registration failed. Please try again.";
     }
 }
