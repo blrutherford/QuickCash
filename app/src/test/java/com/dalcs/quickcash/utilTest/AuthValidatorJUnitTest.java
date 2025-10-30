@@ -1,10 +1,10 @@
 package com.dalcs.quickcash.utilTest;
 import static org.junit.Assert.*;
-import com.dalcs.quickcash.R;
+
 import com.dalcs.quickcash.util.AuthValidator;
 import org.junit.Test;
 
-public class AuthValidatorTest {
+public class AuthValidatorJUnitTest {
 
     /**
      * Testing for empty email
