@@ -5,7 +5,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".JobSearch">
+    tools:context=".ui.JobSearch">
 
     <TextView
         android:id="@+id/search_title"
@@ -46,4 +46,13 @@
         android:textSize="1sp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
+
+    <Button
+        android:id="@+id/back"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Back"
+        android:layout_marginStart="10dp"
+        app:layout_constraintBaseline_toBaselineOf="@id/search_title"
+        app:layout_constraintStart_toStartOf="parent" />
 </androidx.constraintlayout.widget.ConstraintLayout>

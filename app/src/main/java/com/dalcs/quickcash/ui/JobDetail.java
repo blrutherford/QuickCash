@@ -1,4 +1,4 @@
-package com.dalcs.quickcash;
+package com.dalcs.quickcash.ui;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -12,6 +12,8 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
+
+import com.dalcs.quickcash.R;
 
 public class JobDetail extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {

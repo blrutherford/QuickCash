@@ -1,10 +1,13 @@
-package com.dalcs.quickcash;
+package com.dalcs.quickcash.ui;
 
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.widget.Button;
 import android.widget.Spinner;
 import android.widget.SearchView;
+
+import com.dalcs.quickcash.R;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
@@ -40,6 +43,8 @@ public class JobSearch extends AppCompatActivity{
 
     private List<job> list = new ArrayList<>();
 
+    private Button back;
+
 
 
     @Override
@@ -59,6 +64,7 @@ public class JobSearch extends AppCompatActivity{
         search_job.clearFocus();
         search_list = findViewById(R.id.search_list);
         category_filter = findViewById(R.id.category_filter);
+        back = findViewById(R.id.back);
         // connect element.
 
         categorylist = new ArrayList<>();
@@ -70,6 +76,10 @@ public class JobSearch extends AppCompatActivity{
         Jobadapter = new JobSearchAdapter();
         search_list.setAdapter(Jobadapter);
         //use adepter
+
+        back.setOnClickListener(v ->{
+            finish();
+        });
 
         ArrayAdapter<String> Category_adapter = new ArrayAdapter<>(JobSearch.this, android.R.layout.simple_spinner_item, categorylist);
         Category_adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
