@@ -56,7 +56,7 @@ public class EmployerDashboardActivity extends AppCompatActivity {
         super.onStart();
 
         if (com.google.firebase.auth.FirebaseAuth.getInstance().getCurrentUser() == null) {
-            Intent i = new Intent(this, loginActivity.class);
+            Intent i = new Intent(this, LoginActivity.class);
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(i);
         }

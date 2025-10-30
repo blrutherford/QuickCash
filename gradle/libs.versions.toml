@@ -13,22 +13,20 @@ firebaseAuth = "24.0.1"
 mockitoCore = "5.20.0"
 espressoIntents = "3.7.0"
 uiautomator = "2.3.0"
-core = "1.7.0"
 
 [libraries]
 junit = { group = "junit", name = "junit", version.ref = "junit" }
-ext_junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
-espresso_core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }
+ext-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
+espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }
 appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
 material = { group = "com.google.android.material", name = "material", version.ref = "material" }
 activity = { group = "androidx.activity", name = "activity", version.ref = "activity" }
 constraintlayout = { group = "androidx.constraintlayout", name = "constraintlayout", version.ref = "constraintlayout" }
-firebase_database = { group = "com.google.firebase", name = "firebase-database", version.ref = "firebaseDatabase" }
-firebase_auth = { group = "com.google.firebase", name = "firebase-auth", version.ref = "firebaseAuth" }
-mockito_core = { module = "org.mockito:mockito-core", version.ref = "mockitoCore" }
-espresso_intents = { group = "androidx.test.espresso", name = "espresso-intents", version.ref = "espressoIntents" }
+firebase-database = { group = "com.google.firebase", name = "firebase-database", version.ref = "firebaseDatabase" }
+firebase-auth = { group = "com.google.firebase", name = "firebase-auth", version.ref = "firebaseAuth" }
+mockito-core = { module = "org.mockito:mockito-core", version.ref = "mockitoCore" }
+espresso-intents = { group = "androidx.test.espresso", name = "espresso-intents", version.ref = "espressoIntents" }
 uiautomator = { group = "androidx.test.uiautomator", name = "uiautomator", version.ref = "uiautomator" }
-core = { group = "androidx.test", name = "core", version.ref = "core" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
