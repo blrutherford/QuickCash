@@ -55,7 +55,7 @@ public class SettingActivity extends AppCompatActivity {
 
     private void doLogout() {
         auth.signOut();
-        Intent i = new Intent(this, loginActivity.class);
+        Intent i = new Intent(this, LoginActivity.class);
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(i);
         Toast.makeText(this, "You have successfully logged out!", Toast.LENGTH_SHORT).show();
