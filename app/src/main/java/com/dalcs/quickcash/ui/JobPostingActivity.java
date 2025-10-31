@@ -13,8 +13,9 @@ import com.dalcs.quickcash.R;
 import com.dalcs.quickcash.firebase.JobCRUD;
 import com.dalcs.quickcash.firebase.UserCRUD;
 import com.dalcs.quickcash.util.Job;
+import com.dalcs.quickcash.util.JobFormValidator;
+import com.google.android.material.snackbar.Snackbar;
 
-// No more Firebase imports needed here!
 
 public class JobPostingActivity extends AppCompatActivity {
 
@@ -26,7 +27,6 @@ public class JobPostingActivity extends AppCompatActivity {
     private Spinner jobCategorySpinner;
     private Button submitJobButton;
 
-    // A single instance of JobCRUD to handle database operations
     private JobCRUD jobCRUD;
 
     @Override
@@ -47,30 +47,54 @@ public class JobPostingActivity extends AppCompatActivity {
         submitJobButton = findViewById(R.id.submitJobButton);
 
         // 3. Set the Click Listener for the Submit Button
-        submitJobButton.setOnClickListener(v -> {
-            String title = jobNameEditText.getText().toString().trim();
-            String description = jobDescriptionEditText.getText().toString().trim();
-            String location = jobLocationEditText.getText().toString().trim();
-            String payRate = payRateEditText.getText().toString().trim();
-            String category = jobCategorySpinner.getSelectedItem().toString();
-
-            // Placeholder employerId
-            String posterId = UserCRUD.getUserId();
-
-            // Basic Validation
-            if (title.isEmpty() || description.isEmpty() || location.isEmpty() || payRate.isEmpty()) {
-                Toast.makeText(JobPostingActivity.this, "Please fill out all fields", Toast.LENGTH_SHORT).show();
-                return;
-            }
-
-            // Create the Job object (the Model)
-            long currentTimeMillis = System.currentTimeMillis();
-            Job newJob = new Job(title, description, payRate, location, category, posterId, currentTimeMillis);
-
-            // Pass the job object to the CRUD class to handle posting
-            postNewJob(newJob);
-        });
+        submitJobButton.setOnClickListener(v -> postJobIfValid());
     }
+        /**
+         * This new method reads data from the form and uses JobFormValidator
+         * to check each field before attempting to post the job.
+         */
+    private void postJobIfValid() {
+        String title = jobNameEditText.getText().toString().trim();
+        String description = jobDescriptionEditText.getText().toString().trim();
+        String location = jobLocationEditText.getText().toString().trim();
+        String payRate = payRateEditText.getText().toString().trim();
+        String category = jobCategorySpinner.getSelectedItem().toString();
+
+        // --- REFACTORED VALIDATION LOGIC ---
+        // Check each field using the validator and show a specific error message.
+        if (!JobFormValidator.isTitleValid(title)) {
+            Snackbar.make(submitJobButton, R.string.error_invalid_job_title , Snackbar.LENGTH_LONG).show();
+            return;
+        }
+
+        if (!JobFormValidator.isDescriptionValid(description)) {
+            Snackbar.make(submitJobButton, R.string.error_invalid_job_description , Snackbar.LENGTH_LONG).show();
+            return;
+        }
+
+        if (!JobFormValidator.isLocationValid(location)) {
+            Snackbar.make(submitJobButton, R.string.error_invalid_job_location , Snackbar.LENGTH_LONG).show();
+            return;
+        }
+
+        if (!JobFormValidator.isPayRateValid(payRate)) {
+            Snackbar.make(submitJobButton, R.string.error_invalid_pay_rate, Snackbar.LENGTH_LONG).show();
+            return;
+        }
+
+        String posterId = UserCRUD.getUserId();
+        if (posterId == null) {
+            Snackbar.make(submitJobButton, R.string.error_invalid_user_posting_job, Snackbar.LENGTH_LONG).show();
+            return;
+        }
+
+        // If all checks pass, proceed to create and post the job.
+        long currentTimeMillis = System.currentTimeMillis();
+        Job newJob = new Job(title, description, payRate, location, category, posterId, currentTimeMillis);
+
+        postNewJob(newJob);
+    }
+
 
     /**
      * This method now uses JobCRUD to post the job to Firebase.
