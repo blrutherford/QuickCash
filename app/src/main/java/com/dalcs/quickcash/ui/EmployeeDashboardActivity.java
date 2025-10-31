@@ -57,5 +57,4 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
         }
         return super.onOptionsItemSelected(item);
     }
-
 }
