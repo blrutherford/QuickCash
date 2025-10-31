@@ -11,6 +11,7 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.QuickCash">
+        <activity android:name=".ui.ResetPasswordActivity" />
         <activity android:name=".ui.EmployeeDashboardActivity" />
         <activity android:name=".ui.EmployerDashboardActivity" />
         <activity android:name=".ui.SettingActivity" />
