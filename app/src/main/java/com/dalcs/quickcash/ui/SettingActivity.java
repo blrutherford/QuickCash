@@ -2,6 +2,7 @@ package com.dalcs.quickcash.ui;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.MenuItem;
 import android.widget.Button;
 import android.widget.Toast;
 
@@ -36,12 +37,6 @@ public class SettingActivity extends AppCompatActivity {
         switchRoleBtn.setOnClickListener(v ->
                 startActivity(intent)
                 );
-
-        // Add button for reset password
-        findViewById(R.id.btnResetPassword).setOnClickListener(v ->
-                startActivity(new Intent(this, ResetPasswordActivity.class))
-        );
-
 
         auth = FirebaseAuth.getInstance();
 
