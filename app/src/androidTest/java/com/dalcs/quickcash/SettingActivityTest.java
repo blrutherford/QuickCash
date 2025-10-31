@@ -15,7 +15,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.filters.LargeTest;
 
 import com.dalcs.quickcash.ui.SettingActivity;
-import com.dalcs.quickcash.ui.loginActivity;
+import com.dalcs.quickcash.ui.LoginActivity;
 import com.google.firebase.auth.FirebaseAuth;
 
 import org.junit.After;
@@ -77,7 +77,7 @@ public class SettingActivityTest {
 
                 Mockito.verify(mockAuth).signOut();
 
-                Intent nextIntent = new Intent(activity, loginActivity.class);
+                Intent nextIntent = new Intent(activity, LoginActivity.class);
                 assert nextIntent != null;
             });
         }
