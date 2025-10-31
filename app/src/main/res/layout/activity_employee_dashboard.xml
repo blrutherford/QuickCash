@@ -19,5 +19,11 @@
         android:text="Employee Dashboard"
         android:textSize="22sp" />
 
+    <Button
+        android:id="@+id/search"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Search Jobs" />
+
 
 </LinearLayout>

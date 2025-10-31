@@ -2,8 +2,11 @@ package com.dalcs.quickcash.ui;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.View;
+import android.widget.Button;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -36,6 +39,15 @@ public class EmployerDashboardActivity extends AppCompatActivity {
         if (shouldShowToast){
             Toast.makeText(this, "Successfully changed to Employer", Toast.LENGTH_SHORT).show();
         }
+
+        Button goToPostJobButton = findViewById(R.id.goToPostJobButton);
+        goToPostJobButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent intent = new Intent(EmployerDashboardActivity.this, JobPostingActivity.class);
+                startActivity(intent);
+            }
+        });
     }
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
@@ -56,11 +68,9 @@ public class EmployerDashboardActivity extends AppCompatActivity {
         super.onStart();
 
         if (com.google.firebase.auth.FirebaseAuth.getInstance().getCurrentUser() == null) {
-            Intent i = new Intent(this, loginActivity.class);
+            Intent i = new Intent(this, LoginActivity.class);
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(i);
         }
     }
-
-
 }

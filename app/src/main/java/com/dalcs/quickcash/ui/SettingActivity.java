@@ -56,6 +56,7 @@ public class SettingActivity extends AppCompatActivity {
 
     public  void doLogout() {
         auth.signOut();
+<<<<<<< HEAD
 
         SharedPreferences prefs = getSharedPreferences("MyPrefs", MODE_PRIVATE);
         SharedPreferences.Editor editor = prefs.edit();
@@ -63,6 +64,9 @@ public class SettingActivity extends AppCompatActivity {
         editor.apply();
 
         Intent i = new Intent(this, loginActivity.class);
+=======
+        Intent i = new Intent(this, LoginActivity.class);
+>>>>>>> 265bdd64c2f437548cc7e08e51f6c30bdbd4c07e
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(i);
 

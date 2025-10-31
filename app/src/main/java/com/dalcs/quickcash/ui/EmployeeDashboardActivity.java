@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.widget.Button;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -35,6 +36,12 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
         if (shouldShowToast){
             Toast.makeText(this, "Successfully changed to Employee", Toast.LENGTH_SHORT).show();
         }
+
+        Button search = findViewById(R.id.search);
+        search.setOnClickListener(v -> {
+            Intent intent = new Intent(this, JobSearch.class);
+            startActivity(intent);
+        });
     }
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {

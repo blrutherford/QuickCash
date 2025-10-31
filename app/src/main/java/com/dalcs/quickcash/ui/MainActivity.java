@@ -1,42 +1,73 @@
 package com.dalcs.quickcash.ui;
 
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.util.Log;
+import android.widget.Toast;
+
+import android.widget.Button;
+import android.view.View;
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 
 import com.dalcs.quickcash.R;
+import com.dalcs.quickcash.firebase.UserCRUD;
+import com.dalcs.quickcash.firebase.UserCRUD;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+
 
 public class MainActivity extends AppCompatActivity {
+
+    private static final String TAG = "MainActivity";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        if (!isUserLoggedIn()){
-            Intent intent = new Intent(MainActivity.this, loginActivity.class);
-            startActivity(intent);
-            finish();
+        FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
+
+        if (currentUser == null) {
+            goToLogin();
             return;
         }
 
-        EdgeToEdge.enable(this);
+        UserCRUD userCRUD = new UserCRUD();
+        userCRUD.getRole(new UserCRUD.RoleCallback() {
+            @Override
+            public void onRoleReceived(String role) {
+                redirectUser(role);
+            }
 
-        setContentView(R.layout.activity_employer_dashboard2);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.employer), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
+            @Override
+            public void onError(Exception e) {
+                Log.e(TAG, "Error fetching user role", e);
+                Toast.makeText(MainActivity.this, "Could not fetch user role. Logging out.", Toast.LENGTH_SHORT).show();
+                FirebaseAuth.getInstance().signOut();
+                goToLogin();
+            }
         });
     }
 
-    private boolean isUserLoggedIn() {
-        SharedPreferences sharedPreferences = getSharedPreferences("MyPrefs", MODE_PRIVATE);
-        boolean isLoggedIn = sharedPreferences.getBoolean("isLoggedIn", true);
-        return isLoggedIn;
+    private void redirectUser(String role) {
+        Intent intent;
+        if ("Employer".equals(role)) {
+            intent = new Intent(this, EmployerDashboardActivity.class);
+        } else if ("Employee".equals(role)) {
+            intent = new Intent(this, EmployeeDashboardActivity.class);
+        } else {
+            Toast.makeText(this, "Unknown user role: " + role, Toast.LENGTH_SHORT).show();
+            goToLogin();
+            return;
+        }
+        startActivity(intent);
+        finish();
+    }
+
+
+    private void goToLogin() {
+        Intent intent = new Intent(MainActivity.this, LoginActivity.class);
+        startActivity(intent);
+        finish();
     }
 }
