@@ -1,5 +1,19 @@
 <resources>
     <string name="app_name">QuickCash</string>
+
+    <string-array name="job_categories">
+        <!-- possible job categories -->
+        <item>Plumbing</item>
+        <item>Cleaning</item>
+        <item>Tutoring</item>
+        <item>Lawn Care</item>
+        <item>Moving</item>
+        <item>Babysitting</item>
+        <item>Data Entry</item>
+        <item>Graphic Design</item>
+        <item>Other</item>
+    </string-array>
+
     <string name="INVALID_EMAIL">Incorrect E-mail</string>
     <string name="FIREBASE_DB_URL">https://quickcash-f0692-default-rtdb.firebaseio.com/</string>
     <string name="EMPLOYEE_TO_EMPLOYER">You are now switching from Employee to Employer. Input your email to proceed.</string>
@@ -8,4 +22,10 @@
         <item>Employer</item>
         <item>Employee</item>
     </string-array>
+    <string name="error_invalid_pay_rate">Please enter a valid, positive pay rate (e.g., 20.50).</string>
+    <string name="error_invalid_job_title">Job title cannot be empty.</string>
+    <string name="error_invalid_job_description">Job description cannot be empty.</string>
+    <string name="error_invalid_job_location">Job location cannot be empty.</string>
+    <string name="error_invalid_user_posting_job">Error: You must be signed in to post a job.</string>
+
 </resources>
