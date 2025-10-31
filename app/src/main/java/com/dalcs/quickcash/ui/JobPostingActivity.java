@@ -28,6 +28,7 @@ public class JobPostingActivity extends AppCompatActivity {
     private Button submitJobButton;
 
     private JobCRUD jobCRUD;
+    private UserCRUD userCRUD;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -36,6 +37,7 @@ public class JobPostingActivity extends AppCompatActivity {
 
         // Initialize the CRUD helper
         jobCRUD = new JobCRUD();
+        userCRUD = new UserCRUD();
 
 
         // 2. Initialize UI elements
@@ -82,7 +84,7 @@ public class JobPostingActivity extends AppCompatActivity {
             return;
         }
 
-        String posterId = UserCRUD.getUserId();
+        String posterId = userCRUD.getUserId();
         if (posterId == null) {
             Snackbar.make(submitJobButton, R.string.error_invalid_user_posting_job, Snackbar.LENGTH_LONG).show();
             return;
