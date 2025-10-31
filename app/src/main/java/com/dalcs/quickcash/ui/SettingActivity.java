@@ -2,6 +2,7 @@ package com.dalcs.quickcash.ui;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.MenuItem;
 import android.widget.Button;
 import android.widget.Toast;
 
@@ -30,6 +31,13 @@ public class SettingActivity extends AppCompatActivity {
             return insets;
         });
 
+        //add button for switch role
+        Intent intent = new Intent(SettingActivity.this, EmailValidationActivity.class);
+        Button switchRoleBtn = findViewById(R.id.switchRoleBtn);
+        switchRoleBtn.setOnClickListener(v ->
+                startActivity(intent)
+                );
+
         auth = FirebaseAuth.getInstance();
 
         Button btnLogout = findViewById(R.id.btnLogout);
@@ -38,16 +46,18 @@ public class SettingActivity extends AppCompatActivity {
                         .setTitle("Log Out")
                         .setMessage("Are you sure you want to log out?")
                         .setPositiveButton("Log Out", (d, w) -> doLogout())
+
                         .setNegativeButton("Cancel", null)
                         .show()
         );
+
     }
 
     private void doLogout() {
         auth.signOut();
-        Intent i = new Intent(this, loginActivity.class);
+        Intent i = new Intent(this, LoginActivity.class);
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(i);
-        Toast.makeText(this, "Logged out successfully", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, "You have successfully logged out!", Toast.LENGTH_SHORT).show();
     }
 }

@@ -2,6 +2,7 @@ package com.dalcs.quickcash.ui;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Patterns;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
@@ -16,6 +17,12 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.dalcs.quickcash.R;
 import com.dalcs.quickcash.firebase.UserCRUD;
+
+import com.dalcs.quickcash.util.AuthValidator;
+import com.google.firebase.auth.FirebaseAuthException;
+import com.google.firebase.auth.FirebaseAuthUserCollisionException;
+
+import java.util.regex.Pattern;
 
 public class RegistrationActivity extends AppCompatActivity {
 
@@ -44,10 +51,10 @@ public class RegistrationActivity extends AppCompatActivity {
 
         //set up listener for register button
         Button regSubmitButton = findViewById(R.id.regSubmitButton);
-        regSubmitButton.setOnClickListener(v -> checkValidityThenRegister());
+        regSubmitButton.setOnClickListener(v -> registerButtonClicked());
     }
 
-    private void checkValidityThenRegister() {
+    private void registerButtonClicked() {
 
         //get values from fields
         EditText regEmailEditText = findViewById(R.id.regEmailEditText);
@@ -56,23 +63,48 @@ public class RegistrationActivity extends AppCompatActivity {
         String password = regPasswordEditText.getText().toString().trim();
         String role = regRoleSpinner.getSelectedItem().toString();
 
-        //validate and set-up toast messages for errors here
+        //TTD Unit tests, UI tests: toast messages for local validation failed
+        String validity = AuthValidator.validateCredentials(email, password);
+        if (!(validity.isEmpty())) {
+            Toast.makeText(this, validity, Toast.LENGTH_SHORT).show();
+            return;
+        }
 
-
-        //if everything seems valid, then register user
+        //local validation passed, attempt to register user
         UserCRUD userCRUD = new UserCRUD();
         userCRUD.registerUser(email, password, role)
                 .addOnCompleteListener(task -> {
+
                     if (task.isSuccessful()) {
                         Toast.makeText(this, "Registration successful!", Toast.LENGTH_SHORT).show();
 
-                        //redirect to login page upon success
-                        Intent intent = new Intent(RegistrationActivity.this, loginActivity.class);
+                        //TTD UI tests: redirect to login page upon success, tests should pass
+                        Intent intent = new Intent(RegistrationActivity.this, LoginActivity.class);
                         startActivity(intent);
                         finish();
-                    } else {
-                        Toast.makeText(this, "Registration failed: " + task.getException().getMessage(), Toast.LENGTH_SHORT).show();
+                    }
+                    else {
+                        //get failure reason from firebase
+                        Exception firebaseRegException = task.getException();
+
+                        //TTD UI tests: toast messages displaying reason for error, tests should fail
+                        Toast.makeText(this, mapFirebaseError(task.getException()), Toast.LENGTH_SHORT).show();
+
                     }
                 });
+    }
+
+    //Determine the user's email address filling status
+    private String mapFirebaseError(Throwable t) {
+        if (t instanceof FirebaseAuthUserCollisionException) {
+            return "Email already in use";
+        }
+        if (t instanceof FirebaseAuthException) {
+            String code = ((FirebaseAuthException) t).getErrorCode();
+            if ("ERROR_INVALID_EMAIL".equals(code))          return "Invalid email format";
+            if ("ERROR_WEAK_PASSWORD".equals(code))          return "Password too weak";
+            if ("ERROR_NETWORK_REQUEST_FAILED".equals(code)) return "Network error. Please try again.";
+        }
+        return "Registration failed. Please try again.";
     }
 }

@@ -17,15 +17,34 @@ public class UserCRUD {
         usersDbRef = FirebaseDatabase.getInstance().getReference("users");
     }
 
-    public boolean loginWithEmailAndPassword(String email, String password){
-        try {
-            mAuth.signInWithEmailAndPassword(email, password);
-            return true;
-        } catch (Exception e) {
-            return false;
-        }
+    public String loginWithEmailAndPassword(String email, String password){
+        String message = "";
+        AuthResult result = mAuth.signInWithEmailAndPassword(email, password).getResult();
+        message = result.toString();
+        return message;
     }
 
+    public interface LoginCallBack {
+        void onLoginResult(String message, boolean success);
+    }
+    public void loginWithEmailAndPassword(String email, String password, LoginCallBack callBack){
+        mAuth.signInWithEmailAndPassword(email, password).addOnCompleteListener(task -> {
+            if (task.isSuccessful()){
+                String userEmail = mAuth.getCurrentUser() != null
+                        ? mAuth.getCurrentUser().getEmail()
+                        : "Unknown email";
+                callBack.onLoginResult("Successful Login", true);
+            } else {
+                Exception e = task.getException();
+                String message = e.getMessage();
+                callBack.onLoginResult(message, false);
+            }
+        });
+    }
+
+    public boolean isUserLoggedIn(){
+        return mAuth.getCurrentUser() != null;
+    }
     public Task<AuthResult> registerUser(String email, String password, String role) {
         return mAuth.createUserWithEmailAndPassword(email, password)
                 .addOnSuccessListener(authResult -> {
@@ -35,7 +54,7 @@ public class UserCRUD {
                 });
     }
 
-    public static String getUserId(){
+    public String getUserId(){
         String userId;
         try {
             userId = FirebaseAuth.getInstance().getCurrentUser().getUid();
@@ -44,5 +63,43 @@ public class UserCRUD {
         }
 
         return userId;
+    }
+
+    public static String getUserEmail(){
+        if (FirebaseAuth.getInstance().getCurrentUser() != null){
+            return FirebaseAuth.getInstance().getCurrentUser().getEmail();
+        }
+        return null;
+    }
+
+
+    //create interface to collect role of current user
+    public interface RoleCallback {
+        void onRoleReceived(String role);
+        void onError(Exception e);
+    }
+
+    //get users current role
+    public void getRole(RoleCallback callback){
+        String uid = FirebaseAuth.getInstance().getCurrentUser().getUid();
+        DatabaseReference roleRef = FirebaseDatabase.getInstance().getReference("users")
+                .child(uid).child("role");
+        roleRef.get().addOnSuccessListener(dataSnapshot -> {
+            String role = dataSnapshot.getValue(String.class);
+            callback.onRoleReceived(role);
+        }).addOnFailureListener(e -> {
+            callback.onError(e);
+        });
+    }
+
+    //update role in Firebase
+    public void updateRole(String email, String newRole){
+        String currEmail = getUserEmail();
+        if(currEmail.equals(email)){
+            String uid = getUserId();
+            if (!uid.isEmpty()){
+                usersDbRef.child(uid).child("role").setValue(newRole);
+            }
+        }
     }
 }
