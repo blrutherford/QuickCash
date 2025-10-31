@@ -38,6 +38,11 @@ public class SettingActivity extends AppCompatActivity {
                 startActivity(intent)
                 );
 
+        findViewById(R.id.btnResetPassword).setOnClickListener(v ->
+                startActivity(new Intent(this, ResetPasswordActivity.class))
+        );
+
+
         auth = FirebaseAuth.getInstance();
 
         Button btnLogout = findViewById(R.id.btnLogout);
