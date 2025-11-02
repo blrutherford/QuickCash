@@ -1,6 +1,7 @@
 package com.dalcs.quickcash.ui;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.MenuItem;
 import android.widget.Button;
@@ -18,7 +19,7 @@ import com.google.firebase.auth.FirebaseAuth;
 
 public class SettingActivity extends AppCompatActivity {
 
-    private FirebaseAuth auth;
+    public FirebaseAuth auth;
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -58,11 +59,21 @@ public class SettingActivity extends AppCompatActivity {
 
     }
 
-    private void doLogout() {
+    public  void doLogout() {
         auth.signOut();
+        SharedPreferences prefs = getSharedPreferences("MyPrefs", MODE_PRIVATE);
+        SharedPreferences.Editor editor = prefs.edit();
+        editor.clear();
+        editor.apply();
+
         Intent i = new Intent(this, LoginActivity.class);
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(i);
+
         Toast.makeText(this, "You have successfully logged out!", Toast.LENGTH_SHORT).show();
+    }
+
+    public void setAuthForTest(FirebaseAuth mock) {
+        this.auth = mock;
     }
 }

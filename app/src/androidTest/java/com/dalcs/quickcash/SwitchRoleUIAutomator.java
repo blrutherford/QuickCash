@@ -15,6 +15,7 @@ import androidx.test.uiautomator.UiObjectNotFoundException;
 import androidx.test.uiautomator.UiSelector;
 import androidx.test.uiautomator.Until;
 
+import com.dalcs.quickcash.firebase.UserCRUD;
 import com.google.firebase.auth.FirebaseAuth;
 
 import org.junit.Before;
@@ -32,7 +33,6 @@ public class SwitchRoleUIAutomator {
 
     @Before
     public void setup() throws InterruptedException {
-
         device  = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());
 
         final CountDownLatch latch = new CountDownLatch(1);
@@ -66,8 +66,8 @@ public class SwitchRoleUIAutomator {
         emailBox.setText("testrole@gmail.com");
         UiObject btn = device.findObject(new UiSelector().text("Submit"));
         btn.clickAndWaitForNewWindow();
-        UiObject dbLabel = device.findObject(new UiSelector().text("Employer Dashboard"));
-        assertTrue(dbLabel.exists());
+        boolean dashboardVisible = device.wait(Until.hasObject(By.text("Employer Dashboard")), 10000);
+        assertTrue(dashboardVisible);
     }
 
     @Test
@@ -78,8 +78,8 @@ public class SwitchRoleUIAutomator {
         emailBox.setText("testrole@gmail.com");
         UiObject btn = device.findObject(new UiSelector().text("Submit"));
         btn.clickAndWaitForNewWindow();
-        UiObject dbLabel = device.findObject(new UiSelector().text("Employee Dashboard"));
-        assertTrue(dbLabel.exists());
+        boolean dashboardVisible = device.wait(Until.hasObject(By.text("Employee Dashboard")), 10000);
+        assertTrue(dashboardVisible);
     }
 
 }
