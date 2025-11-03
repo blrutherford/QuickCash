@@ -14,6 +14,7 @@ import com.dalcs.quickcash.firebase.JobCRUD;
 import com.dalcs.quickcash.firebase.UserCRUD;
 import com.dalcs.quickcash.util.Job;
 import com.dalcs.quickcash.util.JobFormValidator;
+import com.google.android.material.snackbar.BaseTransientBottomBar;
 import com.google.android.material.snackbar.Snackbar;
 
 
@@ -65,28 +66,28 @@ public class JobPostingActivity extends AppCompatActivity {
         // --- REFACTORED VALIDATION LOGIC ---
         // Check each field using the validator and show a specific error message.
         if (!JobFormValidator.isTitleValid(title)) {
-            Snackbar.make(submitJobButton, R.string.error_invalid_job_title , Snackbar.LENGTH_LONG).show();
+            Snackbar.make(submitJobButton, R.string.error_invalid_job_title , BaseTransientBottomBar.LENGTH_LONG).show();
             return;
         }
 
         if (!JobFormValidator.isDescriptionValid(description)) {
-            Snackbar.make(submitJobButton, R.string.error_invalid_job_description , Snackbar.LENGTH_LONG).show();
+            Snackbar.make(submitJobButton, R.string.error_invalid_job_description , BaseTransientBottomBar.LENGTH_LONG).show();
             return;
         }
 
         if (!JobFormValidator.isLocationValid(location)) {
-            Snackbar.make(submitJobButton, R.string.error_invalid_job_location , Snackbar.LENGTH_LONG).show();
+            Snackbar.make(submitJobButton, R.string.error_invalid_job_location , BaseTransientBottomBar.LENGTH_LONG).show();
             return;
         }
 
         if (!JobFormValidator.isPayRateValid(payRate)) {
-            Snackbar.make(submitJobButton, R.string.error_invalid_pay_rate, Snackbar.LENGTH_LONG).show();
+            Snackbar.make(submitJobButton, R.string.error_invalid_pay_rate, BaseTransientBottomBar.LENGTH_LONG).show();
             return;
         }
 
         String posterId = userCRUD.getUserId();
         if (posterId == null) {
-            Snackbar.make(submitJobButton, R.string.error_invalid_user_posting_job, Snackbar.LENGTH_LONG).show();
+            Snackbar.make(submitJobButton, R.string.error_invalid_user_posting_job, BaseTransientBottomBar.LENGTH_LONG).show();
             return;
         }
 
