@@ -27,5 +27,7 @@
     <string name="error_invalid_job_description">Job description cannot be empty.</string>
     <string name="error_invalid_job_location">Job location cannot be empty.</string>
     <string name="error_invalid_user_posting_job">Error: You must be signed in to post a job.</string>
+    <string name="employer">Employer</string>
+    <string name="employee">Employee</string>
 
 </resources>
