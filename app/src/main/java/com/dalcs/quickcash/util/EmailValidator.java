@@ -1,7 +1,5 @@
 package com.dalcs.quickcash.util;
 
-import android.util.Patterns;
-
 public class EmailValidator {
     public boolean isValid(String email) {
         if (email == null) return false;

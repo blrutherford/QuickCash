@@ -50,15 +50,16 @@ public class EmailValidationActivity extends AppCompatActivity implements View.O
             @Override
             public void onRoleReceived(String role) {
                 //display correct message corresponding to role
-                if(role.equals("Employee")){
+                if(role.equals(getString(R.string.employee))){
                     message.setText("You are now switching from Employee to Employer. Input your email to proceed");
                 }
-                else if (role.equals("Employer")){
+                else if (role.equals(getString(R.string.employer))){
                     message.setText("You are now switching from Employer to Employee. Input your email to proceed");
                 }
             }
             @Override
             public void onError(Exception e) {
+                //this should not happen, users must be assigned a role that is either "employer" or "employee"
             }
         });
     }
@@ -81,25 +82,26 @@ public class EmailValidationActivity extends AppCompatActivity implements View.O
             @Override
             public void onRoleReceived(String role) {
                 //update role in firebase
-                if(role.equals("Employee")){
-                    role = "Employer";
+                if(role.equals(getString(R.string.employee))){
+                    role = getString(R.string.employer);
                     crud.updateRole(getEmail(), role);
                 }
-                else if(role.equals("Employer")){
-                    role = "Employee";
+                else if(role.equals(getString(R.string.employer))){
+                    role = getString(R.string.employee);
                     crud.updateRole(getEmail(), role);
                 }
                 //switch to the corresponding activity
-                if ("Employee".equals(role)){
+                if (getString(R.string.employee).equals(role)){
                     showEmployeeView();
                 }
-                else if("Employer".equals(role)){
+                else if(getString(R.string.employer).equals(role)){
                     showEmployerView();
                 }
             }
 
             @Override
             public void onError(Exception e) {
+                //this should not happen, users must be assigned a role that is either "employer" or "employee"
             }
         });
     }

@@ -1,13 +1,15 @@
 package com.dalcs.quickcash.util;
 
-import android.widget.Toast;
-
 import java.util.regex.Pattern;
 
 /**
  * Responsible for local validation
  */
 public class AuthValidator {
+
+    private AuthValidator() {
+        throw new IllegalStateException("Utility Class");
+    }
 
     /**
      *
