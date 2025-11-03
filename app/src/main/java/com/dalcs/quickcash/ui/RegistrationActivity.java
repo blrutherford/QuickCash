@@ -84,9 +84,6 @@ public class RegistrationActivity extends AppCompatActivity {
                         finish();
                     }
                     else {
-                        //get failure reason from firebase
-                        Exception firebaseRegException = task.getException();
-
                         //TTD UI tests: toast messages displaying reason for error, tests should fail
                         Toast.makeText(this, mapFirebaseError(task.getException()), Toast.LENGTH_SHORT).show();
 
