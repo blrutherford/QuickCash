@@ -3,8 +3,6 @@ package com.dalcs.quickcash;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
 
 import android.content.Context;
 
@@ -29,8 +27,8 @@ public class FirebaseIntegrationInstrumentedTest {
     private FirebaseDatabase database;
     private final String testEmail = "test_fbit@example.com";
     private final String testPassword = "password123";
-    private final String testEmail_authTest = "test_fbitauth@example.com";
-    private final String testPassword_authTest = "password123A";
+    private final String testEmailAuthTest = "test_fbitauth@example.com";
+    private final String testPasswordAuthTest = "password123A";
     private FirebaseUser testUser;
 
 
@@ -56,17 +54,17 @@ public class FirebaseIntegrationInstrumentedTest {
 
         //try to add user
         try {
-            AuthResult result = Tasks.await(auth.createUserWithEmailAndPassword(testEmail_authTest, testPassword_authTest));
+            AuthResult result = Tasks.await(auth.createUserWithEmailAndPassword(testEmailAuthTest, testPasswordAuthTest));
             testUser = result.getUser();
             assertNotNull("User should be created", testUser);
-            assertEquals("Email should match", testEmail_authTest, testUser.getEmail());
+            assertEquals("Email should match", testEmailAuthTest, testUser.getEmail());
         }
         //if user already exists, just sign in
         catch (ExecutionException e) {
-            AuthResult result = Tasks.await(auth.signInWithEmailAndPassword(testEmail_authTest, testPassword_authTest));
+            AuthResult result = Tasks.await(auth.signInWithEmailAndPassword(testEmailAuthTest, testPasswordAuthTest));
             testUser = result.getUser();
             assertNotNull("User should exist and be signed in", testUser);
-            assertEquals("Email should match", testEmail_authTest, testUser.getEmail());
+            assertEquals("Email should match", testEmailAuthTest, testUser.getEmail());
         }
     }
 
