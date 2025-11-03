@@ -5,16 +5,10 @@ import static androidx.test.espresso.action.ViewActions.click;
 import static androidx.test.espresso.action.ViewActions.closeSoftKeyboard;
 import static androidx.test.espresso.action.ViewActions.typeText;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;
-import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
 
-import android.content.Intent;
-
 import androidx.test.core.app.ActivityScenario;
-import androidx.test.espresso.intent.Intents;
-import androidx.test.espresso.matcher.RootMatchers;
-import androidx.test.espresso.matcher.ViewMatchers;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
 import com.dalcs.quickcash.firebase.UserCRUD;
@@ -29,8 +23,8 @@ public class LoginPageEspressoTest {
 
     UserCRUD crud;
     private ActivityScenario<LoginActivity> activityScenario;
-    private final static String loginEmail = "testLogin@gmail.com";
-    private final static String loginPassword = "TestLogin3!";
+    private final static String LOGIN_EMAIL = "testLogin@gmail.com";
+    private final static String LOGIN_PASSWORD = "TestLogin3!";
 
     @Before
     public void setup(){

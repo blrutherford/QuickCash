@@ -1,4 +1,4 @@
-package com.dalcs.quickcash.ui;
+package com.dalcs.quickcash;
 
 import android.content.Context;
 import android.content.Intent;
@@ -24,8 +24,8 @@ public class LoginPageUiAutomatorTest {
 
     private UiDevice device;
     private Context context;
-    private final static String loginEmail = "testLogin@gmail.com";
-    private final static String loginPassword = "TestLogin3!";
+    private final static String LOGIN_EMAIL = "testLogin@gmail.com";
+    private final static String LOGIN_PASSWORD = "TestLogin3!";
     private static final int LAUNCH_TIMEOUT = 5000;
 
     @Before
@@ -41,10 +41,10 @@ public class LoginPageUiAutomatorTest {
     @Test
     public void testRedirectOnLogin() throws UiObjectNotFoundException {
         UiObject emailBox = device.findObject(new UiSelector().text("Email"));
-        emailBox.setText(loginEmail);
+        emailBox.setText(LOGIN_EMAIL);
 
         UiObject passwordBox = device.findObject(new UiSelector().text("Password"));
-        passwordBox.setText(loginPassword);
+        passwordBox.setText(LOGIN_PASSWORD);
 
         UiObject loginButton = device.findObject(new UiSelector().resourceId("com.dalcs.quickcash:id/loginBtn"));
         loginButton.clickAndWaitForNewWindow();
