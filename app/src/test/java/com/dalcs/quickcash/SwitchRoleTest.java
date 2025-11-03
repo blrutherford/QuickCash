@@ -8,7 +8,7 @@ import com.dalcs.quickcash.util.CredentialValidator;
 import org.junit.Before;
 import org.junit.Test;
 
-public class switchRoleTest {
+public class SwitchRoleTest {
     CredentialValidator validator;
 
     @Before
