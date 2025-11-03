@@ -49,7 +49,7 @@ public class LoginPageUiAutomatorTest {
         UiObject loginButton = device.findObject(new UiSelector().resourceId("com.dalcs.quickcash:id/loginBtn"));
         loginButton.clickAndWaitForNewWindow();
 
-        UiObject mainWelcome = device.findObject(new UiSelector().resourceId("com.dalcs.quickcash:id/welcomeView"));
+        UiObject mainWelcome = device.findObject(new UiSelector().resourceId("com.dalcs.quickcash:id/toolbar"));
         assertTrue(mainWelcome.exists());
     }
 }
