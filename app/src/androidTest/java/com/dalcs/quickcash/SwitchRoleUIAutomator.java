@@ -54,6 +54,8 @@ public class SwitchRoleUIAutomator {
     public void setupToEmailValidation() throws  UiObjectNotFoundException {
         UiObject submitBtn = device.findObject(new UiSelector().text("Switch Role"));
         submitBtn.clickAndWaitForNewWindow();
+
+        device.waitForIdle(5000);
         UiObject dbLabel = device.findObject(new UiSelector().text("Email Verification"));
         assertTrue(dbLabel.exists());
     }

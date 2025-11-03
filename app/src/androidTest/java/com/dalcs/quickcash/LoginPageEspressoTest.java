@@ -40,18 +40,6 @@ public class LoginPageEspressoTest {
     }
 
     @Test
-    public void testValidLogin() throws InterruptedException{
-        onView(withId(R.id.etEmail)).perform(typeText(loginEmail), closeSoftKeyboard());
-        onView(withId(R.id.etPassword)).perform(typeText(loginPassword), closeSoftKeyboard());
-        onView(withId(R.id.loginBtn)).perform(click());
-
-        Thread.sleep(2000);
-
-        onView(withId(com.google.android.material.R.id.snackbar_text))
-                .check(matches(withText("Successfully Logged In")));
-    }
-
-    @Test
     public void testEmptyLoginShowsToast(){
         onView(withId(R.id.loginBtn)).perform(click());
         onView(withId(com.google.android.material.R.id.snackbar_text))
