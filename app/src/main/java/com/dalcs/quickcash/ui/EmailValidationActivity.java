@@ -59,6 +59,7 @@ public class EmailValidationActivity extends AppCompatActivity implements View.O
             }
             @Override
             public void onError(Exception e) {
+                //this should not happen, users must be assigned a role that is either "employer" or "employee"
             }
         });
     }
@@ -100,6 +101,7 @@ public class EmailValidationActivity extends AppCompatActivity implements View.O
 
             @Override
             public void onError(Exception e) {
+                //this should not happen, users must be assigned a role that is either "employer" or "employee"
             }
         });
     }
