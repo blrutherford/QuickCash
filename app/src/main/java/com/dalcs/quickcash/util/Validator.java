@@ -1,16 +1,27 @@
 package com.dalcs.quickcash.util;
 
 import java.util.regex.Pattern;
-
+import android.util.Patterns;
 public class Validator {
     private static final Pattern PAY_RATE_PATTERN = Pattern.compile("^\\d+(\\.\\d{1,2})?$");
 
+    private static final Pattern EMAIL_PATTERN = Pattern.compile(
+    "[a-zA-Z0-9+._%\\-]{1,256}" +
+            "@" +
+            "[a-zA-Z0-9][a-zA-Z0-9\\-]{0,64}" +
+            "(" +
+            "\\." +
+            "[a-zA-Z0-9][a-zA-Z0-9\\-]{0,25}" +
+            ")+"
+    );
+
     //General Validations for all utilities
     public static boolean isStringNotEmpty(String string){
-        return !string.trim().isEmpty();
+        return !isStringEmpty(string);
     }
 
     public static boolean isStringEmpty(String string) {
+        if (string == null) return true;
         return string.trim().isEmpty();
     }
 
@@ -43,11 +54,10 @@ public class Validator {
     }
 
     public static boolean checkValidEmail(String email) {
-        if (email == null || email.isEmpty()) {
+        if (Validator.isStringEmpty(email)) {
             return false;
         }
-        String emailPattern = "^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$";
-        return Pattern.matches(emailPattern, email);
+        return EMAIL_PATTERN.matcher(email.trim()).matches();
     }
 
     public static boolean checkDALEmail(String email) {

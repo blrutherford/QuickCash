@@ -64,17 +64,17 @@ public class JobPostingActivity extends AppCompatActivity {
 
         // --- REFACTORED VALIDATION LOGIC ---
         // Check each field using the validator and show a specific error message.
-        if (!Validator.isStringNotEmpty(title)) {
+        if (Validator.isStringEmpty(title)) {
             Snackbar.make(submitJobButton, R.string.error_invalid_job_title , BaseTransientBottomBar.LENGTH_LONG).show();
             return;
         }
 
-        if (!Validator.isStringNotEmpty(description)) {
+        if (Validator.isStringEmpty(description)) {
             Snackbar.make(submitJobButton, R.string.error_invalid_job_description , BaseTransientBottomBar.LENGTH_LONG).show();
             return;
         }
 
-        if (!Validator.isStringNotEmpty(location)) {
+        if (Validator.isStringEmpty(location)) {
             Snackbar.make(submitJobButton, R.string.error_invalid_job_location , BaseTransientBottomBar.LENGTH_LONG).show();
             return;
         }

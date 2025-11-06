@@ -8,8 +8,8 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.dalcs.quickcash.util.EmailValidator;
 import com.dalcs.quickcash.R;
+import com.dalcs.quickcash.util.Validator;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 
@@ -19,7 +19,6 @@ public class ResetPasswordActivity extends AppCompatActivity {
 
     private EditText etEmail;
     private Button btnSubmit;
-    private EmailValidator emailValidator;
     private String emailAuth;
     private static final String TAG = "ResetPasswordUI";
 
@@ -31,7 +30,6 @@ public class ResetPasswordActivity extends AppCompatActivity {
         etEmail = findViewById(R.id.etEmail);
         btnSubmit = findViewById(R.id.btnSubmit);
 
-        emailValidator = new EmailValidator();
 
         btnSubmit.setOnClickListener(v -> {
             String email = etEmail.getText().toString().trim();
@@ -42,7 +40,7 @@ public class ResetPasswordActivity extends AppCompatActivity {
     private void handleReset(String email) {
         emailAuth= authEmail();
         if (!email.equals(emailAuth)) {
-            if (!emailValidator.isValid(email)) {
+            if (!Validator.checkValidEmail(email)) {
                 etEmail.setError("Enter a valid email");
                 Toast.makeText(this, "Enter a valid email", Toast.LENGTH_SHORT).show();
             }else {

@@ -9,6 +9,12 @@ import org.junit.Test;
 
 public class ValidatorTest {
 
+    // ===== General Test =====
+    @Test
+    public void isStringNotEmpty(){
+        assertTrue(Validator.isStringNotEmpty("Some string"));
+    }
+
     // ===== Job Title Validation Tests =====
 
     @Test
@@ -118,5 +124,34 @@ public class ValidatorTest {
         assertFalse(Validator.checkValidPassword("123"));
         assertTrue(Validator.checkPasswordLength("abcdef"));
         assertFalse(Validator.checkPasswordLength("abc"));
+    }
+
+    /*
+    * Email Validation Test
+    */
+    @Test
+    public void validEmail_returnsTrue() {
+        assertTrue(Validator.checkValidEmail("test@example.com"));
+    }
+
+    @Test
+    public void invalidEmail_returnsFalse() {
+        assertFalse(Validator.checkValidEmail("not-an-email"));
+    }
+
+    @Test
+    public void nullEmail_returnsFalse() {
+        assertFalse(Validator.checkValidEmail(null));
+    }
+
+    @Test public void email_withPlusAlias_isValid() {
+        assertTrue(Validator.checkValidEmail("first.last+note@dal.ca"));}
+
+    @Test public void email_withSpaces_isTrimmedAndValid() {
+        assertTrue(Validator.checkValidEmail("  user@outlook.com  "));}
+
+    @Test public void emptyOrBlank_returnsFalse() {
+        assertFalse(Validator.checkValidEmail(""));
+        assertFalse(Validator.checkValidEmail("   "));
     }
 }
