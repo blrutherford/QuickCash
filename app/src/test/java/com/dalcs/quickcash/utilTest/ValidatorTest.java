@@ -81,4 +81,42 @@ public class ValidatorTest {
     public void isPayRateValid_withNonNumericPayRate_returnsFalse() {
         assertFalse("A non-numeric pay rate should be invalid.", Validator.isPayRateValid("Twenty Dollars"));
     }
+
+    /*
+    Test the login forms and potential input using the validator methods
+     */
+    @Test
+    public void emptyEmailIsDetected() {
+        assertTrue(Validator.isStringEmpty(""));
+        assertTrue(Validator.isStringEmpty("   "));
+        assertTrue(Validator.isStringEmpty("") || Validator.isStringEmpty("pass"));
+    }
+
+    @Test
+    public void emptyPasswordIsDetected() {
+        assertTrue(Validator.isStringEmpty(""));
+        assertTrue(Validator.isStringEmpty("   "));
+        assertTrue(Validator.isStringNotEmpty("a@b.com"));
+    }
+
+    @Test
+    public void emailValidationWorks() {
+        assertTrue(Validator.checkValidEmail("user@example.com"));
+        assertFalse(Validator.checkValidEmail("invalid"));
+        assertFalse(Validator.checkValidEmail("user@bad"));
+    }
+
+    @Test
+    public void dalEmailValidationWorks() {
+        assertTrue(Validator.checkDALEmail("student@dal.ca"));
+        assertFalse(Validator.checkDALEmail("student@example.com"));
+    }
+
+    @Test
+    public void passwordValidationWorks() {
+        assertTrue(Validator.checkValidPassword("123456"));
+        assertFalse(Validator.checkValidPassword("123"));
+        assertTrue(Validator.checkPasswordLength("abcdef"));
+        assertFalse(Validator.checkPasswordLength("abc"));
+    }
 }
