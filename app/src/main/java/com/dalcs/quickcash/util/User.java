@@ -6,10 +6,10 @@ package com.dalcs.quickcash.util;
 public class User {
 
 
-    String firstName;
-    String lastName;
-    String email;
-    String role;
+    public String firstName;
+    public String lastName;
+    public String email;
+    public String role;
 
     public User(String firstName, String lastName, String email, String role){
         this.firstName = firstName;
