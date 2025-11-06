@@ -165,8 +165,14 @@ public class ResetPasswordActivity extends AppCompatActivity {
         Toast.makeText(this, "Password updated. Please log in again.", Toast.LENGTH_LONG).show();
         FirebaseAuth.getInstance().signOut();
         if (dialog != null) dialog.dismiss();
-        btnSubmit.setEnabled(true);
-        finishAffinity();
+        // Jump back to login page and clear affinity to avoid go back to logged in page.
+        Intent i = new Intent(this, com.dalcs.quickcash.ui.LoginActivity.class);
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+            | Intent.FLAG_ACTIVITY_CLEAR_TASK
+            | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        startActivity(i);
+        finish();
+
     }
 
     private void onPasswordFailed() {
