@@ -58,7 +58,7 @@ public class RegistrationActivity extends AppCompatActivity {
 
         //get values from fields
         EditText regFirstNameEditText = findViewById(R.id.regFirstName);
-        EditText regLastNameEditText = findViewById(R.id.regFirstName);
+        EditText regLastNameEditText = findViewById(R.id.regLastName);
         EditText regEmailEditText = findViewById(R.id.regEmailEditText);
         EditText regPasswordEditText = findViewById(R.id.regPasswordEditText);
 
