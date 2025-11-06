@@ -9,7 +9,7 @@
 
 # image: openjdk:8-jdk
 # image: openjdk:11
-image: eclipse-temurin:17-jdk-jammy;
+image: eclipse-temurin:17-jdk-jammy
 
 variables:
 
