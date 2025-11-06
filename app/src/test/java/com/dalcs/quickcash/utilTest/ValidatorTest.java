@@ -1,0 +1,84 @@
+package com.dalcs.quickcash.utilTest;
+
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+import com.dalcs.quickcash.util.Validator;
+
+import org.junit.Test;
+
+public class ValidatorTest {
+
+    // ===== Job Title Validation Tests =====
+
+    @Test
+    public void isTitleValid_withValidTitle_returnsTrue() {
+        assertTrue("A non-empty title should be valid.", Validator.isStringNotEmpty("Mow my lawn"));
+    }
+
+    @Test
+    public void isTitleValid_withEmptyTitle_returnsFalse() {
+        assertFalse("An empty title should be invalid.", Validator.isStringNotEmpty(""));
+    }
+
+    @Test
+    public void isTitleValid_withWhitespaceTitle_returnsFalse() {
+        assertFalse("A title with only whitespace should be invalid.", Validator.isStringNotEmpty("   "));
+    }
+
+    // ===== Job Description Validation Tests =====
+
+    @Test
+    public void isDescriptionValid_withValidDescription_returnsTrue() {
+        assertTrue("A non-empty description should be valid.", Validator.isStringNotEmpty("Need help with my front yard."));
+    }
+
+    @Test
+    public void isDescriptionValid_withEmptyDescription_returnsFalse() {
+        assertFalse("An empty description should be invalid.", Validator.isStringNotEmpty(""));
+    }
+
+    // ===== Job Location Validation Tests =====
+
+    @Test
+    public void isLocationValid_withValidLocation_returnsTrue() {
+        assertTrue("A non-empty location should be valid.", Validator.isStringNotEmpty("Halifax, NS"));
+    }
+
+    @Test
+    public void isLocationValid_withEmptyLocation_returnsFalse() {
+        assertFalse("An empty location should be invalid.", Validator.isStringNotEmpty(""));
+    }
+
+    // ===== Pay Rate Validation Tests =====
+
+    @Test
+    public void isPayRateValid_withValidInteger_returnsTrue() {
+        assertTrue("A valid integer pay rate should be valid.", Validator.isPayRateValid("20"));
+    }
+
+    @Test
+    public void isPayRateValid_withValidDecimal_returnsTrue() {
+        assertTrue("A valid decimal pay rate should be valid.", Validator.isPayRateValid("18.50"));
+    }
+
+    @Test
+    public void isPayRateValid_withZeroPayRate_returnsFalse() {
+        assertFalse("A pay rate of 0 should be invalid.", Validator.isPayRateValid("0"));
+    }
+
+    @Test
+    public void isPayRateValid_withNegativePayRate_returnsFalse() {
+        assertFalse("A negative pay rate should be invalid.", Validator.isPayRateValid("-15.00"));
+    }
+
+    @Test
+    public void isPayRateValid_withEmptyPayRate_returnsFalse() {
+        assertFalse("An empty pay rate should be invalid.", Validator.isPayRateValid(""));
+    }
+
+    @Test
+    public void isPayRateValid_withNonNumericPayRate_returnsFalse() {
+        assertFalse("A non-numeric pay rate should be invalid.", Validator.isPayRateValid("Twenty Dollars"));
+    }
+}
