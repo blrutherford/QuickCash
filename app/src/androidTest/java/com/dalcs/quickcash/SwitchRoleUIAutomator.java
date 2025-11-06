@@ -1,7 +1,6 @@
 package com.dalcs.quickcash;
 
 import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.assertNotNull;
 
 import android.content.Context;
 import android.content.Intent;
@@ -16,7 +15,6 @@ import androidx.test.uiautomator.UiObjectNotFoundException;
 import androidx.test.uiautomator.UiSelector;
 import androidx.test.uiautomator.Until;
 
-import com.dalcs.quickcash.firebase.UserCRUD;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.FirebaseDatabase;
 
@@ -34,7 +32,7 @@ public class SwitchRoleUIAutomator {
     private static final int LAUNCH_TIMEOUT = 5000;
     final String launcherPackage = "com.dalcs.quickcash";
     private UiDevice device;
-    private static final String TEST_EMAIL = "testrole@gmail.com";
+    private static final String TEST_EMAIL = "testrole2@gmail.com";
     private static final String TEST_PASSWORD = "password";
 
     @Before
@@ -65,8 +63,6 @@ public class SwitchRoleUIAutomator {
                 });
 
         latch.await(5, TimeUnit.SECONDS);
-
-        Thread.sleep(1000);
     }
 
 
