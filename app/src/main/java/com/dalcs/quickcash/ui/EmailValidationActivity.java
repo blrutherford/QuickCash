@@ -18,7 +18,8 @@ import com.google.firebase.auth.FirebaseUser;
 /*
 Class to validate email for role switching
  */
-public class EmailValidationActivity extends AppCompatActivity implements View.OnClickListener {
+public class
+EmailValidationActivity extends AppCompatActivity implements View.OnClickListener {
     //initialize variables
     UserCRUD crud = null;
 

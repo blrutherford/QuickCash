@@ -1,6 +1,8 @@
 package com.dalcs.quickcash;
 
 import org.junit.Test;
+import com.dalcs.quickcash.util.EmailValidator;
+
 import static org.junit.Assert.*;
 
 public class EmailValidatorTest {

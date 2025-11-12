@@ -1,11 +1,13 @@
 package com.dalcs.quickcash.ui;
 
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.util.Log;
 import android.widget.Toast;
 
+import android.widget.Button;
+import android.view.View;
+import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.dalcs.quickcash.R;
@@ -13,6 +15,7 @@ import com.dalcs.quickcash.firebase.UserCRUD;
 import com.dalcs.quickcash.firebase.UserCRUD;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+
 
 public class MainActivity extends AppCompatActivity {
 

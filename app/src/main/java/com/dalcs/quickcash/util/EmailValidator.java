@@ -1,4 +1,4 @@
-package com.dalcs.quickcash;
+package com.dalcs.quickcash.util;
 
 import android.util.Patterns;
 
