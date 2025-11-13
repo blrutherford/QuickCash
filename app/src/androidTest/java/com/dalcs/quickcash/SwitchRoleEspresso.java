@@ -32,7 +32,7 @@ public class SwitchRoleEspresso {
     }
 
     @Test
-    public void employerRoleUpdate(){
+    public void employerRoleUpdate() throws InterruptedException, UnsupportedOperationException{
         String uid = FirebaseAuth.getInstance().getCurrentUser().getUid();
         String newRole = "Employee";
 
@@ -55,15 +55,16 @@ public class SwitchRoleEspresso {
 
                     @Override
                     public void onCancelled(@NonNull DatabaseError error) {
-
+                        //is not needed for test
                     }
                 });
             }
-        })
-        ;}
+        });
+        latch.await(5, TimeUnit.SECONDS);
+    }
 
     @Test
-    public void employeeRoleUpdate(){
+    public void employeeRoleUpdate() throws InterruptedException,  UnsupportedOperationException{
         String uid = FirebaseAuth.getInstance().getCurrentUser().getUid();
         String newRole = "Employer";
 
@@ -86,11 +87,12 @@ public class SwitchRoleEspresso {
 
                     @Override
                     public void onCancelled(@NonNull DatabaseError error) {
-
+                        //is not needed for test
                     }
                 });
             }
-        })
-        ;}
+        });
+        latch.await(5, TimeUnit.SECONDS);
+    }
 
 }
