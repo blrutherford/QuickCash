@@ -47,6 +47,7 @@ public class JobSearch extends AppCompatActivity{
 
 
 
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -435,7 +436,6 @@ public class JobSearch extends AppCompatActivity{
         public String getLocation(){return location;}
         public String getPayRate(){return payRate;}
         public String getTitle(){return title;}
-
         public Long getTimestamp(){return timestamp;}
         public void setTitle(String title){this.title = title;}
         public void setDescription(String description){this.description = description;}
