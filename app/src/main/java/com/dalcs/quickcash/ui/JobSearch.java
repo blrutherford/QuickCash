@@ -1,5 +1,7 @@
 package com.dalcs.quickcash.ui;
 
+import android.content.Context;
+import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.Spinner;
@@ -18,12 +20,13 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import android.widget.ArrayAdapter;
 import android.widget.Toast;
+import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
-import com.dalcs.quickcash.util.Job;
-
 
 public class JobSearch extends AppCompatActivity{
 
@@ -35,7 +38,10 @@ public class JobSearch extends AppCompatActivity{
     private DatabaseReference JobReference;
 
     private JobSearchAdapter Jobadapter;
-    private List<Job> list = new ArrayList<>();
+    private String employer;
+    private String category_name;
+
+    private List<job> list = new ArrayList<>();
 
     private Button back;
 
@@ -126,10 +132,8 @@ public class JobSearch extends AppCompatActivity{
                         java.util.Iterator<DataSnapshot> iterator = snapshot.getChildren().iterator();
                         while (iterator.hasNext()) {
                             DataSnapshot jobname = iterator.next();
-                            Job j = jobname.getValue(Job.class);
-                            if(j != null) {
-                                joblist.add(j);
-                            }
+                            JobSearch.job j = jobname.getValue(JobSearch.job.class);
+                            joblist.add(j);
                         }
                     }
                     //same like CategoryReference
@@ -181,7 +185,7 @@ public class JobSearch extends AppCompatActivity{
                                 int x = 0;
                                 int y = joblist.size();
                                 while (x < y) {
-                                    Job g = joblist.get(x);
+                                    job g = joblist.get(x);
 
                                     if (g != null && g.category != null) {
                                         String h = g.category.trim().toLowerCase();
@@ -246,7 +250,7 @@ public class JobSearch extends AppCompatActivity{
     }
 
 
-    List <Job> joblist = new ArrayList<>();
+    List <job> joblist = new ArrayList<>();
 
 
     private void Search(String x){
@@ -265,12 +269,12 @@ public class JobSearch extends AppCompatActivity{
         }
         // no keyword, all jobs be show
 
-        List <Job> filter = new ArrayList<>();
+        List <job> filter = new ArrayList<>();
 
         int i = 0;
         int n = list.size();
         while (i < n) {
-            Job j = list.get(i);
+            job j = list.get(i);
             // get evey jobs
 
             if(j != null){
@@ -301,9 +305,148 @@ public class JobSearch extends AppCompatActivity{
         //show all jobs that be filtering
     }
 
+
+    class JobSearchAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+        // every information of employment make a table.
+        private final List<JobSearch.job> data = new ArrayList<>();
+        //get the jobsearch.job information to this list
+
+        @Override
+        public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup parent,int viewType) {
+            // make table
+            View a = LayoutInflater.from(parent.getContext()).inflate(android.R.layout.simple_list_item_2, parent, false);
+            //make a like text table to recyclerview, it has tow row.
+            return new RecyclerView.ViewHolder(a) {};
+            // return tables to recyclerview.
+        }
+
+        @Override
+        public void onBindViewHolder(RecyclerView.ViewHolder holder,int position){
+            // take recyclerview data to before tables, like job1 info insert table1
+            JobSearch.job b = data.get(position);
+            //take firebase job(position) information
+            TextView title = holder.itemView.findViewById(android.R.id.text1);
+            //take text1 content to title.
+            if (b != null && b.title != null){
+                title.setText(b.title);
+            } else{
+                title.setText("(NO TITLE)");
+            }
+            //if title no information, it show no title
+
+            TextView detail = holder.itemView.findViewById(android.R.id.text2);
+            //take text2 content to employer and category
+            if(b != null && b.employerId != null){
+                String e = b.employerId.trim().toLowerCase();
+                if(! e.isEmpty()){
+                    employer =e;
+                }else{
+                    employer = "UNKNOW EMPLOYER!";
+                }
+            }else{
+                employer = "UNKNOW EMPLOYER!";
+            }
+            //if job, employer for job is null and the content is not space. so employer = content of job's employerId branch
+            //else is unknow employer
+
+            if(b != null && b.category != null){
+                String f = b.category.trim().toLowerCase();
+                if(! f.isEmpty()){
+                    category_name =f;
+                }else{
+                    category_name = "UNKNOW CATEGORY!";
+                }
+            }else{
+                category_name = "UNKNOW CATEGORY!";
+            }
+            // same for employer
+            detail.setText("Employer: "+ employer + "           Category: " + category_name);
+
+            holder.itemView.setOnClickListener(new View.OnClickListener(){
+                //click the item in recyclerview
+                @Override
+                public void onClick(View v){
+                    Context context = holder.itemView.getContext();
+                    //it like a key
+                    Intent intent = new Intent(context, JobDetail.class);
+                    //it can be go to next page
+
+                    intent.putExtra("title", b.title);
+                    intent.putExtra("category", b.category);
+                    intent.putExtra("employerId", b.employerId);
+                    intent.putExtra("location", b.location);
+                    intent.putExtra("payRate", b.payRate);
+                    intent.putExtra("description", b.description);
+                    intent.putExtra("timestamp", b.timestamp);
+                    // it get some information in firebase
+
+                    context.startActivity(intent);
+                    //go to next page
+                }
+            });
+
+        }
+
+
+
+
+        @Override
+        public int getItemCount() {
+            return data.size();
+        }
+        //how many jobs.
+
+        void update(List<JobSearch.job>items){
+            //update data
+            data.clear();
+            // clear data, easy to load and in case of mistake like repeated data
+            if (items != null) {
+                data.addAll(items);
+                //add data
+                notifyDataSetChanged();
+                //reflash
+            }
+        }
+
+    }
     // make a adapter for recyclerview. it need to receive firebase information.
+
+
+    public static class job{
+        public String category, description, employerId, location, payRate,title;
+        public long timestamp;
+
+        public job(){};
+        //give the firebase to use.
+
+        public job (String category, String description, String employerId, String location, String payRate,String title,Long timestamp){
+            this.category = category;
+            this.description = description;
+            this.employerId = employerId;
+            this.location = location;
+            this.payRate = payRate;
+            this.title = title;
+            this.timestamp = timestamp;
+        }
+        // them is use in Jobadapter, the adapter to use.
+
+        public String getCategory(){return category;}
+        public String getDescription(){return description;}
+        public String getEmployerId(){return employerId;}
+        public String getLocation(){return location;}
+        public String getPayRate(){return payRate;}
+        public String getTitle(){return title;}
+        public Long getTimestamp(){return timestamp;}
+        public void setTitle(String title){this.title = title;}
+        public void setDescription(String description){this.description = description;}
+        public void setEmployerId(String employerId){this.employerId = employerId;}
+        public void setLocation(String location){this.location = location;}
+        public void setCategory(String category){this.category = category;}
+        public void setPayRate(String payRate){this.payRate = payRate;}
+        public void setTimestamp(long timestamp){this.timestamp = timestamp;}
+    }
     @androidx.annotation.VisibleForTesting
-    void injectTestData(java.util.List<Job> items){
+    void injectTestData(java.util.List<JobSearch.job> items){
         joblist.clear();
         list.clear();
         if (items != null) {
