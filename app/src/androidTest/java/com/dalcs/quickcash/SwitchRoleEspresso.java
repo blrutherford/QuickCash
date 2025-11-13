@@ -32,7 +32,7 @@ public class SwitchRoleEspresso {
     }
 
     @Test
-    public void employerRoleUpdate() throws InterruptedException, UnsupportedOperationException{
+    public void employerRoleUpdate() throws InterruptedException, UnsupportedOperationException {
         String uid = FirebaseAuth.getInstance().getCurrentUser().getUid();
         String newRole = "Employee";
 
@@ -64,7 +64,7 @@ public class SwitchRoleEspresso {
     }
 
     @Test
-    public void employeeRoleUpdate() throws InterruptedException,  UnsupportedOperationException{
+    public void employeeRoleUpdate() throws InterruptedException, UnsupportedOperationException {
         String uid = FirebaseAuth.getInstance().getCurrentUser().getUid();
         String newRole = "Employer";
 
