@@ -29,5 +29,11 @@
     <string name="error_invalid_user_posting_job">Error: You must be signed in to post a job.</string>
     <string name="employer">Employer</string>
     <string name="employee">Employee</string>
+    <string name="example_email">example@email.com</string>
+    <string name="first_name">First Name</string>
+    <string name="last_name">Last Name</string>
+    <string name="password">password</string>
+    <string name="register">Register</string>
+    <string name="create_account">Create Account</string>
 
 </resources>

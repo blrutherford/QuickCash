@@ -57,8 +57,13 @@ public class RegistrationActivity extends AppCompatActivity {
     private void registerButtonClicked() {
 
         //get values from fields
+        EditText regFirstNameEditText = findViewById(R.id.regFirstName);
+        EditText regLastNameEditText = findViewById(R.id.regLastName);
         EditText regEmailEditText = findViewById(R.id.regEmailEditText);
         EditText regPasswordEditText = findViewById(R.id.regPasswordEditText);
+
+        String firstName = regFirstNameEditText.getText().toString().trim();
+        String lastName = regLastNameEditText.getText().toString().trim();
         String email = regEmailEditText.getText().toString().trim();
         String password = regPasswordEditText.getText().toString().trim();
         String role = regRoleSpinner.getSelectedItem().toString();
@@ -72,7 +77,7 @@ public class RegistrationActivity extends AppCompatActivity {
 
         //local validation passed, attempt to register user
         UserCRUD userCRUD = new UserCRUD();
-        userCRUD.registerUser(email, password, role)
+        userCRUD.registerUser(firstName, lastName, email, password, role)
                 .addOnCompleteListener(task -> {
 
                     if (task.isSuccessful()) {
