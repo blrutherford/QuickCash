@@ -27,6 +27,8 @@ import android.widget.TextView;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import com.dalcs.quickcash.util.Job;
+
 
 public class JobSearch extends AppCompatActivity{
 
@@ -41,7 +43,7 @@ public class JobSearch extends AppCompatActivity{
     private String employer;
     private String category_name;
 
-    private List<job> list = new ArrayList<>();
+    private List<Job> list = new ArrayList<>();
 
     private Button back;
 
@@ -132,8 +134,10 @@ public class JobSearch extends AppCompatActivity{
                         java.util.Iterator<DataSnapshot> iterator = snapshot.getChildren().iterator();
                         while (iterator.hasNext()) {
                             DataSnapshot jobname = iterator.next();
-                            JobSearch.job j = jobname.getValue(JobSearch.job.class);
-                            joblist.add(j);
+                            Job j = jobname.getValue(Job.class);
+                            if(j != null) {
+                                joblist.add(j);
+                            }
                         }
                     }
                     //same like CategoryReference
@@ -185,7 +189,7 @@ public class JobSearch extends AppCompatActivity{
                                 int x = 0;
                                 int y = joblist.size();
                                 while (x < y) {
-                                    job g = joblist.get(x);
+                                    Job g = joblist.get(x);
 
                                     if (g != null && g.category != null) {
                                         String h = g.category.trim().toLowerCase();
@@ -250,7 +254,7 @@ public class JobSearch extends AppCompatActivity{
     }
 
 
-    List <job> joblist = new ArrayList<>();
+    List <Job> joblist = new ArrayList<>();
 
 
     private void Search(String x){
@@ -269,12 +273,12 @@ public class JobSearch extends AppCompatActivity{
         }
         // no keyword, all jobs be show
 
-        List <job> filter = new ArrayList<>();
+        List <Job> filter = new ArrayList<>();
 
         int i = 0;
         int n = list.size();
         while (i < n) {
-            job j = list.get(i);
+            Job j = list.get(i);
             // get evey jobs
 
             if(j != null){
@@ -308,7 +312,7 @@ public class JobSearch extends AppCompatActivity{
 
     class JobSearchAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         // every information of employment make a table.
-        private final List<JobSearch.job> data = new ArrayList<>();
+        private final List<Job> data = new ArrayList<>();
         //get the jobsearch.job information to this list
 
         @Override
@@ -323,7 +327,7 @@ public class JobSearch extends AppCompatActivity{
         @Override
         public void onBindViewHolder(RecyclerView.ViewHolder holder,int position){
             // take recyclerview data to before tables, like job1 info insert table1
-            JobSearch.job b = data.get(position);
+            Job b = data.get(position);
             //take firebase job(position) information
             TextView title = holder.itemView.findViewById(android.R.id.text1);
             //take text1 content to title.
@@ -396,7 +400,7 @@ public class JobSearch extends AppCompatActivity{
         }
         //how many jobs.
 
-        void update(List<JobSearch.job>items){
+        void update(List<Job>items){
             //update data
             data.clear();
             // clear data, easy to load and in case of mistake like repeated data
@@ -410,43 +414,8 @@ public class JobSearch extends AppCompatActivity{
 
     }
     // make a adapter for recyclerview. it need to receive firebase information.
-
-
-    public static class job{
-        public String category, description, employerId, location, payRate,title;
-        public long timestamp;
-
-        public job(){};
-        //give the firebase to use.
-
-        public job (String category, String description, String employerId, String location, String payRate,String title,Long timestamp){
-            this.category = category;
-            this.description = description;
-            this.employerId = employerId;
-            this.location = location;
-            this.payRate = payRate;
-            this.title = title;
-            this.timestamp = timestamp;
-        }
-        // them is use in Jobadapter, the adapter to use.
-
-        public String getCategory(){return category;}
-        public String getDescription(){return description;}
-        public String getEmployerId(){return employerId;}
-        public String getLocation(){return location;}
-        public String getPayRate(){return payRate;}
-        public String getTitle(){return title;}
-        public Long getTimestamp(){return timestamp;}
-        public void setTitle(String title){this.title = title;}
-        public void setDescription(String description){this.description = description;}
-        public void setEmployerId(String employerId){this.employerId = employerId;}
-        public void setLocation(String location){this.location = location;}
-        public void setCategory(String category){this.category = category;}
-        public void setPayRate(String payRate){this.payRate = payRate;}
-        public void setTimestamp(long timestamp){this.timestamp = timestamp;}
-    }
     @androidx.annotation.VisibleForTesting
-    void injectTestData(java.util.List<JobSearch.job> items){
+    void injectTestData(java.util.List<Job> items){
         joblist.clear();
         list.clear();
         if (items != null) {
