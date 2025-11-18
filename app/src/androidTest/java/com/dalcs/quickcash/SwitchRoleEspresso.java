@@ -24,7 +24,7 @@ public class SwitchRoleEspresso {
 
         final CountDownLatch latch = new CountDownLatch(1);
 
-        FirebaseAuth.getInstance().signInWithEmailAndPassword("testrole@gmail.com", "password")
+        FirebaseAuth.getInstance().signInWithEmailAndPassword("testrole3@gmail.com", "password")
                 .addOnCompleteListener(task -> {
                     latch.countDown();
                 });

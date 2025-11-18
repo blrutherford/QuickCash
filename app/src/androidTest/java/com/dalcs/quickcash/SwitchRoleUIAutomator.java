@@ -32,7 +32,7 @@ public class SwitchRoleUIAutomator {
     private static final int LAUNCH_TIMEOUT = 5000;
     final String launcherPackage = "com.dalcs.quickcash";
     private UiDevice device;
-    private static final String TEST_EMAIL = "testrole2@gmail.com";
+    private static final String TEST_EMAIL = "testrole4@gmail.com";
     private static final String TEST_PASSWORD = "password";
 
     @Before
