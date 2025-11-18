@@ -2,7 +2,6 @@ package com.dalcs.quickcash.ui;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.util.Patterns;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
@@ -18,11 +17,9 @@ import androidx.core.view.WindowInsetsCompat;
 import com.dalcs.quickcash.R;
 import com.dalcs.quickcash.firebase.UserCRUD;
 
-import com.dalcs.quickcash.util.AuthValidator;
+import com.dalcs.quickcash.util.Validator;
 import com.google.firebase.auth.FirebaseAuthException;
 import com.google.firebase.auth.FirebaseAuthUserCollisionException;
-
-import java.util.regex.Pattern;
 
 public class RegistrationActivity extends AppCompatActivity {
 
@@ -69,7 +66,7 @@ public class RegistrationActivity extends AppCompatActivity {
         String role = regRoleSpinner.getSelectedItem().toString();
 
         //TTD Unit tests, UI tests: toast messages for local validation failed
-        String validity = AuthValidator.validateCredentials(email, password);
+        String validity = Validator.validateCredentials(email, password);
         if (!(validity.isEmpty())) {
             Toast.makeText(this, validity, Toast.LENGTH_SHORT).show();
             return;
