@@ -96,7 +96,7 @@ public class JobPostingActivity extends AppCompatActivity {
 
         String Location1 = location;
         String[] x = Location1.split(",");
-        String Postal = null;
+        String Postal;
 
         if (x.length >= 4) {
             String y = x[3];
@@ -104,9 +104,12 @@ public class JobPostingActivity extends AppCompatActivity {
             if (y != null) {
                 y = y.trim();
                 y = y.replaceAll("\\s+", "");
+                Postal = y;
+            }else {
+                Postal = null;
             }
-
-            Postal = y;
+        }else {
+            Postal = null;
         }
         //get post code from location
 
