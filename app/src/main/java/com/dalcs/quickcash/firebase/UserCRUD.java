@@ -45,11 +45,11 @@ public class UserCRUD {
     public boolean isUserLoggedIn(){
         return mAuth.getCurrentUser() != null;
     }
-    public Task<AuthResult> registerUser(String email, String password, String role) {
+    public Task<AuthResult> registerUser(String firstName, String lastName, String email, String password, String role) {
         return mAuth.createUserWithEmailAndPassword(email, password)
                 .addOnSuccessListener(authResult -> {
                     String uid = authResult.getUser().getUid();
-                    User user = new User(email, role);
+                    User user = new User(firstName, lastName, email, role);
                     usersDbRef.child(uid).setValue(user);
                 });
     }
