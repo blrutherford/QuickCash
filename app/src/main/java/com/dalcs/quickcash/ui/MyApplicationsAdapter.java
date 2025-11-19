@@ -65,6 +65,14 @@ public class MyApplicationsAdapter extends RecyclerView.Adapter<MyApplicationsAd
             default:
                 holder.status.setTextColor(context.getResources().getColor(android.R.color.black));
         }
+
+        holder.itemView.setOnClickListener(v -> {
+            Intent intent = new Intent(context, ApplicationDetailActivity.class);
+            intent.putExtra("JOB_TITLE", app.getJobTitle());
+            intent.putExtra("EMPLOYER_NAME", app.getEmployerName());
+            intent.putExtra("STATUS", app.getStatus());
+            context.startActivity(intent);
+        });
     }
 
     @Override
