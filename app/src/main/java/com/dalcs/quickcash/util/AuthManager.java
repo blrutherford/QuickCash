@@ -1,4 +1,4 @@
-package com.dalcs.quickcash;
+package com.dalcs.quickcash.util;
 
 import com.google.android.gms.tasks.Task;
 import com.google.firebase.auth.FirebaseAuth;
