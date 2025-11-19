@@ -1,5 +1,6 @@
 package com.dalcs.quickcash.ui;
 
+import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.view.LayoutInflater;
@@ -71,7 +72,8 @@ public class MyApplicationsAdapter extends RecyclerView.Adapter<MyApplicationsAd
             intent.putExtra("JOB_TITLE", app.getJobTitle());
             intent.putExtra("EMPLOYER_NAME", app.getEmployerName());
             intent.putExtra("STATUS", app.getStatus());
-            context.startActivity(intent);
+            intent.putExtra("POSITION", holder.getAdapterPosition());
+            ((Activity) context).startActivityForResult(intent, 1001);
         });
     }
 

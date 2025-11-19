@@ -1,5 +1,6 @@
 package com.dalcs.quickcash.ui;
 
+import android.content.Intent;
 import android.os.Bundle;
 
 import androidx.annotation.Nullable;
@@ -17,6 +18,9 @@ import java.util.List;
 // For now using fake data so I can get AT-1 working and the app compiling locallu.
 public class MyApplicationsActivity extends AppCompatActivity {
 
+    private List<JobApplication> applications;
+    private MyApplicationsAdapter adapter;
+
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -26,12 +30,27 @@ public class MyApplicationsActivity extends AppCompatActivity {
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
 
         // Fake list for now – this makes the screen work for AT-1 visually.
-        List<JobApplication> fakeList = new ArrayList<>();
-        fakeList.add(new JobApplication("Plumbing", "Walmart", "APPLIED"));
-        fakeList.add(new JobApplication("Tutoring", "Dalhousie", "ACCEPTED"));
-        fakeList.add(new JobApplication("Moving", "U-Haul", "COMPLETED"));
+        applications = new ArrayList<>();
+        applications.add(new JobApplication("Plumbing", "Walmart", "APPLIED"));
+        applications.add(new JobApplication("Tutoring", "Dalhousie", "ACCEPTED"));
+        applications.add(new JobApplication("Moving", "U-Haul", "COMPLETED"));
 
-        MyApplicationsAdapter adapter = new MyApplicationsAdapter(this, fakeList);
+        adapter = new MyApplicationsAdapter(this, applications);
         recyclerView.setAdapter(adapter);
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+
+        if (requestCode == 1001 && resultCode == RESULT_OK && data != null) {
+            int pos = data.getIntExtra("POSITION", -1);
+            String newStatus = data.getStringExtra("NEW_STATUS");
+
+            if (pos >= 0 && newStatus != null) {
+                applications.get(pos).setStatus(newStatus);
+                adapter.notifyItemChanged(pos);
+            }
+        }
     }
 }
