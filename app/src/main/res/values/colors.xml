@@ -2,4 +2,8 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="status_applied">#1565C0</color> <!-- blue -->
+    <color name="status_accepted">#2E7D32</color> <!-- green -->
+    <color name="status_completed">#777777</color> <!-- gray -->
+    <color name="status_declined">#C62828</color> <!-- red -->
 </resources>

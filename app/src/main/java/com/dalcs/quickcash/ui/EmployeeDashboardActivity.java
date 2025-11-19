@@ -42,6 +42,12 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
             Intent intent = new Intent(this, JobSearch.class);
             startActivity(intent);
         });
+
+        Button myAppsButton = findViewById(R.id.buttonMyApplications);
+        myAppsButton.setOnClickListener(v -> {
+            Intent intent = new Intent(EmployeeDashboardActivity.this, MyApplicationsActivity.class);
+            startActivity(intent);
+        });
     }
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
