@@ -43,6 +43,7 @@ dependencies {
     implementation libs.espresso.intents
     implementation libs.ext.junit
     implementation libs.legacy.support.v4
+    implementation 'com.paypal.sdk:paypal-android-sdk:2.16.0'
     testImplementation libs.junit
     //testImplementation libs.mockito.core
 

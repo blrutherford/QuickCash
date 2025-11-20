@@ -1,0 +1,100 @@
+package com.dalcs.quickcash.utilTest;
+
+import org.junit.Test;
+
+public class PaypalIntegrationTest {
+
+    // --- Create / Payment ---
+    @Test
+    public void testValidPayment() {
+        // TODO: Implement
+    }
+
+    @Test
+    public void testInvalidPayment() {
+        // TODO: Implement
+    }
+
+    @Test
+    public void testPaymentWithInsufficientFunds() {
+        // TODO: Implement
+    }
+
+    @Test
+    public void testPaymentWithInvalidCurrency() {
+        // TODO: Implement
+    }
+
+    // --- Read / Retrieve ---
+    @Test
+    public void testRetrievePaymentById() {
+        // TODO: Implement
+    }
+
+    @Test
+    public void testRetrieveNonexistentPayment() {
+        // TODO: Implement
+    }
+
+    // --- Update / Modify ---
+    @Test
+    public void testUpdatePaymentStatus() {
+        // TODO: Implement
+    }
+
+    @Test
+    public void testUpdatePaymentWithInvalidId() {
+        // TODO: Implement
+    }
+
+    @Test
+    public void testUpdatePaymentWithInvalidAmount() {
+        // TODO: Implement
+    }
+
+    // --- Delete / Refund ---
+    @Test
+    public void testDeletePayment() {
+        // TODO: Implement
+    }
+
+    @Test
+    public void testDeleteNonexistentPayment() {
+        // TODO: Implement
+    }
+
+    // --- Edge Cases & Validation ---
+    @Test
+    public void testPaymentWithNegativeAmount() {
+        // TODO: Implement
+    }
+
+    @Test
+    public void testPaymentWithNullFields() {
+        // TODO: Implement
+    }
+
+    @Test
+    public void testPaymentWithMalformedEmail() {
+        // TODO: Implement
+    }
+
+
+
+    // --- Integration / API ---
+    @Test
+    public void testPayPalApiTimeout() {
+        // TODO: Implement
+    }
+
+    @Test
+    public void testPayPalApiUnauthorized() {
+        // TODO: Implement
+    }
+
+    @Test
+    public void testNetworkFailureDuringPayment() {
+        // TODO: Implement
+    }
+
+}
