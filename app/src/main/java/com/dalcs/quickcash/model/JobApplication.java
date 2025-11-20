@@ -1,11 +1,12 @@
 package com.dalcs.quickcash.model;
 
-// Data holder for application row on the screen.
 public class JobApplication {
-
     private String jobTitle;
     private String employerName;
-    private String status; // Keep status as a string for firebase
+    private String status;
+
+    // 🔥 Firestore requires this
+    public JobApplication() {}
 
     public JobApplication(String jobTitle, String employerName, String status) {
         this.jobTitle = jobTitle;
@@ -14,10 +15,11 @@ public class JobApplication {
     }
 
     public String getJobTitle() { return jobTitle; }
-    public String getEmployerName() { return employerName; }
-    public String getStatus() { return status; }
+    public void setJobTitle(String jobTitle) { this.jobTitle = jobTitle; }
 
-    public void setStatus(String status) {
-        this.status = status;
-    }
+    public String getEmployerName() { return employerName; }
+    public void setEmployerName(String employerName) { this.employerName = employerName; }
+
+    public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
 }

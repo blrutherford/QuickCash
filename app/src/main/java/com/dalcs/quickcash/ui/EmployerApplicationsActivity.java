@@ -2,7 +2,6 @@ package com.dalcs.quickcash.ui;
 
 import android.os.Bundle;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
@@ -10,6 +9,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.dalcs.quickcash.R;
+import com.dalcs.quickcash.model.JobApplication;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.EventListener;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -30,7 +30,9 @@ public class EmployerApplicationsActivity extends AppCompatActivity {
     private FirebaseFirestore db;
     private ListenerRegistration applicationsListener;
 
-    private final List<DocumentSnapshot> applicationDocs = new ArrayList<>();
+    // Backing lists for the adapter (one for data, one for Firestore IDs).
+    private final List<JobApplication> applications = new ArrayList<>();
+    private final List<String> applicationIds = new ArrayList<>();
     private EmployerApplicationsAdapter adapter;
 
     @Override
@@ -51,9 +53,11 @@ public class EmployerApplicationsActivity extends AppCompatActivity {
         RecyclerView recyclerView = findViewById(R.id.recyclerEmployerApplications);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
 
+        // Adapter now gets the list of applications + their Firestore document IDs.
         adapter = new EmployerApplicationsAdapter(
-                applicationDocs,
-                this::onStatusChangeRequested   // callback for AT-8
+                this,
+                applications,
+                applicationIds
         );
         recyclerView.setAdapter(adapter);
 
@@ -81,47 +85,20 @@ public class EmployerApplicationsActivity extends AppCompatActivity {
                             return;
                         }
 
-                        applicationDocs.clear();
-                        applicationDocs.addAll(snapshots.getDocuments());
+                        applications.clear();
+                        applicationIds.clear();
+
+                        for (DocumentSnapshot doc : snapshots.getDocuments()) {
+                            JobApplication app = doc.toObject(JobApplication.class);
+                            if (app != null) {
+                                applications.add(app);
+                                applicationIds.add(doc.getId());
+                            }
+                        }
+
                         adapter.notifyDataSetChanged();
                     }
                 });
-    }
-
-    // Called when employer presses an application row.
-    private void onStatusChangeRequested(DocumentSnapshot doc) {
-        String current = doc.getString("status");
-        String next = getNextStatus(current);
-
-        // If already COMPLETED or unknown, do nothing.
-        if (next == null || next.equalsIgnoreCase(current)) {
-            Toast.makeText(this, "Status is already COMPLETED.", Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        doc.getReference().update("status", next)
-                .addOnSuccessListener(unused ->
-                        Toast.makeText(this,
-                                "Status updated to " + next,
-                                Toast.LENGTH_SHORT).show())
-                .addOnFailureListener(err ->
-                        Toast.makeText(this,
-                                "Failed to update status: " + err.getMessage(),
-                                Toast.LENGTH_SHORT).show());
-    }
-
-    // Simple state machine: APPLIED -> ACCEPTED -> COMPLETED.
-    private String getNextStatus(@Nullable String current) {
-        if (current == null) {
-            return "ACCEPTED";
-        }
-        if ("APPLIED".equalsIgnoreCase(current)) {
-            return "ACCEPTED";
-        }
-        if ("ACCEPTED".equalsIgnoreCase(current)) {
-            return "COMPLETED";
-        }
-        return current;
     }
 
     @Override

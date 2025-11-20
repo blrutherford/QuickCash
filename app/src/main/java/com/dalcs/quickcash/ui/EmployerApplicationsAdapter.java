@@ -1,34 +1,37 @@
 package com.dalcs.quickcash.ui;
 
+import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.dalcs.quickcash.R;
-import com.google.firebase.firestore.DocumentSnapshot;
+import com.dalcs.quickcash.model.JobApplication;
+import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.util.List;
 
-// An adapter to show applications for a job on employer view.
-// Each row is clickable to request a status change (AT-8).
-public class EmployerApplicationsAdapter
-        extends RecyclerView.Adapter<EmployerApplicationsAdapter.ViewHolder> {
+// Adapter showing individual applications for a single job (employer view).
+// AT-8 / AT-9.
+public class EmployerApplicationsAdapter extends RecyclerView.Adapter<EmployerApplicationsAdapter.ViewHolder> {
 
-    public interface OnStatusChangeRequested {
-        void onStatusChange(DocumentSnapshot doc);
-    }
+    private final Context context;
+    private final List<JobApplication> applications;
+    // List of Firestore document IDs so employers can update status on press.
+    private final List<String> docIds;
 
-    private final List<DocumentSnapshot> applications;
-    private final OnStatusChangeRequested callback;
-
-    public EmployerApplicationsAdapter(List<DocumentSnapshot> applications,
-                                       OnStatusChangeRequested callback) {
+    public EmployerApplicationsAdapter(Context context,
+                                       List<JobApplication> applications,
+                                       List<String> docIds) {
+        this.context = context;
         this.applications = applications;
-        this.callback = callback;
+        this.docIds = docIds;
     }
 
     @NonNull
@@ -41,24 +44,20 @@ public class EmployerApplicationsAdapter
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        DocumentSnapshot doc = applications.get(position);
+        JobApplication app = applications.get(position);
 
-        String status = doc.getString("status");
-        if (status == null) {
-            status = "APPLIED";
-        }
+        // If storing an applicant name in JobApplication, show it here.
+        // For now just showing job title as a placeholder "identifier".
+        holder.applicantName.setText(app.getJobTitle());
+        holder.statusView.setText(app.getStatus());
 
-        // Label as "Application 1", "Application 2", ...
-        String label = "Application " + (position + 1);
+        String docId = docIds.get(position);
 
-        holder.labelView.setText(label);
-        holder.statusView.setText(status);
+        holder.acceptButton.setOnClickListener(v ->
+                updateStatus(docId, "ACCEPTED"));
 
-        holder.itemView.setOnClickListener(v -> {
-            if (callback != null) {
-                callback.onStatusChange(doc);
-            }
-        });
+        holder.rejectButton.setOnClickListener(v ->
+                updateStatus(docId, "REJECTED"));
     }
 
     @Override
@@ -66,14 +65,33 @@ public class EmployerApplicationsAdapter
         return applications.size();
     }
 
+    private void updateStatus(String docId, String newStatus) {
+        FirebaseFirestore.getInstance()
+                .collection("applications")
+                .document(docId)
+                .update("status", newStatus)
+                .addOnSuccessListener(unused ->
+                        Toast.makeText(context,
+                                "Status updated to " + newStatus,
+                                Toast.LENGTH_SHORT).show())
+                .addOnFailureListener(e ->
+                        Toast.makeText(context,
+                                "Failed to update status",
+                                Toast.LENGTH_SHORT).show());
+    }
+
     static class ViewHolder extends RecyclerView.ViewHolder {
-        TextView labelView;
+        TextView applicantName;
         TextView statusView;
+        Button acceptButton;
+        Button rejectButton;
 
         ViewHolder(@NonNull View itemView) {
             super(itemView);
-            labelView = itemView.findViewById(R.id.textApplicationLabel);
+            applicantName = itemView.findViewById(R.id.textApplicantName);
             statusView = itemView.findViewById(R.id.textApplicationStatus);
+            acceptButton = itemView.findViewById(R.id.buttonAccept);
+            rejectButton = itemView.findViewById(R.id.buttonReject);
         }
     }
 }

@@ -45,4 +45,12 @@
         android:clipToPadding="false"
         app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
 
+    <Button
+        android:id="@+id/buttonCloseJob"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Close Job"
+        android:layout_marginBottom="16dp"/>
+
+
 </LinearLayout>
