@@ -21,6 +21,8 @@
         <activity android:name=".ui.JobPostingActivity" />
         <activity android:name=".ui.MyApplicationsActivity" />
         <activity android:name=".ui.ApplicationDetailActivity" />
+        <activity android:name=".ui.EmployerApplicationsActivity" />
+        <activity android:name=".ui.MyPostedJobsActivity" />
         <activity android:name=".ui.LoginActivity"
             android:exported="true">
             <intent-filter>

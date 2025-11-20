@@ -48,6 +48,9 @@ public class EmployerDashboardActivity extends AppCompatActivity {
                 startActivity(intent);
             }
         });
+        Button myPostedJobs = findViewById(R.id.buttonMyPostedJobs);
+        myPostedJobs.setOnClickListener(v ->
+                startActivity(new Intent(this, MyPostedJobsActivity.class)));
     }
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
