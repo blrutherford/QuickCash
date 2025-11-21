@@ -1,7 +1,9 @@
 package com.dalcs.quickcash.ui;
 
 import android.os.Bundle;
+import android.widget.Button;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
@@ -16,6 +18,7 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.FirebaseFirestoreException;
 import com.google.firebase.firestore.ListenerRegistration;
 import com.google.firebase.firestore.QuerySnapshot;
+import com.google.firebase.firestore.WriteBatch;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -65,6 +68,10 @@ public class EmployerApplicationsActivity extends AppCompatActivity {
 
         // Start listening for applications for this specific job.
         startListeningForApplications();
+
+        // AT-10: Close Job button – deletes all applications for this job.
+        Button closeJobButton = findViewById(R.id.buttonCloseJob);
+        closeJobButton.setOnClickListener(v -> closeJob());
     }
 
     // AT-8: query the applications collection for this job and update list in real time.
@@ -99,6 +106,44 @@ public class EmployerApplicationsActivity extends AppCompatActivity {
                         adapter.notifyDataSetChanged();
                     }
                 });
+    }
+
+    // AT-10: Close this job by deleting all its applications.
+    private void closeJob() {
+        db.collection("applications")
+                .whereEqualTo("jobTitle", jobTitle)
+                .whereEqualTo("employerName", employerName)
+                .get()
+                .addOnSuccessListener(snapshots -> {
+                    if (snapshots.isEmpty()) {
+                        Toast.makeText(this,
+                                "Job Closed",
+                                Toast.LENGTH_SHORT).show();
+                        finish();
+                        return;
+                    }
+
+                    WriteBatch batch = db.batch();
+                    for (DocumentSnapshot doc : snapshots.getDocuments()) {
+                        batch.delete(doc.getReference());
+                    }
+
+                    batch.commit()
+                            .addOnSuccessListener(unused -> {
+                                Toast.makeText(this,
+                                        "Job Closed",
+                                        Toast.LENGTH_SHORT).show();
+                                finish(); // go back to My Posted Jobs
+                            })
+                            .addOnFailureListener(e ->
+                                    Toast.makeText(this,
+                                            "Failed to close job: " + e.getMessage(),
+                                            Toast.LENGTH_SHORT).show());
+                })
+                .addOnFailureListener(e ->
+                        Toast.makeText(this,
+                                "Failed to close job: " + e.getMessage(),
+                                Toast.LENGTH_SHORT).show());
     }
 
     @Override
