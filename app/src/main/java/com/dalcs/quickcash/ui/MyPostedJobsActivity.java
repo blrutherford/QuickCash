@@ -1,107 +1,91 @@
 package com.dalcs.quickcash.ui;
 
+import android.content.Intent;
 import android.os.Bundle;
+import android.widget.Toast;
 
-import androidx.annotation.Nullable;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.dalcs.quickcash.R;
 import com.dalcs.quickcash.model.EmployerJobSummary;
-import com.google.firebase.firestore.DocumentSnapshot;
-import com.google.firebase.firestore.EventListener;
-import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.firestore.FirebaseFirestoreException;
-import com.google.firebase.firestore.ListenerRegistration;
-import com.google.firebase.firestore.QuerySnapshot;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
+import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.ValueEventListener;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
-// Employer view: "My Posted Jobs" + application counts (AT-6).
-// Use the same "applications" collection and group by job title.
 public class MyPostedJobsActivity extends AppCompatActivity {
 
-    private static final String CURRENT_EMPLOYER_NAME = "Dalhousie"; // fake employer for testing
-
-    private final List<EmployerJobSummary> jobs = new ArrayList<>();
+    private RecyclerView recyclerView;
     private MyPostedJobsAdapter adapter;
+    private List<EmployerJobSummary> jobsList = new ArrayList<>();
 
-    private FirebaseFirestore db;
-    private ListenerRegistration jobsListener;
+    private String currentEmployerId;
 
     @Override
-    protected void onCreate(@Nullable Bundle savedInstanceState) {
+    protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_my_posted_jobs);
 
-        RecyclerView recyclerView = findViewById(R.id.recyclerMyPostedJobs);
+        recyclerView = findViewById(R.id.recyclerMyPostedJobs);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
 
-        adapter = new MyPostedJobsAdapter(this, jobs);
+        adapter = new MyPostedJobsAdapter(this, jobsList);
         recyclerView.setAdapter(adapter);
 
-        db = FirebaseFirestore.getInstance();
+        // Logged-in employer UID
+        currentEmployerId = FirebaseAuth.getInstance().getUid();
 
-        // Start listening so the employer list updates in real time.
-        startListeningForEmployerJobs();
-    }
-
-    private void startListeningForEmployerJobs() {
-        if (jobsListener != null) {
-            jobsListener.remove();
+        if (currentEmployerId == null) {
+            Toast.makeText(this, "Not logged in.", Toast.LENGTH_SHORT).show();
+            finish();
+            return;
         }
 
-        // Listen to all applications, then group by job for the employer.
-        jobsListener = db.collection("applications")
-                .addSnapshotListener(new EventListener<QuerySnapshot>() {
+        loadEmployerJobs();
+    }
+
+    private void loadEmployerJobs() {
+        FirebaseDatabase.getInstance().getReference("jobs")
+                .addValueEventListener(new ValueEventListener() {
                     @Override
-                    public void onEvent(@Nullable QuerySnapshot snapshots,
-                                        @Nullable FirebaseFirestoreException e) {
-                        if (e != null || snapshots == null) {
-                            return; // keeping it quiet
-                        }
+                    public void onDataChange(@NonNull DataSnapshot snapshot) {
+                        jobsList.clear();
 
-                        // key = jobTitle, value = count
-                        Map<String, Integer> counts = new HashMap<>();
+                        for (DataSnapshot jobSnap : snapshot.getChildren()) {
+                            String employerId = jobSnap.child("employerId").getValue(String.class);
+                            String title = jobSnap.child("title").getValue(String.class);
+                            String description = jobSnap.child("description").getValue(String.class);
+                            String jobId = jobSnap.getKey();
 
-                        for (DocumentSnapshot doc : snapshots.getDocuments()) {
-                            String title = doc.getString("jobTitle");
-                            String employerName = doc.getString("employerName");
-
-                            if (title == null || employerName == null) {
+                            // NEW: check if closed
+                            Boolean closed = jobSnap.child("closed").getValue(Boolean.class);
+                            if (Boolean.TRUE.equals(closed)) {
+                                // AT-9: Do NOT show this job anymore
                                 continue;
                             }
 
-                            // Only show jobs for the current employer.
-                            if (!CURRENT_EMPLOYER_NAME.equals(employerName)) {
-                                continue;
+                            if (employerId != null && employerId.equals(currentEmployerId)) {
+                                EmployerJobSummary job =
+                                        new EmployerJobSummary(jobId, title, description);
+                                jobsList.add(job);
                             }
-
-                            int current = counts.containsKey(title) ? counts.get(title) : 0;
-                            counts.put(title, current + 1);
-                        }
-
-                        jobs.clear();
-                        for (Map.Entry<String, Integer> entry : counts.entrySet()) {
-                            String title = entry.getKey();
-                            int count = entry.getValue();
-                            jobs.add(new EmployerJobSummary(title, CURRENT_EMPLOYER_NAME, count));
                         }
 
                         adapter.notifyDataSetChanged();
                     }
+
+                    @Override
+                    public void onCancelled(@NonNull DatabaseError error) {
+                        Toast.makeText(MyPostedJobsActivity.this, "Failed to load jobs.", Toast.LENGTH_SHORT).show();
+                    }
                 });
     }
 
-    @Override
-    protected void onDestroy() {
-        super.onDestroy();
-        if (jobsListener != null) {
-            jobsListener.remove();
-        }
-    }
 }

@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.dalcs.quickcash.R;
 import com.dalcs.quickcash.model.JobApplication;
+import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.EventListener;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -108,43 +109,47 @@ public class EmployerApplicationsActivity extends AppCompatActivity {
                 });
     }
 
+    private void setupCloseJobButton() {
+        Button closeJobButton = findViewById(R.id.buttonCloseJob);
+        closeJobButton.setOnClickListener(v -> closeJob());
+    }
+
     // AT-10: Close this job by deleting all its applications.
     private void closeJob() {
+        // Close job in Realtime Database
+        String jobId = getIntent().getStringExtra("JOB_ID");
+        if (jobId != null) {
+            FirebaseDatabase.getInstance()
+                    .getReference("jobs")
+                    .child(jobId)
+                    .child("closed")
+                    .setValue(true);
+        }
+
+        // Delete related applications
         db.collection("applications")
                 .whereEqualTo("jobTitle", jobTitle)
                 .whereEqualTo("employerName", employerName)
                 .get()
                 .addOnSuccessListener(snapshots -> {
-                    if (snapshots.isEmpty()) {
-                        Toast.makeText(this,
-                                "Job Closed",
-                                Toast.LENGTH_SHORT).show();
-                        finish();
-                        return;
-                    }
 
                     WriteBatch batch = db.batch();
                     for (DocumentSnapshot doc : snapshots.getDocuments()) {
                         batch.delete(doc.getReference());
                     }
 
-                    batch.commit()
-                            .addOnSuccessListener(unused -> {
-                                Toast.makeText(this,
-                                        "Job Closed",
-                                        Toast.LENGTH_SHORT).show();
-                                finish(); // go back to My Posted Jobs
-                            })
-                            .addOnFailureListener(e ->
-                                    Toast.makeText(this,
-                                            "Failed to close job: " + e.getMessage(),
-                                            Toast.LENGTH_SHORT).show());
+                    batch.commit().addOnSuccessListener(unused -> {
+                        Toast.makeText(this, "Job Closed", Toast.LENGTH_SHORT).show();
+                        finish(); // return to MyPostedJobsActivity
+                    });
+
                 })
                 .addOnFailureListener(e ->
                         Toast.makeText(this,
                                 "Failed to close job: " + e.getMessage(),
                                 Toast.LENGTH_SHORT).show());
     }
+
 
     @Override
     protected void onDestroy() {

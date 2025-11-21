@@ -13,15 +13,14 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.dalcs.quickcash.R;
 import com.dalcs.quickcash.model.EmployerJobSummary;
 
-import java.util.List;
-
-// List for employer "My Posted Jobs".
+// Adapter for employer “My Posted Jobs” list (AT-6 / AT-7).
 public class MyPostedJobsAdapter extends RecyclerView.Adapter<MyPostedJobsAdapter.ViewHolder> {
 
     private final Context context;
-    private final List<EmployerJobSummary> jobs;
+    private final java.util.List<EmployerJobSummary> jobs;
 
-    public MyPostedJobsAdapter(Context context, List<EmployerJobSummary> jobs) {
+    public MyPostedJobsAdapter(Context context,
+                               java.util.List<EmployerJobSummary> jobs) {
         this.context = context;
         this.jobs = jobs;
     }
@@ -29,7 +28,7 @@ public class MyPostedJobsAdapter extends RecyclerView.Adapter<MyPostedJobsAdapte
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View v = LayoutInflater.from(context)
+        View v = LayoutInflater.from(parent.getContext())
                 .inflate(R.layout.item_my_posted_job, parent, false);
         return new ViewHolder(v);
     }
@@ -47,9 +46,12 @@ public class MyPostedJobsAdapter extends RecyclerView.Adapter<MyPostedJobsAdapte
         }
         holder.count.setText(countText);
 
+        String jobId = job.getJobId();
+
         // AT-7: when employer taps a job, open the applications list.
         holder.itemView.setOnClickListener(v -> {
             Intent intent = new Intent(context, EmployerApplicationsActivity.class);
+            intent.putExtra("JOB_ID", jobId);
             intent.putExtra("JOB_TITLE", job.getJobTitle());
             intent.putExtra("EMPLOYER_NAME", job.getEmployerName());
             context.startActivity(intent);
@@ -62,14 +64,14 @@ public class MyPostedJobsAdapter extends RecyclerView.Adapter<MyPostedJobsAdapte
     }
 
     static class ViewHolder extends RecyclerView.ViewHolder {
-        TextView title;
-        TextView employer;
-        TextView count;
+        final TextView title;
+        final TextView employer;
+        final TextView count;
 
         ViewHolder(@NonNull View itemView) {
             super(itemView);
             title = itemView.findViewById(R.id.textJobTitle);
-            employer = itemView.findViewById(R.id.textEmployerName);
+            employer = itemView.findViewById(R.id.textJobEmployer);
             count = itemView.findViewById(R.id.textApplicationCount);
         }
     }
