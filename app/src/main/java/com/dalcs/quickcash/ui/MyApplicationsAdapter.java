@@ -16,7 +16,13 @@ import com.dalcs.quickcash.model.JobApplication;
 
 import java.util.List;
 
-// Adapter to show application row on the "My Applications" screen.
+/**
+ * RecyclerView adapter backing the My Applications list for employees.
+ *
+ * <p>Renders each JobApplication row with job title, employer name
+ * and a coloured status text, and forwards row clicks to
+ * ApplicationDetailActivity.</p>
+ */
 public class MyApplicationsAdapter extends RecyclerView.Adapter<MyApplicationsAdapter.ViewHolder> {
 
     private final Context context;
@@ -27,6 +33,13 @@ public class MyApplicationsAdapter extends RecyclerView.Adapter<MyApplicationsAd
         this.applications = applications;
     }
 
+    /**
+     * Creates a new ViewHolder for an application row.
+     *
+     * @param parent   parent view group
+     * @param viewType unused view type (single row layout)
+     * @return a new ViewHolder instance
+     */
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -35,6 +48,12 @@ public class MyApplicationsAdapter extends RecyclerView.Adapter<MyApplicationsAd
         return new ViewHolder(view);
     }
 
+    /**
+     * Binds a JobApplication at the given position to the supplied holder.
+     *
+     * @param holder   row ViewHolder
+     * @param position adapter position to bind
+     */
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         JobApplication app = applications.get(position);
@@ -77,16 +96,25 @@ public class MyApplicationsAdapter extends RecyclerView.Adapter<MyApplicationsAd
         });
     }
 
+    /**
+     * @return total number of application items in the adapter
+     */
     @Override
     public int getItemCount() {
         return applications.size();
     }
 
+    /**
+     * Holds references to the views inside a single application row.
+     */
     static class ViewHolder extends RecyclerView.ViewHolder {
         TextView title;
         TextView employer;
         TextView status;
 
+        /**
+         * @param itemView inflated row view for this holder
+         */
         ViewHolder(@NonNull View itemView) {
             super(itemView);
             title = itemView.findViewById(R.id.textJobTitle);

@@ -21,8 +21,13 @@ import com.google.firebase.database.ValueEventListener;
 import java.util.ArrayList;
 import java.util.List;
 
-// "My Applications" screen for employees.
-// Now uses ONLY Realtime Database: /jobApplications
+/**
+ * Employee-facing screen that shows the list of jobs the current
+ * user has applied to, with their statuses.
+ *
+ * <p>Supports AT-1 to AT-5 of the user story by loading applications
+ * from Realtime Database and wiring each row to ApplicationDetailActivity.</p>
+ */
 public class MyApplicationsActivity extends AppCompatActivity {
 
     private RecyclerView recyclerView;
@@ -30,6 +35,12 @@ public class MyApplicationsActivity extends AppCompatActivity {
     private List<JobApplication> applications = new ArrayList<>();
     private String currentUserId;
 
+    /**
+     * Initializes the My Applications screen and starts loading the
+     * current user's applications from Realtime Database.
+     *
+     * @param savedInstanceState state bundle for configuration changes
+     */
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -52,6 +63,13 @@ public class MyApplicationsActivity extends AppCompatActivity {
         loadMyApplications();
     }
 
+    /**
+     * Subscribes to the /jobApplications node, filtered by the logged-in
+     * user id, and updates the RecyclerView whenever data changes.
+     *
+     * <p>This provides real-time updates so changes made by the employer
+     * (AT-5) show up automatically on the employee side.</p>
+     */
     private void loadMyApplications() {
         FirebaseDatabase.getInstance().getReference("jobApplications")
                 .orderByChild("applicantId")     // filter by employee ID

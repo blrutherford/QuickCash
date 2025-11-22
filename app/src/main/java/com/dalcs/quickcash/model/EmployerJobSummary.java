@@ -1,5 +1,12 @@
 package com.dalcs.quickcash.model;
 
+/**
+ * Lightweight summary model for a job posting shown in the
+ * "My Posted Jobs" list for employers.
+ *
+ * <p>Contains the job id, title, optional employer name and description,
+ * and an application count used in MyPostedJobsAdapter.</p>
+ */
 public class EmployerJobSummary {
 
     private String jobId;
@@ -8,9 +15,19 @@ public class EmployerJobSummary {
     private int applicationCount;
     private String description;
 
+    /**
+     * Empty constructor required so Firebase can deserialize this class.
+     */
     public EmployerJobSummary() {
     }
 
+    /**
+     * Creates a job summary for display in My Posted Jobs.
+     *
+     * @param jobId       unique key of the job in Realtime Database
+     * @param jobTitle    title of the job
+     * @param description short description or details of the job
+     */
     public EmployerJobSummary(String jobId, String jobTitle, String description) {
         this.jobId = jobId;
         this.jobTitle = jobTitle;

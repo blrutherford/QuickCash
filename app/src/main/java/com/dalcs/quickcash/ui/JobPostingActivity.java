@@ -16,7 +16,12 @@ import com.dalcs.quickcash.util.Job;
 import com.google.android.material.snackbar.BaseTransientBottomBar;
 import com.google.android.material.snackbar.Snackbar;
 
-
+/**
+ * Employer screen for posting a new job.
+ *
+ * <p>Collects job information, validates it and writes the job
+ * into Realtime Database using JobCRUD.</p>
+ */
 public class JobPostingActivity extends AppCompatActivity {
 
     // 1. Define UI Elements

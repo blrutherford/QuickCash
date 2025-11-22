@@ -21,6 +21,10 @@ import com.google.firebase.database.FirebaseDatabase;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Shows the full details for a single job selected from the
+ * JobSearch list and lets the user start an application.
+ */
 public class JobDetail extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {

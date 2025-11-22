@@ -24,8 +24,15 @@ import com.google.firebase.firestore.WriteBatch;
 import java.util.ArrayList;
 import java.util.List;
 
-// Employer view for a single job's applications.
-// AT-8: allow employer to update the application status (APPLIED -> ACCEPTED -> COMPLETED).
+/**
+ * Employer view for managing applications for a single job.
+ *
+ * <p>Displays all applications for one job, allows the employer
+ * to advance statuses (APPLIED → ACCEPTED → COMPLETED) and
+ * to close the job (delete or archive applications).</p>
+ *
+ * <p>Supports AT-7, AT-8, AT-9 and AT-10.</p>
+ */
 public class EmployerApplicationsActivity extends AppCompatActivity {
 
     private String jobTitle;
@@ -39,6 +46,12 @@ public class EmployerApplicationsActivity extends AppCompatActivity {
     private final List<String> applicationIds = new ArrayList<>();
     private EmployerApplicationsAdapter adapter;
 
+    /**
+     * Initializes the UI, reads the job information from the intent,
+     * configures the RecyclerView and starts listening for applications.
+     *
+     * @param savedInstanceState state bundle for configuration changes
+     */
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -75,7 +88,11 @@ public class EmployerApplicationsActivity extends AppCompatActivity {
         closeJobButton.setOnClickListener(v -> closeJob());
     }
 
-    // AT-8: query the applications collection for this job and update list in real time.
+    /**
+     * Attaches a real-time listener to the Firestore "applications"
+     * collection filtered by job title and employer name, and updates
+     * the adapter whenever applications change.
+     */
     private void startListeningForApplications() {
         if (applicationsListener != null) {
             applicationsListener.remove();
@@ -109,12 +126,13 @@ public class EmployerApplicationsActivity extends AppCompatActivity {
                 });
     }
 
-    private void setupCloseJobButton() {
-        Button closeJobButton = findViewById(R.id.buttonCloseJob);
-        closeJobButton.setOnClickListener(v -> closeJob());
-    }
-
-    // AT-10: Close this job by deleting all its applications.
+    /**
+     * Attempts to close this job by deleting all matching application
+     * documents and then returning to the previous screen.
+     *
+     * <p>If no applications are found, the method still shows a
+     * "Job Closed" message (AT-9).</p>
+     */
     private void closeJob() {
         // Close job in Realtime Database
         String jobId = getIntent().getStringExtra("JOB_ID");
@@ -150,7 +168,10 @@ public class EmployerApplicationsActivity extends AppCompatActivity {
                                 Toast.LENGTH_SHORT).show());
     }
 
-
+    /**
+     * Cleans up Firestore listeners when the activity is destroyed
+     * to avoid memory leaks.
+     */
     @Override
     protected void onDestroy() {
         super.onDestroy();

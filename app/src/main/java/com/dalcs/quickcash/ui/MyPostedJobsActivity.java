@@ -20,6 +20,13 @@ import com.google.firebase.database.ValueEventListener;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Employer-facing screen that lists all jobs posted by the
+ * currently logged-in employer.
+ *
+ * <p>Loads data from the Realtime Database /jobs node and passes
+ * summary objects to MyPostedJobsAdapter (AT-6 and AT-9).</p>
+ */
 public class MyPostedJobsActivity extends AppCompatActivity {
 
     private RecyclerView recyclerView;
@@ -28,6 +35,12 @@ public class MyPostedJobsActivity extends AppCompatActivity {
 
     private String currentEmployerId;
 
+    /**
+     * Sets up the RecyclerView and starts loading the current employer's
+     * job postings from Realtime Database.
+     *
+     * @param savedInstanceState state bundle for configuration changes
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -51,6 +64,11 @@ public class MyPostedJobsActivity extends AppCompatActivity {
         loadEmployerJobs();
     }
 
+    /**
+     * Reads the /jobs node, filters jobs that belong to the current
+     * employer id, builds EmployerJobSummary items and refreshes
+     * the adapter whenever data changes.
+     */
     private void loadEmployerJobs() {
         FirebaseDatabase.getInstance().getReference("jobs")
                 .addValueEventListener(new ValueEventListener() {

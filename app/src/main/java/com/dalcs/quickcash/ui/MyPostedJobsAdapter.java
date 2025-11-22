@@ -13,7 +13,12 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.dalcs.quickcash.R;
 import com.dalcs.quickcash.model.EmployerJobSummary;
 
-// Adapter for employer “My Posted Jobs” list (AT-6 / AT-7).
+/**
+ * RecyclerView adapter for the employer "My Posted Jobs" list.
+ *
+ * <p>Shows a card for each job with title and application count,
+ * and forwards row clicks to EmployerApplicationsActivity (AT-7).</p>
+ */
 public class MyPostedJobsAdapter extends RecyclerView.Adapter<MyPostedJobsAdapter.ViewHolder> {
 
     private final Context context;
