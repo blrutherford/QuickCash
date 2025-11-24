@@ -123,6 +123,15 @@
                 app:layout_constraintEnd_toStartOf="@id/application"
                 app:layout_constraintHorizontal_chainStyle="packed"
                 app:layout_constraintStart_toStartOf="parent" />
+
+            <Button
+                android:id="@+id/viewOnMap"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="View on Map"
+                tools:layout_editor_absoluteX="266dp"
+                tools:layout_editor_absoluteY="359dp"
+                tools:ignore="MissingConstraints" />
         </androidx.constraintlayout.widget.ConstraintLayout>
     </androidx.core.widget.NestedScrollView>
 </androidx.constraintlayout.widget.ConstraintLayout>
