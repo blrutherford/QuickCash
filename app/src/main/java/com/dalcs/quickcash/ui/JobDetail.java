@@ -1,6 +1,7 @@
 package com.dalcs.quickcash.ui;
 
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -35,6 +36,7 @@ public class JobDetail extends AppCompatActivity {
         TextView description_xml = findViewById(R.id.description);
         Button Application_xml = findViewById(R.id.application);
         Button Back_xml = findViewById(R.id.back);
+        Button ViewOnMap_xml = findViewById(R.id.viewOnMap);
         // connect components
 
         Intent intent = getIntent();
@@ -99,5 +101,34 @@ public class JobDetail extends AppCompatActivity {
             }
         });
         //if use back button, go back search page
+        ViewOnMap_xml.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                String rawLocationText = location_xml.getText().toString(); // "Location: Halifax"
+                String cleanedLocation = rawLocationText.replace("Location:", "").trim();
+
+                if (cleanedLocation.isEmpty()) {
+                    Toast.makeText(JobDetail.this, "No valid location for this job.", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+
+                // Constructing the geo URI for Google Maps
+                Uri gmmIntentUri = Uri.parse("geo:0,0?q=" + Uri.encode(cleanedLocation));
+                Intent mapIntent = new Intent(Intent.ACTION_VIEW, gmmIntentUri);
+                mapIntent.setPackage("com.google.android.apps.maps");
+
+                if (mapIntent.resolveActivity(getPackageManager()) != null) {
+                    startActivity(mapIntent);
+                } else {
+                    // Without Google Maps, do not setPackage and let the system choose the map application itself.
+                    mapIntent.setPackage(null);
+                    if (mapIntent.resolveActivity(getPackageManager()) != null) {
+                        startActivity(mapIntent);
+                    } else {
+                        Toast.makeText(JobDetail.this, "No map application found.", Toast.LENGTH_SHORT).show();
+                    }
+                }
+            }
+        });
     }
 }
