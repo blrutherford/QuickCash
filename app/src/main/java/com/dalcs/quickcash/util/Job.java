@@ -22,5 +22,19 @@ public class Job {
         this.employerId = employerId;
         this.timestamp = timestamp;
     }
+    public String getCategory(){return category;}
+    public String getDescription(){return description;}
+    public String getEmployerId(){return employerId;}
+    public String getLocation(){return location;}
+    public String getPayRate(){return payRate;}
+    public String getTitle(){return title;}
+    public Long getTimestamp(){return timestamp;}
+    public void setTitle(String title){this.title = title;}
+    public void setDescription(String description){this.description = description;}
+    public void setEmployerId(String employerId){this.employerId = employerId;}
+    public void setLocation(String location){this.location = location;}
+    public void setCategory(String category){this.category = category;}
+    public void setPayRate(String payRate){this.payRate = payRate;}
+    public void setTimestamp(long timestamp){this.timestamp = timestamp;}
 }
 

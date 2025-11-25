@@ -18,24 +18,73 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 @RunWith(AndroidJUnit4.class)
-public class UIAutomatorTest{
+public class JobSearchUITest {
     private static final String x = "com.dalcs.quickcash";
-
+    private static final String email = "asdf@dal.ca";
+    private static final String password  = "123456";
     private UiDevice device;
 
     @Before
-    public void setUp(){
+    public void setUp()throws Exception{
         device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());
         Context context = ApplicationProvider.getApplicationContext();
         Intent intent = context.getPackageManager().getLaunchIntentForPackage(x);
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK);
         context.startActivity(intent);
-        device.wait(Until.hasObject(By.res("com.dalcs.quickcash:id/search_job")), 10000);
+        openJobSearchScreen();
+    }
+
+    private void openJobSearchScreen() throws UiObjectNotFoundException {
+        if (device.wait(Until.hasObject(By.res(x + ":id/search_job")), 10000)) {
+            return;
+        }
+        //if in jobsearch page, it is not change.
+
+        boolean Login = device.wait(Until.hasObject(By.res(x + ":id/etEmail")), 10000) ||
+                        device.hasObject(By.res(x + ":id/etPassword")) ||
+                        device.hasObject(By.res(x + ":id/loginBtn"));
+        //find the all like button, text..., if all have, return ture.
+
+        if (Login) {
+            UiObject etEmail = device.findObject(new UiSelector().resourceId(x + ":id/etEmail"));
+            UiObject etPass  = device.findObject(new UiSelector().resourceId(x + ":id/etPassword"));
+            UiObject btnLogin= device.findObject(new UiSelector().resourceId(x + ":id/loginBtn"));
+
+            etEmail.click(); etEmail.setText(email);
+            etPass.click();  etPass.setText(password);
+            btnLogin.click();
+            //click all elements, and input email, password and click login.
+
+            device.wait(Until.hasObject(By.res(x + ":id/search")), 10_000);
+        }
+
+
+        if (device.wait(Until.hasObject(By.res(x + ":id/search")), 2000)) {
+            UiObject2 SearchJob_button = device.findObject(By.res(x + ":id/search"));
+            if (SearchJob_button != null && SearchJob_button.isEnabled()) {
+                SearchJob_button.click();
+            } else {
+                UiObject button = device.findObject(new UiSelector().resourceId(x + ":id/search"));
+                if (button.exists()) button.click();
+            }
+            //find button in employee page, and click it tow times
+        }
+
+        boolean reached = device.wait(Until.hasObject(By.res(x + ":id/search_job")), 10_000)
+                || device.hasObject(By.res(x + ":id/search_list"))
+                || device.hasObject(By.res(x + ":id/category_filter"));
+        assertTrue("it not go to job search page", reached);
+        //if find elements for job search page, return true.
     }
 
 
+
+
+
+
     @Test
-    public void checkIfLandingPageIsVisible(){
+    public void checkIfLandingPageIsVisible()throws Exception{
+        openJobSearchScreen();
         device.wait(Until.hasObject(By.res("com.dalcs.quickcash:id/search_job")), 10000);
         // wait searchview 10s.
 
@@ -55,7 +104,8 @@ public class UIAutomatorTest{
     // the job search page can be find the searchview, spinner and recyclerveiw
 
     @Test
-    public void checkSpinnerCanBeUsed(){
+    public void checkSpinnerCanBeUsed()throws Exception{
+        openJobSearchScreen();
         device.wait(Until.hasObject(By.res("com.dalcs.quickcash:id/category_filter")), 10000);
         // wait sppiner in the job search page
 
@@ -86,6 +136,7 @@ public class UIAutomatorTest{
 
     @Test
     public void checkSearchNoResult() throws UiObjectNotFoundException{
+        openJobSearchScreen();
         device.wait(Until.hasObject(By.res("com.dalcs.quickcash:id/search_job")), 10000);
         //wait searchview
 
@@ -125,6 +176,7 @@ public class UIAutomatorTest{
 
     @Test
     public void checkFindKeyword() throws UiObjectNotFoundException{
+        openJobSearchScreen();
         device.wait(Until.hasObject(By.res("com.dalcs.quickcash:id/search_job")), 10000);
         //wait search view 10s
         UiObject search = device.findObject(new UiSelector().resourceId("com.dalcs.quickcash:id/search_job"));
@@ -159,7 +211,8 @@ public class UIAutomatorTest{
     //Search for a real keyword, can be find it
 
     @Test
-    public void checkNavigateJobDetailPage(){
+    public void checkNavigateJobDetailPage()throws Exception{
+        openJobSearchScreen();
         device.wait(Until.hasObject(By.res("com.dalcs.quickcash:id/search_list")), 10000);
         // wait recycler view 10s
 
@@ -186,19 +239,20 @@ public class UIAutomatorTest{
         // test recyclerview can be vision, and find first job in recyclerview, check it that can be go to job detail page
 
     @Test
-    public void checkJobDetailPage(){
+    public void checkJobDetailPage()throws Exception{
+        openJobSearchScreen();
         Context context = ApplicationProvider.getApplicationContext();
         Intent intent = new Intent(context, JobDetail.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         //switch the job detail page
 
-        intent.putExtra("title", "Repair the sewer system");
+        intent.putExtra("title", "123456");
         intent.putExtra("category", "Plumbing");
-        intent.putExtra("employerId", "user123");
-        intent.putExtra("location", "Halifax");
-        intent.putExtra("payRate", "20$/hour");
-        intent.putExtra("description", "yooo");
-        intent.putExtra("timestamp", 1760472667036L);
+        intent.putExtra("employerId", "f5KjIlRjzkZOOQgn5pUhgW0hz7y1");
+        intent.putExtra("location", "1585 Barrington St, Halifax, NS, B3J1Z8, Canada");
+        intent.putExtra("payRate", "20");
+        intent.putExtra("description", "asfadjngargdf");
+        intent.putExtra("timestamp", 1763013241523L);
         // put some information in that.
 
         context.startActivity(intent);
@@ -211,7 +265,8 @@ public class UIAutomatorTest{
     // test job detail page is vision or fail.
 
     @Test
-    public void checkIfButtons(){
+    public void checkIfButtons()throws Exception{
+        openJobSearchScreen();
         checkJobDetailPage();
         device.wait(Until.hasObject(By.res("com.dalcs.quickcash:id/application")), 10000);
         device.wait(Until.hasObject(By.res("com.dalcs.quickcash:id/back")), 10000);
