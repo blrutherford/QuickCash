@@ -69,4 +69,14 @@ public class NotifictionsUIAutomatorTest {
         );
         assertTrue("Notification label not found", labelFound);
     }
+
+    @Test
+    public void canClickOnNotification(){
+
+    }
+
+    @Test
+    public void method(){
+
+    }
 }
