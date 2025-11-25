@@ -1,13 +1,29 @@
 package com.dalcs.quickcash.utilTest;
 
+import android.app.Activity;
+
+import com.dalcs.quickcash.ui.MainActivity;
+import com.dalcs.quickcash.util.PayPalCRUD;
+
+import org.junit.Before;
 import org.junit.Test;
 
 public class PaypalIntegrationTest {
+
+    private Activity mockActivity;
+
+    private PayPalCRUD CRUD;
+
+    @Before
+    public void setUp(){
+        CRUD = new PayPalCRUD(mockActivity);
+    }
 
     // --- Create / Payment ---
     @Test
     public void testValidPayment() {
         // TODO: Implement
+
     }
 
     @Test

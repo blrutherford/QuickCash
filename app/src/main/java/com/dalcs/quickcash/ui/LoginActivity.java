@@ -18,6 +18,7 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.dalcs.quickcash.R;
 import com.dalcs.quickcash.firebase.UserCRUD;
+import com.dalcs.quickcash.util.Messenger;
 import com.google.android.material.snackbar.BaseTransientBottomBar;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.auth.FirebaseAuth;
@@ -45,7 +46,7 @@ public class LoginActivity extends AppCompatActivity {
             String password = ((EditText) findViewById(R.id.etPassword)).getText().toString();
 
             if (email.isEmpty() || password.isEmpty()){
-                    createSnackBar("Please Enter Credentials");
+                    Messenger.createSnackBar("Please Enter Credentials", findViewById(R.id.login));
                 return;
             }
 
@@ -55,13 +56,13 @@ public class LoginActivity extends AppCompatActivity {
             userCRUD.loginWithEmailAndPassword(email, password, (message, success) ->{
                 if (success) {
                     setLongTermLogin();
-                    createSnackBar("Successfully Logged In");
+                    Messenger.createSnackBar("Successfully Logged In", findViewById(R.id.login));
 
                     Intent intent = new Intent(LoginActivity.this, MainActivity.class);
                     startActivity(intent);
                     finish();
                 } else {
-                    createSnackBar(message);
+                    Messenger.createSnackBar(message, findViewById(R.id.login));
                     loginBtn.setEnabled(true);
                 }
             });
@@ -84,8 +85,5 @@ public class LoginActivity extends AppCompatActivity {
         editor.apply();
     }
 
-    public void createSnackBar(String string){
-        Snackbar.make(findViewById(R.id.login), string, BaseTransientBottomBar.LENGTH_LONG).show();
-    }
 
 }
