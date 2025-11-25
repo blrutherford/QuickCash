@@ -13,7 +13,7 @@ import com.dalcs.quickcash.R;
 import com.dalcs.quickcash.firebase.JobCRUD;
 import com.dalcs.quickcash.firebase.UserCRUD;
 import com.dalcs.quickcash.util.Job;
-import com.dalcs.quickcash.util.JobFormValidator;
+import com.dalcs.quickcash.util.Validator;
 import com.google.android.material.snackbar.Snackbar;
 
 
@@ -64,22 +64,22 @@ public class JobPostingActivity extends AppCompatActivity {
 
         // --- REFACTORED VALIDATION LOGIC ---
         // Check each field using the validator and show a specific error message.
-        if (!JobFormValidator.isTitleValid(title)) {
+        if (!Validator.isStringEmpty(title)) {
             Snackbar.make(submitJobButton, R.string.error_invalid_job_title , Snackbar.LENGTH_LONG).show();
             return;
         }
 
-        if (!JobFormValidator.isDescriptionValid(description)) {
+        if (!Validator.isStringEmpty(description)) {
             Snackbar.make(submitJobButton, R.string.error_invalid_job_description , Snackbar.LENGTH_LONG).show();
             return;
         }
 
-        if (!JobFormValidator.isLocationValid(location)) {
+        if (!Validator.isStringEmpty(location)) {
             Snackbar.make(submitJobButton, R.string.error_invalid_job_location , Snackbar.LENGTH_LONG).show();
             return;
         }
 
-        if (!JobFormValidator.isPayRateValid(payRate)) {
+        if (!Validator.isPayRateValid(payRate)) {
             Snackbar.make(submitJobButton, R.string.error_invalid_pay_rate, Snackbar.LENGTH_LONG).show();
             return;
         }
