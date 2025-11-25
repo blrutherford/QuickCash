@@ -43,7 +43,7 @@ public class JobDetail extends AppCompatActivity {
         String title = intent.getStringExtra("title");
         String category = intent.getStringExtra("category");
         String employerId = intent.getStringExtra("employerId");
-        String location = intent.getStringExtra("Location");
+        String location = intent.getStringExtra("location");
         String payRate = intent.getStringExtra("payRate");
         Long timestamp = intent.getLongExtra("timestamp", 0);
         String description = intent.getStringExtra("description");
@@ -104,30 +104,15 @@ public class JobDetail extends AppCompatActivity {
         ViewOnMap_xml.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                String rawLocationText = location_xml.getText().toString(); // "Location: Halifax"
-                String cleanedLocation = rawLocationText.replace("Location:", "").trim();
-
-                if (cleanedLocation.isEmpty()) {
+                if (location == null || location.trim().isEmpty()) {
                     Toast.makeText(JobDetail.this, "No valid location for this job.", Toast.LENGTH_SHORT).show();
                     return;
                 }
 
-                // Constructing the geo URI for Google Maps
-                Uri gmmIntentUri = Uri.parse("geo:0,0?q=" + Uri.encode(cleanedLocation));
-                Intent mapIntent = new Intent(Intent.ACTION_VIEW, gmmIntentUri);
-                mapIntent.setPackage("com.google.android.apps.maps");
-
-                if (mapIntent.resolveActivity(getPackageManager()) != null) {
-                    startActivity(mapIntent);
-                } else {
-                    // Without Google Maps, do not setPackage and let the system choose the map application itself.
-                    mapIntent.setPackage(null);
-                    if (mapIntent.resolveActivity(getPackageManager()) != null) {
-                        startActivity(mapIntent);
-                    } else {
-                        Toast.makeText(JobDetail.this, "No map application found.", Toast.LENGTH_SHORT).show();
-                    }
-                }
+                Intent mapIntent = new Intent(JobDetail.this, JobMapActivity.class);
+                mapIntent.putExtra("location", location);
+                mapIntent.putExtra("title", title);
+                startActivity(mapIntent);
             }
         });
     }
