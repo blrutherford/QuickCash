@@ -18,6 +18,7 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.dalcs.quickcash.R;
 import com.dalcs.quickcash.firebase.UserCRUD;
+import com.google.android.material.snackbar.BaseTransientBottomBar;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.auth.FirebaseAuth;
 
@@ -77,14 +78,14 @@ public class LoginActivity extends AppCompatActivity {
     private void setLongTermLogin(){
         SharedPreferences sharedPreferences = getSharedPreferences("UserPrefs", MODE_PRIVATE);
         SharedPreferences.Editor editor = sharedPreferences.edit();
-        String Uid = userCRUD.getUserId();
-        editor.putString("Uid", Uid);
+        String uid = userCRUD.getUserId();
+        editor.putString("Uid", uid);
         editor.putBoolean("isLoggedIn", true);
         editor.apply();
     }
 
     public void createSnackBar(String string){
-        Snackbar.make(findViewById(R.id.login), string, Snackbar.LENGTH_LONG).show();
+        Snackbar.make(findViewById(R.id.login), string, BaseTransientBottomBar.LENGTH_LONG).show();
     }
 
 }

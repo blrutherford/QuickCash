@@ -277,6 +277,7 @@ public class JobSearch extends AppCompatActivity{
                 String title = "";
                 String employerId = "";
                 String category = "";
+                String location = "";
 
 
                 if(title != null){
@@ -288,9 +289,12 @@ public class JobSearch extends AppCompatActivity{
                 if(category != null){
                     category = j.category.trim().toLowerCase();
                 }
+                if (j.location != null) {
+                    location = j.location.trim().toLowerCase();
+                }
                 //no space and case-sensitivity
 
-                if(title.contains(keyword) || employerId.contains(keyword) || category.contains(keyword)){
+                if(title.contains(keyword) || employerId.contains(keyword) || category.contains(keyword) || location.contains(keyword)){
                     filter.add(j);
                 }
                 //if jobs have keyword, it will be in the filter.

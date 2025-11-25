@@ -1,24 +1,25 @@
 package com.dalcs.quickcash.ui;
 
+import android.location.Address;
+import android.location.Geocoder;
 import android.os.Bundle;
-import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.Toast;
-import android.location.Address;
-import android.location.Geocoder;
-import java.util.List;
-import java.util.Locale;
 
 import androidx.appcompat.app.AppCompatActivity;
+import com.dalcs.quickcash.util.Validator;
 
 import com.dalcs.quickcash.R;
 import com.dalcs.quickcash.firebase.JobCRUD;
 import com.dalcs.quickcash.firebase.UserCRUD;
 import com.dalcs.quickcash.util.Job;
-import com.dalcs.quickcash.util.JobFormValidator;
+import com.google.android.material.snackbar.BaseTransientBottomBar;
 import com.google.android.material.snackbar.Snackbar;
+
+import java.util.List;
+import java.util.Locale;
 
 
 public class JobPostingActivity extends AppCompatActivity {
@@ -55,10 +56,10 @@ public class JobPostingActivity extends AppCompatActivity {
         // 3. Set the Click Listener for the Submit Button
         submitJobButton.setOnClickListener(v -> postJobIfValid());
     }
-    /**
-     * This new method reads data from the form and uses JobFormValidator
-     * to check each field before attempting to post the job.
-     */
+        /**
+         * This new method reads data from the form and uses JobFormValidator
+         * to check each field before attempting to post the job.
+         */
     private void postJobIfValid() {
         String title = jobNameEditText.getText().toString().trim();
         String description = jobDescriptionEditText.getText().toString().trim();
@@ -68,56 +69,58 @@ public class JobPostingActivity extends AppCompatActivity {
 
         // --- REFACTORED VALIDATION LOGIC ---
         // Check each field using the validator and show a specific error message.
-        if (!JobFormValidator.isTitleValid(title)) {
-            Snackbar.make(submitJobButton, R.string.error_invalid_job_title, Snackbar.LENGTH_LONG).show();
+        if (Validator.isStringEmpty(title)) {
+            Snackbar.make(submitJobButton, R.string.error_invalid_job_title , BaseTransientBottomBar.LENGTH_LONG).show();
             return;
         }
 
-        if (!JobFormValidator.isDescriptionValid(description)) {
-            Snackbar.make(submitJobButton, R.string.error_invalid_job_description, Snackbar.LENGTH_LONG).show();
+        if (Validator.isStringEmpty(description)) {
+            Snackbar.make(submitJobButton, R.string.error_invalid_job_description , BaseTransientBottomBar.LENGTH_LONG).show();
             return;
         }
 
-        if (!JobFormValidator.isLocationValid(location)) {
-            Snackbar.make(submitJobButton, R.string.error_invalid_job_location, Snackbar.LENGTH_LONG).show();
+        if (Validator.isStringEmpty(location)) {
+            Snackbar.make(submitJobButton, R.string.error_invalid_job_location , BaseTransientBottomBar.LENGTH_LONG).show();
             return;
         }
 
-        if (!JobFormValidator.isPayRateValid(payRate)) {
-            Snackbar.make(submitJobButton, R.string.error_invalid_pay_rate, Snackbar.LENGTH_LONG).show();
+        if (!Validator.isPayRateValid(payRate)) {
+            Snackbar.make(submitJobButton, R.string.error_invalid_pay_rate, BaseTransientBottomBar.LENGTH_LONG).show();
             return;
         }
 
         String posterId = userCRUD.getUserId();
         if (posterId == null) {
-            Snackbar.make(submitJobButton, R.string.error_invalid_user_posting_job, Snackbar.LENGTH_LONG).show();
+            Snackbar.make(submitJobButton, R.string.error_invalid_user_posting_job, BaseTransientBottomBar.LENGTH_LONG).show();
             return;
         }
 
+        // If all checks pass, proceed to create and post the job.
         String Location1 = location;
         String[] x = Location1.split(",");
         String Postal;
 
-        if(x.length >= 4){
+        if (x.length >= 4) {
             String y = x[3];
 
-            if(y != null){
+            if (y != null) {
                 y = y.trim();
                 y = y.replaceAll("\\s+", "");
                 Postal = y;
-            }else{
+            }else {
                 Postal = null;
             }
-        }else{
+        }else {
             Postal = null;
         }
         //get post code from location
 
-        new Thread(() -> {Geocoder geocoder = new Geocoder(JobPostingActivity.this, Locale.CANADA);
-            try{
+        new Thread(() -> {
+            Geocoder geocoder = new Geocoder(JobPostingActivity.this, Locale.CANADA);
+            try {
                 List<Address> result = geocoder.getFromLocationName(Location1, 1);
-                if(result == null || result.isEmpty()){
-                    runOnUiThread(() ->{
+                if (result == null || result.isEmpty()) {
+                    runOnUiThread(() -> {
                         submitJobButton.setEnabled(true);
                         Toast.makeText(JobPostingActivity.this, "Address not found. Check again.", Toast.LENGTH_LONG).show();
                     });
@@ -127,8 +130,8 @@ public class JobPostingActivity extends AppCompatActivity {
 
                 Address address = result.get(0);
 
-                if(address.getCountryCode() == null || !"CA".equalsIgnoreCase(address.getCountryCode())) {
-                    runOnUiThread(() ->{
+                if (address.getCountryCode() == null || !"CA".equalsIgnoreCase(address.getCountryCode())) {
+                    runOnUiThread(() -> {
                         submitJobButton.setEnabled(true);
                         Toast.makeText(JobPostingActivity.this, "Address must be in Canada.", Toast.LENGTH_LONG).show();
                     });
@@ -138,20 +141,19 @@ public class JobPostingActivity extends AppCompatActivity {
 
                 String geoPostal = address.getPostalCode();
 
-                if(Postal != null && geoPostal != null){
+                if (Postal != null && geoPostal != null) {
                     String geoNormalized = geoPostal.replaceAll("\\s+", "");
-                    if(!geoNormalized.equalsIgnoreCase(Postal)){
-                        runOnUiThread(() ->{
+                    if (!geoNormalized.equalsIgnoreCase(Postal)) {
+                        runOnUiThread(() -> {
                             submitJobButton.setEnabled(true);
                             Toast.makeText(JobPostingActivity.this, "Postal code no match address.", Toast.LENGTH_LONG).show();
                         });
                         return;
                     }
                 }
-
                 //get post code, and check the post code is this adress, if not return the message.
 
-                runOnUiThread(() ->{
+                runOnUiThread(() -> {
                     submitJobButton.setEnabled(true);
 
                     long currentTimeMillis = System.currentTimeMillis();
@@ -162,8 +164,8 @@ public class JobPostingActivity extends AppCompatActivity {
 
                 //if all real, it is post.
 
-            }catch (Exception e){
-                runOnUiThread(() ->{
+            } catch (Exception e) {
+                runOnUiThread(() -> {
                     submitJobButton.setEnabled(true);
                     Toast.makeText(JobPostingActivity.this, "Fail! Check your network.", Toast.LENGTH_LONG).show();
                 });
@@ -171,6 +173,7 @@ public class JobPostingActivity extends AppCompatActivity {
             //if fail, return the message.
         }).start();
     }
+
 
 
     /**
@@ -188,5 +191,4 @@ public class JobPostingActivity extends AppCompatActivity {
                 e -> Toast.makeText(JobPostingActivity.this, "Error: " + e.getMessage(), Toast.LENGTH_LONG).show()
         );
     }
-
 }

@@ -1,6 +1,7 @@
 package com.dalcs.quickcash.ui;
 
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -35,13 +36,14 @@ public class JobDetail extends AppCompatActivity {
         TextView description_xml = findViewById(R.id.description);
         Button Application_xml = findViewById(R.id.application);
         Button Back_xml = findViewById(R.id.back);
+        Button ViewOnMap_xml = findViewById(R.id.viewOnMap);
         // connect components
 
         Intent intent = getIntent();
         String title = intent.getStringExtra("title");
         String category = intent.getStringExtra("category");
         String employerId = intent.getStringExtra("employerId");
-        String location = intent.getStringExtra("Location");
+        String location = intent.getStringExtra("location");
         String payRate = intent.getStringExtra("payRate");
         Long timestamp = intent.getLongExtra("timestamp", 0);
         String description = intent.getStringExtra("description");
@@ -99,5 +101,19 @@ public class JobDetail extends AppCompatActivity {
             }
         });
         //if use back button, go back search page
+        ViewOnMap_xml.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                if (location == null || location.trim().isEmpty()) {
+                    Toast.makeText(JobDetail.this, "No valid location for this job.", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+
+                Intent mapIntent = new Intent(JobDetail.this, JobMapActivity.class);
+                mapIntent.putExtra("location", location);
+                mapIntent.putExtra("title", title);
+                startActivity(mapIntent);
+            }
+        });
     }
 }
