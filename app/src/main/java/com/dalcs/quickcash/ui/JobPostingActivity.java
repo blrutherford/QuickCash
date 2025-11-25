@@ -1,5 +1,7 @@
 package com.dalcs.quickcash.ui;
 
+import android.location.Address;
+import android.location.Geocoder;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
@@ -15,6 +17,9 @@ import com.dalcs.quickcash.firebase.UserCRUD;
 import com.dalcs.quickcash.util.Job;
 import com.google.android.material.snackbar.BaseTransientBottomBar;
 import com.google.android.material.snackbar.Snackbar;
+
+import java.util.List;
+import java.util.Locale;
 
 
 public class JobPostingActivity extends AppCompatActivity {
@@ -91,11 +96,84 @@ public class JobPostingActivity extends AppCompatActivity {
         }
 
         // If all checks pass, proceed to create and post the job.
-        long currentTimeMillis = System.currentTimeMillis();
-        Job newJob = new Job(title, description, payRate, location, category, posterId, currentTimeMillis);
+        String Location1 = location;
+        String[] x = Location1.split(",");
+        String Postal;
 
-        postNewJob(newJob);
+        if (x.length >= 4) {
+            String y = x[3];
+
+            if (y != null) {
+                y = y.trim();
+                y = y.replaceAll("\\s+", "");
+                Postal = y;
+            }else {
+                Postal = null;
+            }
+        }else {
+            Postal = null;
+        }
+        //get post code from location
+
+        new Thread(() -> {
+            Geocoder geocoder = new Geocoder(JobPostingActivity.this, Locale.CANADA);
+            try {
+                List<Address> result = geocoder.getFromLocationName(Location1, 1);
+                if (result == null || result.isEmpty()) {
+                    runOnUiThread(() -> {
+                        submitJobButton.setEnabled(true);
+                        Toast.makeText(JobPostingActivity.this, "Address not found. Check again.", Toast.LENGTH_LONG).show();
+                    });
+                    return;
+                }
+                //find address from location, and check address is in canada or not or invaild.
+
+                Address address = result.get(0);
+
+                if (address.getCountryCode() == null || !"CA".equalsIgnoreCase(address.getCountryCode())) {
+                    runOnUiThread(() -> {
+                        submitJobButton.setEnabled(true);
+                        Toast.makeText(JobPostingActivity.this, "Address must be in Canada.", Toast.LENGTH_LONG).show();
+                    });
+                    return;
+                }
+                // get country number like CA, US. and check it is must CA
+
+                String geoPostal = address.getPostalCode();
+
+                if (Postal != null && geoPostal != null) {
+                    String geoNormalized = geoPostal.replaceAll("\\s+", "");
+                    if (!geoNormalized.equalsIgnoreCase(Postal)) {
+                        runOnUiThread(() -> {
+                            submitJobButton.setEnabled(true);
+                            Toast.makeText(JobPostingActivity.this, "Postal code no match address.", Toast.LENGTH_LONG).show();
+                        });
+                        return;
+                    }
+                }
+                //get post code, and check the post code is this adress, if not return the message.
+
+                runOnUiThread(() -> {
+                    submitJobButton.setEnabled(true);
+
+                    long currentTimeMillis = System.currentTimeMillis();
+                    Job newJob = new Job(title, description, payRate, Location1, category, posterId, currentTimeMillis);
+
+                    postNewJob(newJob);
+                });
+
+                //if all real, it is post.
+
+            } catch (Exception e) {
+                runOnUiThread(() -> {
+                    submitJobButton.setEnabled(true);
+                    Toast.makeText(JobPostingActivity.this, "Fail! Check your network.", Toast.LENGTH_LONG).show();
+                });
+            }
+            //if fail, return the message.
+        }).start();
     }
+
 
 
     /**
