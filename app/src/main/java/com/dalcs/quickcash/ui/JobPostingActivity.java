@@ -98,26 +98,26 @@ public class JobPostingActivity extends AppCompatActivity {
         String[] x = Location1.split(",");
         String Postal;
 
-        if (x.length >= 4) {
+        if(x.length >= 4){
             String y = x[3];
 
-            if (y != null) {
+            if(y != null){
                 y = y.trim();
                 y = y.replaceAll("\\s+", "");
                 Postal = y;
-            }else {
+            }else{
                 Postal = null;
             }
-        }else {
+        }else{
             Postal = null;
         }
         //get post code from location
 
         new Thread(() -> {Geocoder geocoder = new Geocoder(JobPostingActivity.this, Locale.CANADA);
-            try {
+            try{
                 List<Address> result = geocoder.getFromLocationName(Location1, 1);
-                if (result == null || result.isEmpty()) {
-                    runOnUiThread(() -> {
+                if(result == null || result.isEmpty()){
+                    runOnUiThread(() ->{
                         submitJobButton.setEnabled(true);
                         Toast.makeText(JobPostingActivity.this, "Address not found. Check again.", Toast.LENGTH_LONG).show();
                     });
@@ -127,8 +127,8 @@ public class JobPostingActivity extends AppCompatActivity {
 
                 Address address = result.get(0);
 
-                if (address.getCountryCode() == null || !"CA".equalsIgnoreCase(address.getCountryCode())) {
-                    runOnUiThread(() -> {
+                if(address.getCountryCode() == null || !"CA".equalsIgnoreCase(address.getCountryCode())) {
+                    runOnUiThread(() ->{
                         submitJobButton.setEnabled(true);
                         Toast.makeText(JobPostingActivity.this, "Address must be in Canada.", Toast.LENGTH_LONG).show();
                     });
@@ -138,10 +138,10 @@ public class JobPostingActivity extends AppCompatActivity {
 
                 String geoPostal = address.getPostalCode();
 
-                if (Postal != null && geoPostal != null) {
+                if(Postal != null && geoPostal != null){
                     String geoNormalized = geoPostal.replaceAll("\\s+", "");
-                    if (!geoNormalized.equalsIgnoreCase(Postal)) {
-                        runOnUiThread(() -> {
+                    if(!geoNormalized.equalsIgnoreCase(Postal)){
+                        runOnUiThread(() ->{
                             submitJobButton.setEnabled(true);
                             Toast.makeText(JobPostingActivity.this, "Postal code no match address.", Toast.LENGTH_LONG).show();
                         });
@@ -151,11 +151,7 @@ public class JobPostingActivity extends AppCompatActivity {
 
                 //get post code, and check the post code is this adress, if not return the message.
 
-                double lat = address.getLatitude();
-                double lng = address.getLongitude();
-                //get latitude and longitude, if all true.
-
-                runOnUiThread(() -> {
+                runOnUiThread(() ->{
                     submitJobButton.setEnabled(true);
 
                     long currentTimeMillis = System.currentTimeMillis();
@@ -166,8 +162,8 @@ public class JobPostingActivity extends AppCompatActivity {
 
                 //if all real, it is post.
 
-            } catch (Exception e) {
-                runOnUiThread(() -> {
+            }catch (Exception e){
+                runOnUiThread(() ->{
                     submitJobButton.setEnabled(true);
                     Toast.makeText(JobPostingActivity.this, "Fail! Check your network.", Toast.LENGTH_LONG).show();
                 });
