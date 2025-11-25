@@ -40,5 +40,4 @@ public class MessengerInstrumentedTest {
         onView(withText("Hello Snackbar!"))
                 .check(matches(withText("Hello Snackbar!")));
     }
-
 }

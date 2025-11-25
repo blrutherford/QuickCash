@@ -1,5 +1,7 @@
 package com.dalcs.quickcash.utilTest;
 
+import static org.junit.Assert.assertTrue;
+
 import android.app.Activity;
 
 import com.dalcs.quickcash.ui.MainActivity;
@@ -23,6 +25,7 @@ public class PaypalIntegrationTest {
     @Test
     public void testValidPayment() {
         // TODO: Implement
+        assertTrue(CRUD.processPayment(100.0, "Test payment") > 0);
 
     }
 

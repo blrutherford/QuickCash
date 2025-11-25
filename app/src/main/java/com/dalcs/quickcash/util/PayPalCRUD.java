@@ -11,7 +11,7 @@ import com.paypal.android.sdk.payments.PaymentActivity;
 import java.math.BigDecimal;
 
 public class PayPalCRUD {
-    //Paypal object
+    // Paypal object
     private final PayPalConfiguration payPalConfiguration;
     public static final String CURRENCY = "CAD";
     private final Activity activity;
@@ -19,6 +19,11 @@ public class PayPalCRUD {
     private static final String TAG = "PayPalCRUD";
 
 
+    /**
+     *
+     * @param activity - The activity for the user to be returned to after the payment process is complete
+     *
+     */
     public PayPalCRUD(Activity activity){
         this.activity = activity;
         //Set the paypal mode to be sandbox and pass the client key
@@ -27,7 +32,13 @@ public class PayPalCRUD {
                 .clientId("AbYQMu70wB_knna3bTc-4Rtir0QzHSDpc2fsvpVtHOjXlKv8ZWZnWUIQLQ17k-LYFleXEN_pV3j5qTzO");
     }
 
-    public void processPayment(final String amount, final String paymentDescription){
+    /**
+     *
+     * @param amount - the amount taken as a string or double for the payment
+     * @param paymentDescription - Description of the payment for records
+     * @return an integer as status code 1 for success 0 for failure
+     */
+    public int processPayment(final String amount, final String paymentDescription){
         try {
             final PayPalPayment payPalPayment = new PayPalPayment(new BigDecimal(amount),
                     CURRENCY,
@@ -39,13 +50,15 @@ public class PayPalCRUD {
             intent.putExtra(PaymentActivity.EXTRA_PAYMENT, payPalPayment);
             intent.putExtra(PaymentActivity.EXTRA_RESULT_CONFIRMATION, payPalConfiguration);
             activity.startActivityForResult(intent, PAYPAL_REQUEST_CODE);
+            return 1;
         } catch (NumberFormatException e) {
             Messenger.createSnackBar("Invalid Payment amount", activity);
+            return 0;
         }
     }
 
-    //Handle Double Input type for safety
-    public void processPayment(final double amount, final String paymentDescription) {
-        processPayment(Double.toString(amount), paymentDescription);
+    // Handle Double Input type for safety
+    public int processPayment(final double amount, final String paymentDescription) {
+        return processPayment(Double.toString(amount), paymentDescription);
     }
 }
