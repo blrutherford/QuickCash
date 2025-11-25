@@ -84,12 +84,15 @@ public class JobDetail extends AppCompatActivity {
         }
         // Upload different information to different components.
 
-        Application_xml.setOnClickListener(new View.OnClickListener(){
+        Application_xml.setOnClickListener(new View.OnClickListener() {
             @Override
-            public void onClick(View view){
-                Toast.makeText(JobDetail.this, "Application Successful!", Toast.LENGTH_SHORT).show();
+            public void onClick(View view) {
+                Intent intent = new Intent(JobDetail.this, ApplicationActivity.class);
+                intent.putExtra("jobTitle", title);
+                startActivity(intent);
             }
         });
+
         //use application button, it has a toast message
 
         Back_xml.setOnClickListener(new View.OnClickListener(){
