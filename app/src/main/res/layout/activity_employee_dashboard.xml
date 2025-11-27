@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/employee"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -10,6 +11,35 @@
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize" />
+
+    <FrameLayout
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_gravity="end"
+        android:layout_marginTop="8dp">
+
+        <ImageView
+            android:id="@+id/icon"
+            android:layout_gravity="center"
+            android:src="@drawable/baseline_notifications_24"
+            app:tint="@color/black"
+            android:contentDescription="Notifications"
+            android:clickable="true"
+            android:focusable="true"
+            android:layout_width="48dp"
+            android:layout_height="48dp" />
+
+        <View
+            android:id="@+id/notification_dot"
+            android:layout_width="10dp"
+            android:layout_height="10dp"
+            android:layout_gravity="top|end"
+            android:background="@drawable/unread_dot"
+            android:visibility="gone"
+            android:layout_marginTop="6dp"
+            android:layout_marginEnd="6dp"/>
+
+    </FrameLayout>
 
     <TextView
         android:id="@+id/placeholder"
