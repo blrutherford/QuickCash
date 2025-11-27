@@ -104,7 +104,7 @@ public class JobDetail extends AppCompatActivity {
         ViewOnMap_xml.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                if (location == null || location.trim().isEmpty()) {
+                if (location == null || location.trim().isEmpty() || "N/A".equalsIgnoreCase(location.trim())) {
                     Toast.makeText(JobDetail.this, "No valid location for this job.", Toast.LENGTH_SHORT).show();
                     return;
                 }
