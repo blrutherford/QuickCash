@@ -87,7 +87,6 @@ public class JobSearch extends AppCompatActivity{
         search_list = findViewById(R.id.search_list);
         category_filter = findViewById(R.id.category_filter);
         back = findViewById(R.id.back);
-
         //make a list, initial value is Category
         categorylist = new ArrayList<>();
         categorylist.add("Category");
