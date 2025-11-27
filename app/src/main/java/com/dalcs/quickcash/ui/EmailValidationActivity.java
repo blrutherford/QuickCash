@@ -17,12 +17,16 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 /*
 Class to validate email for role switching
+
+Used for a user switching from employee view to employer or vice versa
  */
 public class EmailValidationActivity extends AppCompatActivity implements View.OnClickListener {
     //initialize variables
     UserCRUD crud = null;
 
-    //set up validation page and components
+    /*
+    Set up validation page and UI components
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -34,16 +38,26 @@ public class EmailValidationActivity extends AppCompatActivity implements View.O
         setUpSwitchMessage();
     }
 
+    /*
+    Set up the submit button for email field
+     */
     public void setupSubmitBtn(){
         Button submitBtn = findViewById(R.id.emailValidationButton);
         submitBtn.setOnClickListener(this);
     }
 
+    /*
+    Set up the email field box for user input
+     */
     public void setUpEmailField(){
         EditText emailField = findViewById(R.id.inputEmailText);
         emailField.setOnClickListener(this);
     }
 
+    /*
+    Set up message for user switching roles
+    Displays a different message depending on what role a user is switching from
+     */
     public void setUpSwitchMessage(){
         TextView message = findViewById(R.id.roleMessage);
         crud.getRole(new UserCRUD.RoleCallback() { //get the users current role from Firebase
@@ -64,19 +78,25 @@ public class EmailValidationActivity extends AppCompatActivity implements View.O
         });
     }
 
-    //getter
+    /*
+    Getter for user input in email field
+     */
     private String getEmail(){
         EditText email = findViewById(R.id.inputEmailText);
         return email.getText().toString().trim();
     }
 
-    //setter
+    /*
+    Setter for status message
+     */
     protected void setStatusMessage(String message) {
         TextView statusLabel = findViewById(R.id.statusLabel);
         statusLabel.setText(message.trim());
     }
 
-    //send the user to the corresponding page and update Firebase
+    /*
+    Sends the user to the corresponding dashboard and update users role in Firebase
+     */
     protected void manageUserAccess(){
         crud.getRole(new UserCRUD.RoleCallback() {
             @Override
@@ -106,6 +126,10 @@ public class EmailValidationActivity extends AppCompatActivity implements View.O
         });
     }
 
+    /*
+    When button is clicked check all fields are as expected
+    First checks if user is logged in then calls manageUserAccess
+     */
     public void onClick(View view){
         String email = getEmail();
         FirebaseUser currUser = FirebaseAuth.getInstance().getCurrentUser();
@@ -124,19 +148,21 @@ public class EmailValidationActivity extends AppCompatActivity implements View.O
         }
     }
 
-    //move to employee page
+    /*
+    move the user to employee page
+     */
     private void showEmployeeView(){
         Intent intent = new Intent(EmailValidationActivity.this, EmployeeDashboardActivity.class);
         intent.putExtra("SHOW_ROLE_SWITCH_TOAST_EMPLOYEE", true);
         startActivity(intent);
     }
 
-    //move to employer page
+    /*
+    Move the user to employer page
+     */
     private void showEmployerView(){
         Intent intent = new Intent(EmailValidationActivity.this, EmployerDashboardActivity.class);
         intent.putExtra("SHOW_ROLE_SWITCH_TOAST_EMPLOYER", true);
         startActivity(intent);
     }
-
-
 }

@@ -54,6 +54,9 @@ public class UserCRUD {
                 });
     }
 
+    /*
+    get current user ID from Firebase
+     */
     public String getUserId(){
         String userId;
         try {
@@ -65,6 +68,9 @@ public class UserCRUD {
         return userId;
     }
 
+    /*
+    get logged in users email from Firebase
+     */
     public static String getUserEmail(){
         if (FirebaseAuth.getInstance().getCurrentUser() != null){
             return FirebaseAuth.getInstance().getCurrentUser().getEmail();
@@ -73,17 +79,24 @@ public class UserCRUD {
     }
 
 
-    //create interface to collect role of current user
+    /*
+    create interface to collect role of current user from Firebase
+     */
     public interface RoleCallback {
         void onRoleReceived(String role);
         void onError(Exception e);
     }
 
-    //get users current role
+    /*
+    get users current role from Firebase
+     */
     public void getRole(RoleCallback callback){
+        //get user ID
         String uid = FirebaseAuth.getInstance().getCurrentUser().getUid();
+        //get a reference to the database
         DatabaseReference roleRef = FirebaseDatabase.getInstance().getReference("users")
                 .child(uid).child("role");
+        //collect a snapshot and return the role
         roleRef.get().addOnSuccessListener(dataSnapshot -> {
             String role = dataSnapshot.getValue(String.class);
             callback.onRoleReceived(role);
@@ -92,12 +105,16 @@ public class UserCRUD {
         });
     }
 
-    //update role in Firebase
+    /*
+    update user role in Firebase
+     */
     public void updateRole(String email, String newRole){
+        //gets the logged in email
         String currEmail = getUserEmail();
         if(currEmail.equals(email)){
             String uid = getUserId();
             if (!uid.isEmpty()){
+                //set the role to the new role
                 usersDbRef.child(uid).child("role").setValue(newRole);
             }
         }
