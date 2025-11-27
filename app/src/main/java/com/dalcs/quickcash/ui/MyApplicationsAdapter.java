@@ -86,14 +86,14 @@ public class MyApplicationsAdapter extends RecyclerView.Adapter<MyApplicationsAd
                 holder.status.setTextColor(context.getResources().getColor(android.R.color.black));
         }
 
-        holder.itemView.setOnClickListener(v -> {
-            Intent intent = new Intent(context, ApplicationDetailActivity.class);
-            intent.putExtra("JOB_TITLE", app.getJobTitle());
-            intent.putExtra("EMPLOYER_NAME", app.getEmployerName());
-            intent.putExtra("STATUS", app.getStatus());
-            intent.putExtra("POSITION", holder.getAdapterPosition());
-            ((Activity) context).startActivityForResult(intent, 1001);
-        });
+//        holder.itemView.setOnClickListener(v -> {
+//            Intent intent = new Intent(context, ApplicationDetailActivity.class);
+//            intent.putExtra("JOB_TITLE", app.getJobTitle());
+//            intent.putExtra("EMPLOYER_NAME", app.getEmployerName());
+//            intent.putExtra("STATUS", app.getStatus());
+//            intent.putExtra("POSITION", holder.getAdapterPosition());
+//            ((Activity) context).startActivityForResult(intent, 1001);
+//        });
     }
 
     /**

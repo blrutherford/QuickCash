@@ -367,19 +367,19 @@ public class JobSearch extends AppCompatActivity{
                 public void onClick(View v){
                     Context context = holder.itemView.getContext();
                     //it like a key
-                    Intent intent = new Intent(context, JobDetail.class);
+                    //Intent intent = new Intent(context, JobDetail.class);
                     //it can be go to next page
 
-                    intent.putExtra("title", b.title);
-                    intent.putExtra("category", b.category);
-                    intent.putExtra("employerId", b.employerId);
-                    intent.putExtra("location", b.location);
-                    intent.putExtra("payRate", b.payRate);
-                    intent.putExtra("description", b.description);
-                    intent.putExtra("timestamp", b.timestamp);
+//                    intent.putExtra("title", b.title);
+//                    intent.putExtra("category", b.category);
+//                    intent.putExtra("employerId", b.employerId);
+//                    intent.putExtra("location", b.location);
+//                    intent.putExtra("payRate", b.payRate);
+//                    intent.putExtra("description", b.description);
+//                    intent.putExtra("timestamp", b.timestamp);
                     // it get some information in firebase
 
-                    context.startActivity(intent);
+                    //context.startActivity(intent);
                     //go to next page
                 }
             });

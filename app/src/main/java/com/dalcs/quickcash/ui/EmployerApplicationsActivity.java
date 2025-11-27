@@ -168,51 +168,58 @@ public class EmployerApplicationsActivity extends AppCompatActivity {
      * 2) Calling JobCRUD.finalizeCloseJob(...) to mark job closed and delete those applications
      */
     private void closeJob() {
+        // read job id from intent — ensure MyPostedJobsActivity passes JOB_ID
         String jobId = getIntent().getStringExtra("JOB_ID");
         if (jobId == null || jobId.trim().isEmpty()) {
             Toast.makeText(this, "Job Not Found", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        // Query the Realtime DB to find application keys that belong to this job
-        FirebaseDatabase.getInstance()
-                .getReference("jobApplications")
-                .orderByChild("jobId")
-                .equalTo(jobId)
-                .addListenerForSingleValueEvent(new com.google.firebase.database.ValueEventListener() {
-                    @Override
-                    public void onDataChange(@NonNull com.google.firebase.database.DataSnapshot snapshot) {
-                        List<String> appIds = new ArrayList<>();
-                        for (com.google.firebase.database.DataSnapshot appSnap : snapshot.getChildren()) {
-                            String key = appSnap.getKey();
-                            if (key != null) {
-                                appIds.add(key);
-                            }
-                        }
+        // 1) call CRUD wrapper to mark job closed
+        com.dalcs.quickcash.firebase.JobCRUD jobCRUD = new com.dalcs.quickcash.firebase.JobCRUD();
+        jobCRUD.closeJob(jobId,
+                // onSuccess -> now delete related jobApplications in Realtime DB
+                () -> {
+                    DatabaseReference appsRef = FirebaseDatabase.getInstance().getReference("jobApplications");
+                    appsRef.orderByChild("jobId").equalTo(jobId)
+                            .addListenerForSingleValueEvent(new com.google.firebase.database.ValueEventListener() {
+                                @Override
+                                public void onDataChange(@NonNull com.google.firebase.database.DataSnapshot snapshot) {
+                                    if (!snapshot.exists()) {
+                                        Toast.makeText(EmployerApplicationsActivity.this, "Job Closed", Toast.LENGTH_SHORT).show();
+                                        finish();
+                                        return;
+                                    }
 
-                        // Call CRUD method to finalize the close (atomic multi-path update).
-                        JobCRUD jobCRUD = new JobCRUD();
-                        jobCRUD.CloseJob(jobId,
-                                appIds,
-                                // onSuccess
-                                () -> {
-                                    Toast.makeText(EmployerApplicationsActivity.this, "Job Closed", Toast.LENGTH_SHORT).show();
-                                    finish(); // go back to MyPostedJobsActivity
-                                },
-                                // onError
-                                e -> Toast.makeText(EmployerApplicationsActivity.this,
-                                        "Failed to close job: " + e.getMessage(),
-                                        Toast.LENGTH_LONG).show()
-                        );
-                    }
+                                    // build a map of deletes (multi-path update)
+                                    java.util.Map<String, Object> updates = new java.util.HashMap<>();
+                                    for (com.google.firebase.database.DataSnapshot child : snapshot.getChildren()) {
+                                        updates.put(child.getKey(), null); // delete by setting to null
+                                    }
+                                    // perform delete at /jobApplications
+                                    appsRef.updateChildren(updates)
+                                            .addOnSuccessListener(ignored -> {
+                                                Toast.makeText(EmployerApplicationsActivity.this, "Job Closed", Toast.LENGTH_SHORT).show();
+                                                finish();
+                                            })
+                                            .addOnFailureListener(e ->
+                                                    Toast.makeText(EmployerApplicationsActivity.this,
+                                                            "Failed to remove applications: " + e.getMessage(),
+                                                            Toast.LENGTH_SHORT).show());
+                                }
 
-                    @Override
-                    public void onCancelled(@NonNull com.google.firebase.database.DatabaseError error) {
-                        Toast.makeText(EmployerApplicationsActivity.this,
-                                "Failed to close job: " + error.getMessage(),
-                                Toast.LENGTH_LONG).show();
-                    }
-                });
+                                @Override
+                                public void onCancelled(@NonNull com.google.firebase.database.DatabaseError error) {
+                                    Toast.makeText(EmployerApplicationsActivity.this,
+                                            "Failed to query applications: " + error.getMessage(),
+                                            Toast.LENGTH_SHORT).show();
+                                }
+                            });
+                },
+                // onError
+                e -> Toast.makeText(EmployerApplicationsActivity.this,
+                        "Failed to close job: " + e.getMessage(), Toast.LENGTH_SHORT).show()
+        );
     }
 
     /**

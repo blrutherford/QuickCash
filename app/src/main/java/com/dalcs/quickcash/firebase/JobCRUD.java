@@ -48,31 +48,21 @@ public class JobCRUD {
     }
 
     /**
-     * Helper that marks /jobs/{jobId}/closed = true
-     * and removes all jobApplications whose ids are in appIds by
-     * applying a multi-path update.
+     * Marks a job as closed in Realtime Database.
      *
-     * The heavy lifting (finding the appIds) is intentionally done
-     * by the caller (Activity).
+     * @param jobId     the id of the job node in "jobs"
+     * @param onSuccess called when setValue succeeds
+     * @param onError   called when setValue fails
      */
-    public void CloseJob(@NonNull String jobId,
-                                 @NonNull List<String> appIds,
-                                 @NonNull OnJobPostListener onSuccess,
-                                 @NonNull OnErrorListener onError) {
-        DatabaseReference root = FirebaseDatabase.getInstance().getReference();
+    public void closeJob(@NonNull String jobId,
+                         @NonNull OnJobPostListener onSuccess,
+                         @NonNull OnErrorListener onError) {
+        DatabaseReference jobRef = FirebaseDatabase.getInstance()
+                .getReference("jobs")
+                .child(jobId)
+                .child("closed");
 
-        Map<String, Object> updates = new HashMap<>();
-        // mark the job closed
-        updates.put("/jobs/" + jobId + "/closed", true);
-
-        // remove the matching applications
-        for (String appId : appIds) {
-            if (appId != null && !appId.trim().isEmpty()) {
-                updates.put("/jobApplications/" + appId, null);
-            }
-        }
-
-        root.updateChildren(updates)
+        jobRef.setValue(true)
                 .addOnSuccessListener(aVoid -> onSuccess.onJobPosted())
                 .addOnFailureListener(onError::onError);
     }
