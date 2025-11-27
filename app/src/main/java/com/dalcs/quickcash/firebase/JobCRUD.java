@@ -3,10 +3,13 @@ package com.dalcs.quickcash.firebase;
 import androidx.annotation.NonNull;
 
 import com.dalcs.quickcash.util.Job;
-import com.google.android.gms.tasks.OnFailureListener;
-import com.google.android.gms.tasks.OnSuccessListener;
+import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
 
 public class JobCRUD {
 
@@ -27,6 +30,21 @@ public class JobCRUD {
     }
 
     /**
+     * Listener for when jobs are read
+     */
+    public interface OnJobsReadListener {
+        void onJobsLoaded(List<Job> jobs);
+        void onNoJobsFound();
+    }
+
+    /**
+     * Listener for when categories are read
+     */
+    public interface OnCategoriesReadListener {
+        void onCategoriesLoaded(HashSet<String> uniqueCategories);
+    }
+
+    /**
      * Pushes a new Job object to the Firebase Realtime Database.
      *
      * @param job          The Job object to be posted.
@@ -40,5 +58,65 @@ public class JobCRUD {
         newJobRef.setValue(job)
                 .addOnSuccessListener(aVoid -> postListener.onJobPosted())
                 .addOnFailureListener(errorListener::onError);
+    }
+
+    public void getAllJobs(@NonNull OnJobsReadListener readListener, @NonNull OnErrorListener errorListener) {
+        //find the firebase jobs branch
+        //return cause of failure
+        databaseReference.get().addOnSuccessListener(
+                snapshot -> {
+
+                    if (snapshot.exists() && snapshot.getChildrenCount() > 0) {
+
+                        //get jobs
+                        List<Job> jobsFetched = new ArrayList<>();
+                        for (DataSnapshot jobname : snapshot.getChildren()) {
+                            Job j = jobname.getValue(Job.class);
+                            if (j != null) {
+                                jobsFetched.add(j);
+                            }
+                        }
+
+                        //return jobs
+                        readListener.onJobsLoaded(jobsFetched);
+                    } else {
+                        readListener.onNoJobsFound();
+                    }
+
+                }).addOnFailureListener(errorListener::onError);
+    }
+
+    /**
+     * Get unique categories by going through jobs
+     *
+     * @param readListener
+     */
+    public void getUniqueJobCategories(@NonNull OnCategoriesReadListener readListener, @NonNull OnErrorListener errorListener) {
+        //store categories
+        HashSet<String> hash_id = new HashSet<>();
+
+        //return cause of failure
+        databaseReference.get().addOnSuccessListener(
+                snapshot -> {
+
+                    //checking jobs database exists
+                    if (snapshot.exists()) {
+
+                        //iterate through every job
+                        for (DataSnapshot jobSnapshot : snapshot.getChildren()) {
+
+                            String category = jobSnapshot.child("category").getValue(String.class);
+                            // take content of job branch "category"
+                            if (category != null && !category.isEmpty()) {
+                                hash_id.add(category);
+                            }
+                            //if not empty and null, return it.
+                        }
+
+                        //return jobs
+                        readListener.onCategoriesLoaded(hash_id);
+                    }
+
+                }).addOnFailureListener(errorListener::onError);
     }
 }
