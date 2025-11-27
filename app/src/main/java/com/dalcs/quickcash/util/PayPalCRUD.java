@@ -36,6 +36,7 @@ public class PayPalCRUD {
      *
      * @param amount - the amount taken as a string or double for the payment
      * @param paymentDescription - Description of the payment for records
+     *
      * @return an integer as status code 1 for success 0 for failure
      */
     public int processPayment(final String amount, final String paymentDescription){
