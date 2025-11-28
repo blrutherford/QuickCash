@@ -12,6 +12,9 @@ import com.dalcs.quickcash.R;
 
 public class NotificationsActivity extends AppCompatActivity {
 
+    private static final String CREDENTIALS_FILE_PATH = "quickcash-f0692-6c4ec3cc256c.json";
+    private static final String PUSH_NOTIFICATION_ENDPOINT = "https://fcm.googleapis.com/vi/projects/quickcash-f0692/messages:send";
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
