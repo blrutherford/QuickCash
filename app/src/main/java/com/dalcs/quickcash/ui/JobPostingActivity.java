@@ -5,6 +5,10 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.Toast;
+import android.location.Address;
+import android.location.Geocoder;
+import java.util.List;
+import java.util.Locale;
 
 import androidx.appcompat.app.AppCompatActivity;
 import com.dalcs.quickcash.util.Validator;
@@ -56,10 +60,10 @@ public class JobPostingActivity extends AppCompatActivity {
         // 3. Set the Click Listener for the Submit Button
         submitJobButton.setOnClickListener(v -> postJobIfValid());
     }
-        /**
-         * This new method reads data from the form and uses JobFormValidator
-         * to check each field before attempting to post the job.
-         */
+    /**
+     * This new method reads data from the form and uses JobFormValidator
+     * to check each field before attempting to post the job.
+     */
     private void postJobIfValid() {
         String title = jobNameEditText.getText().toString().trim();
         String description = jobDescriptionEditText.getText().toString().trim();
@@ -95,11 +99,86 @@ public class JobPostingActivity extends AppCompatActivity {
             return;
         }
 
-        // If all checks pass, proceed to create and post the job.
-        long currentTimeMillis = System.currentTimeMillis();
-        Job newJob = new Job(title, description, payRate, location, category, posterId, currentTimeMillis);
+        String Location1 = location;
+        String[] x = Location1.split(",");
+        String Postal;
 
-        postNewJob(newJob);
+        if (x.length >= 4) {
+            String y = x[3];
+
+            if (y != null) {
+                y = y.trim();
+                y = y.replaceAll("\\s+", "");
+                Postal = y;
+            }else {
+                Postal = null;
+            }
+        }else {
+            Postal = null;
+        }
+        //get post code from location
+
+        new Thread(() -> {Geocoder geocoder = new Geocoder(JobPostingActivity.this, Locale.CANADA);
+            try {
+                List<Address> result = geocoder.getFromLocationName(Location1, 1);
+                if (result == null || result.isEmpty()) {
+                    runOnUiThread(() -> {
+                        submitJobButton.setEnabled(true);
+                        Toast.makeText(JobPostingActivity.this, "Address not found. Check again.", Toast.LENGTH_LONG).show();
+                    });
+                    return;
+                }
+                //find address from location, and check address is in canada or not or invaild.
+
+                Address address = result.get(0);
+
+                if (address.getCountryCode() == null || !"CA".equalsIgnoreCase(address.getCountryCode())) {
+                    runOnUiThread(() -> {
+                        submitJobButton.setEnabled(true);
+                        Toast.makeText(JobPostingActivity.this, "Address must be in Canada.", Toast.LENGTH_LONG).show();
+                    });
+                    return;
+                }
+                // get country number like CA, US. and check it is must CA
+
+                String geoPostal = address.getPostalCode();
+
+                if (Postal != null && geoPostal != null) {
+                    String geoNormalized = geoPostal.replaceAll("\\s+", "");
+                    if (!geoNormalized.equalsIgnoreCase(Postal)) {
+                        runOnUiThread(() -> {
+                            submitJobButton.setEnabled(true);
+                            Toast.makeText(JobPostingActivity.this, "Postal code no match address.", Toast.LENGTH_LONG).show();
+                        });
+                        return;
+                    }
+                }
+
+                //get post code, and check the post code is this adress, if not return the message.
+
+                double lat = address.getLatitude();
+                double lng = address.getLongitude();
+                //get latitude and longitude, if all true.
+
+                runOnUiThread(() -> {
+                    submitJobButton.setEnabled(true);
+
+                    long currentTimeMillis = System.currentTimeMillis();
+                    Job newJob = new Job(title, description, payRate, Location1, category, posterId, currentTimeMillis);
+
+                    postNewJob(newJob);
+                });
+
+                //if all real, it is post.
+
+            } catch (Exception e) {
+                runOnUiThread(() -> {
+                    submitJobButton.setEnabled(true);
+                    Toast.makeText(JobPostingActivity.this, "Fail! Check your network.", Toast.LENGTH_LONG).show();
+                });
+            }
+            //if fail, return the message.
+        }).start();
     }
 
 
@@ -118,4 +197,5 @@ public class JobPostingActivity extends AppCompatActivity {
                 e -> Toast.makeText(JobPostingActivity.this, "Error: " + e.getMessage(), Toast.LENGTH_LONG).show()
         );
     }
+
 }
