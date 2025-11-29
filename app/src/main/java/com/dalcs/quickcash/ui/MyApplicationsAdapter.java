@@ -50,7 +50,6 @@ public class MyApplicationsAdapter extends RecyclerView.Adapter<MyApplicationsAd
 
     /**
      * Binds a JobApplication at the given position to the supplied holder.
-     *
      * @param holder   row ViewHolder
      * @param position adapter position to bind
      */
