@@ -22,6 +22,7 @@
         <activity android:name=".ui.EmailValidationActivity" />
         <activity android:name=".ui.JobPostingActivity" />
         <activity android:name=".ui.MyApplicationsActivity" />
+        <activity android:name=".ui.ApplicationDetailActivity" />
         <activity android:name=".ui.EmployerApplicationsActivity" />
         <activity android:name=".ui.MyPostedJobsActivity" />
         <activity android:name=".ui.LoginActivity"
@@ -33,6 +34,7 @@
             </intent-filter>
         </activity>
         <activity android:name=".ui.JobSearch" />
+        <activity android:name=".ui.JobDetail" />
     </application>
 
 </manifest>
