@@ -24,6 +24,8 @@
         <activity android:name=".ui.MainActivity" />
         <activity android:name=".ui.EmailValidationActivity" />
         <activity android:name=".ui.JobPostingActivity" />
+        <activity android:name=".ui.JobApplicationReviewActivity" />
+
 
         <activity
             android:name=".ui.LoginActivity"

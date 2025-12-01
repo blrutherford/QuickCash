@@ -93,6 +93,10 @@ public class EmployerDashboardActivity extends AppCompatActivity {
         // Clear any old views from the container before adding new ones
         jobsContainer.removeAllViews();
 
+        if (jobs.isEmpty()) {
+            return;
+        }
+
         for (Job job : jobs) {
             // Create a new TextView for each job
             TextView jobTextView = new TextView(this);
@@ -100,10 +104,26 @@ public class EmployerDashboardActivity extends AppCompatActivity {
             // Customize the TextView's appearance
             jobTextView.setText(job.getTitle() + " - $" + job.getPayRate());
             jobTextView.setTextSize(16f);
-            jobTextView.setPadding(0, 8, 0, 8); // Add some vertical spacing
+            jobTextView.setPadding(0, 8, 0, 8);
+            jobTextView.setClickable(true);
+            jobTextView.setFocusable(true);
 
-            // Add the newly created TextView to our LinearLayout container
+            jobTextView.setOnClickListener(v -> {
+                Intent intent = new Intent(EmployerDashboardActivity.this, JobApplicationReviewActivity.class);
+                intent.putExtra("JOB_OBJECT", job);
+                startActivity(intent);
+            });
             jobsContainer.addView(jobTextView);
+
+            View divider = new View(this);
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    1
+            );
+            params.setMargins(16, 0, 16, 0);
+            divider.setLayoutParams(params);
+            divider.setBackgroundColor(getResources().getColor(android.R.color.darker_gray));
+            jobsContainer.addView(divider);
         }
     }
 
