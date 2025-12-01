@@ -29,11 +29,14 @@ public class JobCRUD {
     /**
      * Pushes a new Job object to the Firebase Realtime Database.
      *
-     * @param job          The Job object to be posted.
-     * @param postListener A listener to be called on successful posting.
+     * @param job           The Job object to be posted.
+     * @param postListener  A listener to be called on successful posting.
      * @param errorListener A listener to be called if an error occurs.
      */
-    public void postJob(@NonNull Job job, @NonNull OnJobPostListener postListener, @NonNull OnErrorListener errorListener) {
+    public void postJob(@NonNull Job job,
+                        @NonNull OnJobPostListener postListener,
+                        @NonNull OnErrorListener errorListener) {
+
         // Use push() to create a unique ID for the new job
         DatabaseReference newJobRef = databaseReference.push();
 
