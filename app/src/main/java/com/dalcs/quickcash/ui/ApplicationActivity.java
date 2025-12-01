@@ -9,12 +9,14 @@ import android.widget.Toast;
 
 import com.dalcs.quickcash.R;
 import com.dalcs.quickcash.firebase.ApplicationCRUD;
+import com.dalcs.quickcash.util.Job;
+
 
 public class ApplicationActivity extends AppCompatActivity {
 
     private EditText etCoverLetter;
     private Button btnSubmit;
-    private String jobTitle;
+    private Job job;
     private ApplicationCRUD applicationCRUD;
 
     // runs when activity is created
@@ -26,9 +28,11 @@ public class ApplicationActivity extends AppCompatActivity {
         etCoverLetter = findViewById(R.id.etCoverLetter);
         btnSubmit = findViewById(R.id.btnSubmitApplication);
 
-        jobTitle = getIntent().getStringExtra("jobTitle");
-        if (jobTitle == null) {
-            jobTitle = "Unknown Job";
+        job = (Job) getIntent().getSerializableExtra("JOB_OBJECT");
+        if (job == null || job.getJobId() == null) {
+            Toast.makeText(this, "Error: Job information is missing. Cannot apply.", Toast.LENGTH_LONG).show();
+            finish();
+            return;
         }
 
         applicationCRUD = new ApplicationCRUD();
@@ -48,7 +52,8 @@ public class ApplicationActivity extends AppCompatActivity {
     //sends cover letter application via applicationCRUD
     private void saveToFirebase(String coverLetter) {
         applicationCRUD.submitApplication(
-                jobTitle,
+                job.getJobId(),
+                job.getTitle(),
                 coverLetter,
                 () -> {
                     Toast.makeText(this, "Application sent successfully", Toast.LENGTH_SHORT).show();
