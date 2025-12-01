@@ -82,4 +82,35 @@ public class JobCRUD {
             }
         });
     }
+    /**
+     * Retrieves all jobs from the Firebase database, capturing the unique key for each.
+     *
+     * @param loadedListener A listener to be called on successful data retrieval.
+     * @param errorListener  A listener to be called if an error occurs.
+     */
+    public void getAllJobs(@NonNull OnJobsLoadedListener loadedListener, @NonNull OnErrorListener errorListener) {
+        databaseReference.addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
+                List<Job> jobs = new ArrayList<>();
+                if (dataSnapshot.exists()) {
+                    // Loop through all the results of the query
+                    for (DataSnapshot snapshot : dataSnapshot.getChildren()) {
+                        Job job = snapshot.getValue(Job.class);
+                        if (job != null) {
+                            String key = snapshot.getKey();
+                            job.setJobId(key);
+                            jobs.add(job);
+                        }
+                    }
+                }
+                loadedListener.onJobsLoaded(jobs);
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError databaseError) {
+                errorListener.onError(databaseError.toException());
+            }
+        });
+    }
 }

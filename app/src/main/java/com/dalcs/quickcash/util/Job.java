@@ -1,6 +1,11 @@
 package com.dalcs.quickcash.util;
+import java.io.Serializable;
+import java.util.Date;
+import com.google.firebase.database.Exclude;
 
-public class Job {
+public class Job implements Serializable {
+    @Exclude
+    private String jobId;
     public String title;
     public String description;
     public String payRate;
@@ -29,6 +34,8 @@ public class Job {
     public String getPayRate(){return payRate;}
     public String getTitle(){return title;}
     public Long getTimestamp(){return timestamp;}
+    @Exclude
+    public String getJobId(){return jobId;}
     public void setTitle(String title){this.title = title;}
     public void setDescription(String description){this.description = description;}
     public void setEmployerId(String employerId){this.employerId = employerId;}
@@ -36,5 +43,6 @@ public class Job {
     public void setCategory(String category){this.category = category;}
     public void setPayRate(String payRate){this.payRate = payRate;}
     public void setTimestamp(long timestamp){this.timestamp = timestamp;}
+    public void setJobId(String jobId){this.jobId = jobId;}
 }
 

@@ -7,19 +7,24 @@ import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.activity.EdgeToEdge;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 import com.dalcs.quickcash.R;
+import com.dalcs.quickcash.util.Job;
+
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
 
 public class JobDetail extends AppCompatActivity {
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
         setContentView(R.layout.activiy_jobdetail);
+
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
@@ -33,74 +38,38 @@ public class JobDetail extends AppCompatActivity {
         TextView payRate_xml = findViewById(R.id.payRate);
         TextView timestamp_xml = findViewById(R.id.timestamp);
         TextView description_xml = findViewById(R.id.description);
-        Button Application_xml = findViewById(R.id.application);
-        Button Back_xml = findViewById(R.id.back);
-        // connect components
+        Button application_xml = findViewById(R.id.application);
+        Button back_xml = findViewById(R.id.back);
 
-        Intent intent = getIntent();
-        String title = intent.getStringExtra("title");
-        String category = intent.getStringExtra("category");
-        String employerId = intent.getStringExtra("employerId");
-        String location = intent.getStringExtra("Location");
-        String payRate = intent.getStringExtra("payRate");
-        Long timestamp = intent.getLongExtra("timestamp", 0);
-        String description = intent.getStringExtra("description");
-        // get the information in firebase
+        Job job = (Job) getIntent().getSerializableExtra("JOB_OBJECT");
 
-        if(title == null || title.trim().isEmpty()){
-            title_xml.setText("Title: N/A" );
-        }else{
-            title_xml.setText("Title: " + title);
+        if (job == null) {
+            Toast.makeText(this, "Error: Could not load job details.", Toast.LENGTH_LONG).show();
+            finish();
+            return;
         }
-        if(category == null || category.trim().isEmpty()){
-            category_xml.setText("Category: N/A" );
-        }else {
-            category_xml.setText("Category: " + category);
-        }
-        if(employerId == null || employerId.trim().isEmpty()){
-            employerId_xml.setText("EmployerId: N/A" );
-        }else{
-            employerId_xml.setText("EmployerId: " + employerId);
-        }
-        if(location == null || location.trim().isEmpty()){
-            location_xml.setText("Location: N/A" );
-        }else{
-            location_xml.setText("Location: " + location);
-        }
-        if(payRate == null || payRate.trim().isEmpty()){
-            payRate_xml.setText("PayRate: N/A" );
-        }else{
-            payRate_xml.setText("PayRate: " + payRate);
-        }
-        if(timestamp <= 0){
-            timestamp_xml.setText("Timestamp: N/A" );
-        }else{
-            timestamp_xml.setText("Timestamp: " + timestamp);
-        }
-        if(description == null || description.trim().isEmpty()){
-            description_xml.setText("Description: N/A" );
-        }else{
-            description_xml.setText("Description: " + description);
-        }
-        // Upload different information to different components.
 
-        Application_xml.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                Intent intent = new Intent(JobDetail.this, ApplicationActivity.class);
-                intent.putExtra("jobTitle", title);
-                startActivity(intent);
-            }
+        title_xml.setText("Title: " + (job.getTitle() != null ? job.getTitle() : "N/A"));
+        category_xml.setText("Category: " + (job.getCategory() != null ? job.getCategory() : "N/A"));
+        employerId_xml.setText("EmployerId: " + (job.getEmployerId() != null ? job.getEmployerId() : "N/A"));
+        location_xml.setText("Location: " + (job.getLocation() != null ? job.getLocation() : "N/A"));
+        payRate_xml.setText("PayRate: $" + (job.getPayRate() != null ? job.getPayRate() : "0.00"));
+
+        if (job.getTimestamp() != null && job.getTimestamp() > 0) {
+            SimpleDateFormat sdf = new SimpleDateFormat("MMM dd, yyyy", Locale.getDefault());
+            timestamp_xml.setText("Posted: " + sdf.format(new Date(job.getTimestamp())));
+        } else {
+            timestamp_xml.setText("Posted: N/A");
+        }
+
+        description_xml.setText("Description: " + (job.getDescription() != null ? job.getDescription() : "N/A"));
+
+        application_xml.setOnClickListener(view -> {
+            Intent intent = new Intent(JobDetail.this, ApplicationActivity.class);
+            intent.putExtra("JOB_OBJECT", job);
+            startActivity(intent);
         });
 
-        //use application button, it has a toast message
-
-        Back_xml.setOnClickListener(new View.OnClickListener(){
-            @Override
-            public void onClick(View view){
-               finish();
-            }
-        });
-        //if use back button, go back search page
+        back_xml.setOnClickListener(view -> finish());
     }
 }
