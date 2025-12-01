@@ -1,28 +1,24 @@
 package com.dalcs.quickcash.ui;
 
 import androidx.appcompat.app.AppCompatActivity;
+
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
 
 import com.dalcs.quickcash.R;
-import com.google.firebase.database.DatabaseReference;
-import com.google.firebase.database.FirebaseDatabase;
-
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.Locale;
-import java.util.HashMap;
-import java.util.Map;
+import com.dalcs.quickcash.firebase.ApplicationCRUD;
 
 public class ApplicationActivity extends AppCompatActivity {
 
     private EditText etCoverLetter;
     private Button btnSubmit;
     private String jobTitle;
+    private ApplicationCRUD applicationCRUD;
 
-    @Override // runs when activity is created
+    // runs when activity is created
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_application);
@@ -31,6 +27,11 @@ public class ApplicationActivity extends AppCompatActivity {
         btnSubmit = findViewById(R.id.btnSubmitApplication);
 
         jobTitle = getIntent().getStringExtra("jobTitle");
+        if (jobTitle == null) {
+            jobTitle = "Unknown Job";
+        }
+
+        applicationCRUD = new ApplicationCRUD();
 
         btnSubmit.setOnClickListener(v -> {
             String coverLetter = etCoverLetter.getText().toString().trim();
@@ -44,27 +45,21 @@ public class ApplicationActivity extends AppCompatActivity {
         });
     }
 
-    // saves application to firebase with relevant toast message
+    //sends cover letter application via applicationCRUD
     private void saveToFirebase(String coverLetter) {
-        FirebaseDatabase db = FirebaseDatabase.getInstance();
-        DatabaseReference ref = db.getReference("jobApplications").push();
-
-        String formattedDate = new SimpleDateFormat("MMM dd, yyyy 'at' h:mm a", Locale.getDefault())
-                .format(new Date());
-
-        Map<String, Object> data = new HashMap<>();
-        data.put("coverLetter", coverLetter);
-        data.put("jobTitle", jobTitle);
-        data.put("appliedAt", formattedDate);
-
-        ref.setValue(data)
-                .addOnSuccessListener(unused -> {
+        applicationCRUD.submitApplication(
+                jobTitle,
+                coverLetter,
+                () -> {
                     Toast.makeText(this, "Application sent successfully", Toast.LENGTH_SHORT).show();
                     finish();
-                })
-                .addOnFailureListener(e ->
-                        Toast.makeText(this, "Failed: " + e.getMessage(), Toast.LENGTH_SHORT).show()
-                );
+                },
+                e -> Toast.makeText(
+                        this,
+                        "Failed: " + e.getMessage(),
+                        Toast.LENGTH_SHORT
+                ).show()
+        );
     }
 }
 
