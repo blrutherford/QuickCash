@@ -1,5 +1,6 @@
 package com.dalcs.quickcash.ui;
 
+import android.content.Context;
 import android.os.Bundle;
 
 import androidx.activity.EdgeToEdge;
@@ -9,6 +10,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.dalcs.quickcash.R;
+import com.dalcs.quickcash.util.AccessTokenListener;
 
 public class NotificationsActivity extends AppCompatActivity {
 
@@ -18,12 +20,26 @@ public class NotificationsActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
         setContentView(R.layout.activity_notifications);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
+        init();
+        setListeners();
+
+
+    }
+
+    private void init(){
+
+    }
+
+    private void setListeners(){
+
+    }
+
+    private void getAccessToken(Context context, AccessTokenListener listener){
+
+    }
+
+    private void sendNotification(String authToken){
+
     }
 }

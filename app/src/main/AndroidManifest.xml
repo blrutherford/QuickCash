@@ -12,7 +12,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.QuickCash">
         <activity
-            android:name=".ui.NotificationLayoutActivity"
+            android:name=".ui.ViewPushNotificationActivity"
             android:exported="false" />
         <activity
             android:name=".ui.NotificationsActivity"
