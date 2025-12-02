@@ -45,6 +45,7 @@ dependencies {
     implementation libs.ext.junit
     implementation libs.legacy.support.v4
     implementation libs.recyclerview
+    implementation libs.play.services.location
     testImplementation libs.junit
     testImplementation libs.mockito.core
     testImplementation libs.mockito.inline

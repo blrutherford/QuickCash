@@ -55,5 +55,10 @@
         android:layout_height="wrap_content"
         android:text="Search Jobs" />
 
+    <TextView
+        android:id="@+id/cityName"
+        android:layout_width="match_parent"
+        android:layout_height="49dp" />
+
 
 </LinearLayout>

@@ -20,7 +20,8 @@ Class to validate email for role switching
 
 Used for a user switching from employee view to employer or vice versa
  */
-public class EmailValidationActivity extends AppCompatActivity implements View.OnClickListener {
+public class
+EmailValidationActivity extends AppCompatActivity implements View.OnClickListener {
     //initialize variables
     UserCRUD crud = null;
 
