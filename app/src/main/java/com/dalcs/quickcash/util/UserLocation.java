@@ -10,6 +10,7 @@ import android.location.Location;
 import androidx.annotation.NonNull;
 import androidx.core.app.ActivityCompat;
 
+import com.dalcs.quickcash.firebase.UserCRUD;
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationServices;
 
@@ -22,6 +23,8 @@ public class UserLocation {
     public static final int LOCATION_PERMISSION_REQUEST = 101;
 
     private final Activity activity;
+
+    private static UserCRUD userCRUD;
     private final FusedLocationProviderClient fusedLocationClient;
 
     /**
@@ -122,5 +125,9 @@ public class UserLocation {
             e.printStackTrace();
         }
         return null;
+    }
+
+    private void saveLocation(String location){
+        userCRUD.saveUserLocation(location);
     }
 }
