@@ -15,9 +15,16 @@ import androidx.appcompat.widget.Toolbar;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.dalcs.quickcash.R;
+import com.dalcs.quickcash.firebase.JobCRUD;
+import com.dalcs.quickcash.util.Job;
+import com.dalcs.quickcash.util.DoStuffWithJobData;
 import com.dalcs.quickcash.util.UserLocation;
+
+import java.util.List;
 
 public class EmployeeDashboardActivity extends AppCompatActivity {
 
@@ -25,6 +32,10 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
     private UserLocation userLocation;
     private String currentCity = "";
     private TextView cityNameTextView;
+    private JobCRUD jobCRUD;
+
+    private RecyclerView jobsRecyclerView;
+    private JobSearchAdapter jobsAdapter;
 
 
     @Override
@@ -38,6 +49,8 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
             return insets;
         });
 
+        jobCRUD = new JobCRUD();
+
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
 
@@ -48,11 +61,18 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
 
         Button search = findViewById(R.id.search);
         search.setOnClickListener(v -> {
-            Intent intent = new Intent(this, JobSearch.class);
+            Intent intent = new Intent(this, JobSearchActivity.class);
             startActivity(intent);
         });
 
         cityNameTextView = findViewById(R.id.cityName);
+
+        //set-up recycler
+        jobsRecyclerView = findViewById(R.id.jobsUserCityRcylView);
+        jobsRecyclerView.setLayoutManager(new LinearLayoutManager(this));
+        jobsAdapter = new JobSearchAdapter();
+        jobsRecyclerView.setAdapter(jobsAdapter);
+
 
         //placeholder while finding
         cityNameTextView.setText("Finding your city...");
@@ -78,13 +98,38 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
     }
 
     private void updateCityName(String cityName) {
-        currentCity = cityName;
-        cityNameTextView.setText("Your city is " + cityName);
+        if (cityName == null || cityName.trim().isEmpty()) {
+            cityNameTextView.setText("Unable to find your city");
+            return;
+        }
 
-        //TO-DO #0 optional, but i can store longitude and latitude in addition to city name
-        //TO-DO #1 fetch jobs that match the city
-        //TO-DO #2 display those in a recycler view
+        currentCity = cityName.trim();
+        cityNameTextView.setText("Your city is " + currentCity);
+
+        jobCRUD.getAllJobs(new JobCRUD.OnJobsReadListener() {
+            @Override
+            public void onJobsLoaded(List<Job> fetchedJobs) {
+                // TEMP TEST: force filtering for Halifax
+                String testCity = "halifax"; // lowercase to match DoStuffWithJobData
+                List<Job> jobsInTheUsersCity = DoStuffWithJobData.getJobsByMatching(fetchedJobs, "location", testCity);
+                jobsAdapter.update(jobsInTheUsersCity);
+
+                if (jobsInTheUsersCity.isEmpty()) {
+                    Toast.makeText(EmployeeDashboardActivity.this, "No jobs found in your city", Toast.LENGTH_SHORT).show();
+                }
+                jobsAdapter.update(jobsInTheUsersCity);
+            }
+
+            @Override
+            public void onNoJobsFound() {
+                Toast.makeText(EmployeeDashboardActivity.this, "No jobs found in your city", Toast.LENGTH_SHORT).show();
+                jobsAdapter.update(null);
+            }
+        }, e -> {
+            Toast.makeText(EmployeeDashboardActivity.this, "Error fetching jobs: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+        });
     }
+
 
     @Override
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions,
