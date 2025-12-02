@@ -8,6 +8,9 @@ import android.view.MenuItem;
 import android.view.View;
 import android.widget.Button;
 import android.widget.Toast;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -17,9 +20,19 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.dalcs.quickcash.R;
+import com.dalcs.quickcash.firebase.JobCRUD;
+import com.dalcs.quickcash.firebase.UserCRUD;
+import com.dalcs.quickcash.util.Job;
+
+import java.util.ArrayList;
+import java.util.List;
 
 
 public class EmployerDashboardActivity extends AppCompatActivity {
+    private LinearLayout jobsContainer;
+    private List<Job> postedJobsList;
+    private JobCRUD jobCRUD;
+    private UserCRUD userCRUD;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -40,6 +53,11 @@ public class EmployerDashboardActivity extends AppCompatActivity {
             Toast.makeText(this, "Successfully changed to Employer", Toast.LENGTH_SHORT).show();
         }
 
+        jobCRUD = new JobCRUD();
+        userCRUD = new UserCRUD();
+
+        jobsContainer = findViewById(R.id.jobsContainer);
+
         Button goToPostJobButton = findViewById(R.id.goToPostJobButton);
         goToPostJobButton.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -49,6 +67,47 @@ public class EmployerDashboardActivity extends AppCompatActivity {
             }
         });
     }
+
+    private void fetchPostedJobs() {
+        String currentUserId = userCRUD.getUserId();
+        if (currentUserId == null || currentUserId.isEmpty()) {
+            Toast.makeText(this, "Error: Could not identify current user.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        jobCRUD.getJobsByPosterId(currentUserId,
+                jobs -> {
+                    displayJobs(jobs);
+                    if (jobs.isEmpty()) {
+                        Toast.makeText(EmployerDashboardActivity.this, "You have not posted any jobs yet.", Toast.LENGTH_SHORT).show();
+                    }
+                },
+                e -> {
+                    Log.e("EmployerDashboard", "Error fetching jobs: ", e);
+                    Toast.makeText(EmployerDashboardActivity.this, "Failed to load jobs.", Toast.LENGTH_SHORT).show();
+                }
+        );
+    }
+
+    private void displayJobs(List<Job> jobs) {
+        // Clear any old views from the container before adding new ones
+        jobsContainer.removeAllViews();
+
+        for (Job job : jobs) {
+            // Create a new TextView for each job
+            TextView jobTextView = new TextView(this);
+
+            // Customize the TextView's appearance
+            jobTextView.setText(job.getTitle() + " - $" + job.getPayRate());
+            jobTextView.setTextSize(16f);
+            jobTextView.setPadding(0, 8, 0, 8); // Add some vertical spacing
+
+            // Add the newly created TextView to our LinearLayout container
+            jobsContainer.addView(jobTextView);
+        }
+    }
+
+
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.menu_dashboard, menu);
@@ -67,7 +126,9 @@ public class EmployerDashboardActivity extends AppCompatActivity {
     protected void onStart() {
         super.onStart();
 
-        if (com.google.firebase.auth.FirebaseAuth.getInstance().getCurrentUser() == null) {
+        if (userCRUD.isUserLoggedIn()) {
+            fetchPostedJobs();
+        } else {
             Intent i = new Intent(this, LoginActivity.class);
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(i);
