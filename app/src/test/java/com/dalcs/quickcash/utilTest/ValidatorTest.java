@@ -1,8 +1,11 @@
 package com.dalcs.quickcash.utilTest;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import com.dalcs.quickcash.model.EmployerJobSummary;
+import com.dalcs.quickcash.model.JobApplication;
 import com.dalcs.quickcash.util.Validator;
 
 import org.junit.Test;
@@ -153,5 +156,67 @@ public class ValidatorTest {
     @Test public void emptyOrBlank_returnsFalse() {
         assertFalse(Validator.checkValidEmail(""));
         assertFalse(Validator.checkValidEmail("   "));
+    }
+
+    // ===== Application Track Management Validation Tests =====
+    @Test
+    public void isStringEmpty_nullOrBlank_returnsTrue() {
+        assertTrue(Validator.isStringEmpty(null));
+        assertTrue(Validator.isStringEmpty(""));
+        assertTrue(Validator.isStringEmpty("   "));
+    }
+
+    @Test
+    public void isStringEmpty_nonBlank_returnsFalse() {
+        assertFalse(Validator.isStringEmpty("x"));
+        assertFalse(Validator.isStringEmpty("  job  "));
+    }
+
+    @Test
+    public void isPayRateValid_validNumbers_returnTrue() {
+        assertTrue(Validator.isPayRateValid("10"));
+        assertTrue(Validator.isPayRateValid("15.50"));
+    }
+
+    @Test
+    public void isPayRateValid_invalidValues_returnFalse() {
+        assertFalse(Validator.isPayRateValid(null));
+        assertFalse(Validator.isPayRateValid(""));
+        assertFalse(Validator.isPayRateValid("abc"));
+        assertFalse(Validator.isPayRateValid("-5"));
+    }
+
+    @Test
+    public void isEmployeeApplicationConstructor_setsFieldsCorrectly() {
+        JobApplication app = new JobApplication("Baby sitt my kid", "user123", "APPLIED");
+        assertEquals("Baby sitt my kid", app.getJobTitle());
+        assertEquals("user123", app.getEmployerName());
+        assertEquals("APPLIED", app.getStatus());
+    }
+
+    @Test
+    public void isEmployerApplicationConstructor_setsFieldsCorrectly() {
+        EmployerJobSummary job =
+                new EmployerJobSummary("job123", "Baby sitt my kid", "Watch my kid");
+
+        assertEquals("job123", job.getJobId());
+        assertEquals("Baby sitt my kid", job.getJobTitle());
+        assertEquals("Watch my kid", job.getDescription());
+    }
+
+    @Test
+    public void setters_updateFields() {
+        EmployerJobSummary job = new EmployerJobSummary();
+        job.setJobId("id456");
+        job.setJobTitle("XL");
+        job.setEmployerName("user123");
+        job.setApplicationCount(3);
+        job.setDescription("Some description");
+
+        assertEquals("id456", job.getJobId());
+        assertEquals("XL", job.getJobTitle());
+        assertEquals("user123", job.getEmployerName());
+        assertEquals(3, job.getApplicationCount());
+        assertEquals("Some description", job.getDescription());
     }
 }

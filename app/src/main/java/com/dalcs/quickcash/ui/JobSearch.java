@@ -192,7 +192,6 @@ public class JobSearch extends AppCompatActivity{
             //choose the category, the default value is Category.
         }).addOnFailureListener(e -> Toast.makeText(this, "Fail: " + e.getMessage(), Toast.LENGTH_SHORT).show());
     }
-
     private void loadJobsFromFirebase() {
         //find the firebase jobs branch
         JobReference.get().addOnSuccessListener(snapshot -> {
@@ -312,7 +311,6 @@ public class JobSearch extends AppCompatActivity{
         }
         Jobadapter.update(jobsFilteredByCategory);
     }
-
 }
 
 

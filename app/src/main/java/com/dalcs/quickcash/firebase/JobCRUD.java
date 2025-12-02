@@ -15,6 +15,10 @@ import com.google.firebase.database.Query;
 import java.util.ArrayList;
 import java.util.List;
 
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 public class JobCRUD {
 
     private final DatabaseReference databaseReference;
@@ -55,6 +59,26 @@ public class JobCRUD {
         newJobRef.setValue(job)
                 .addOnSuccessListener(aVoid -> postListener.onJobPosted())
                 .addOnFailureListener(errorListener::onError);
+    }
+
+    /**
+     * Marks a job as closed in Realtime Database.
+     *
+     * @param jobId     the id of the job node in "jobs"
+     * @param onSuccess called when setValue succeeds
+     * @param onError   called when setValue fails
+     */
+    public void closeJob(@NonNull String jobId,
+                         @NonNull OnJobPostListener onSuccess,
+                         @NonNull OnErrorListener onError) {
+        DatabaseReference jobRef = FirebaseDatabase.getInstance()
+                .getReference("jobs")
+                .child(jobId)
+                .child("closed");
+
+        jobRef.setValue(true)
+                .addOnSuccessListener(aVoid -> onSuccess.onJobPosted())
+                .addOnFailureListener(onError::onError);
     }
 
     public void getJobsByPosterId(String employerId, @NonNull OnJobsLoadedListener loadedListener, @NonNull OnErrorListener errorListener) {

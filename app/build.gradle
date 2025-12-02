@@ -43,6 +43,7 @@ dependencies {
     implementation libs.espresso.intents
     implementation libs.ext.junit
     implementation libs.legacy.support.v4
+    implementation libs.firebase.firestore
     testImplementation libs.junit
     //testImplementation libs.mockito.core
 

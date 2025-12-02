@@ -6,7 +6,12 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
 
+import java.util.HashMap;
+import java.util.Map;
 import androidx.activity.EdgeToEdge;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -87,18 +92,49 @@ public class JobDetail extends AppCompatActivity {
         Application_xml.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                Intent intent = new Intent(JobDetail.this, ApplicationActivity.class);
-                intent.putExtra("jobTitle", title);
-                startActivity(intent);
+                String applicantId = FirebaseAuth.getInstance().getUid();
+                if (applicantId == null) {
+                    Toast.makeText(JobDetail.this, "Please login first.", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+
+                DatabaseReference ref = FirebaseDatabase.getInstance()
+                        .getReference("jobApplications")
+                        .push();
+
+                Map<String, Object> appData = new HashMap<>();
+                appData.put("jobTitle", title != null ? title : "N/A");
+
+                appData.put("employerName", employerId != null ? employerId : "Unknown Employer");
+
+                appData.put("status", "APPLIED");
+                appData.put("applicantId", applicantId);
+
+                // appData.put("jobId", ...);
+
+                ref.setValue(appData)
+                        .addOnSuccessListener(aVoid -> {
+                            Toast.makeText(JobDetail.this, "Applied successfully!", Toast.LENGTH_SHORT).show();
+
+                            Intent intent = new Intent(JobDetail.this, MyApplicationsActivity.class);
+                            startActivity(intent);
+                            // finish();
+                        })
+                        .addOnFailureListener(e -> {
+                            Toast.makeText(JobDetail.this,
+                                    "Failed to apply: " + e.getMessage(),
+                                    Toast.LENGTH_LONG).show();
+                        });
             }
         });
+
 
         //use application button, it has a toast message
 
         Back_xml.setOnClickListener(new View.OnClickListener(){
             @Override
             public void onClick(View view){
-               finish();
+                finish();
             }
         });
         //if use back button, go back search page
