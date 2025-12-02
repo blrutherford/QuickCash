@@ -66,7 +66,12 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
 
         //get user location, display user location
         userLocation = new UserLocation(this);
-        userLocation.requestLocation(this::updateCityName);
+        userLocation.requestLocation(new UserLocation.LocationCallback() {
+            @Override
+            public void onLocationResult(String cityName) {
+                updateCityName(cityName);
+            }
+        });
     }
 
     @Override

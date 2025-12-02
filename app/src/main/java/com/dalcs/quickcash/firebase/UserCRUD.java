@@ -1,6 +1,7 @@
 package com.dalcs.quickcash.firebase;
 
 import com.dalcs.quickcash.util.User;
+import com.dalcs.quickcash.util.UserLocation;
 import com.google.android.gms.tasks.Task;
 import com.google.firebase.auth.AuthResult;
 import com.google.firebase.auth.FirebaseAuth;
@@ -105,7 +106,7 @@ public class UserCRUD {
         });
     }
 
-    /*
+    /**
     update user role in Firebase
      */
     public void updateRole(String email, String newRole){
@@ -118,5 +119,36 @@ public class UserCRUD {
                 usersDbRef.child(uid).child("role").setValue(newRole);
             }
         }
+    }
+
+    /**
+     * Save the users current location to Firebase
+     * @param city - city name to be saved to Firebase
+     */
+    public static void saveUserLocation(String city){
+        String uid = FirebaseAuth.getInstance().getUid();
+        if(uid == null) return;
+
+        FirebaseDatabase.getInstance().getReference("users")
+                .child(uid)
+                .child("city")
+                .setValue(city);
+    }
+
+    /**
+     * Get user location from Firebase
+     * @param uid - userID to check
+     * @param callback - interface
+     */
+    public void getUserLocation(String uid, UserLocation.LocationCallback callback) {
+        DatabaseReference locationRef = FirebaseDatabase.getInstance()
+                .getReference("users")
+                .child(uid)
+                .child("city");
+
+        locationRef.get().addOnSuccessListener(snapshot -> {
+            String city = snapshot.getValue(String.class);
+            callback.onLocationResult(city);
+        });
     }
 }

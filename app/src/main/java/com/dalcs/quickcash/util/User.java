@@ -10,15 +10,14 @@ public class User {
     public String lastName;
     public String email;
     public String role;
+    public String location;
 
     public User(String firstName, String lastName, String email, String role){
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
         this.role = role;
-    }
+        location = null;
 
-    public String swapRole(){
-        return null;
     }
 }
