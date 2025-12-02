@@ -5,6 +5,7 @@ import androidx.annotation.NonNull;
 import com.dalcs.quickcash.util.Job;
 import com.google.android.gms.tasks.OnFailureListener;
 import com.google.android.gms.tasks.OnSuccessListener;
+import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 
@@ -20,6 +21,10 @@ public class JobCRUD {
     // Listener interfaces to communicate back to the Activity
     public interface OnJobPostListener {
         void onJobPosted();
+    }
+
+    public DatabaseReference getJobsRef(){
+        return FirebaseDatabase.getInstance().getReference("jobs");
     }
 
     public interface OnErrorListener {
@@ -40,5 +45,9 @@ public class JobCRUD {
         newJobRef.setValue(job)
                 .addOnSuccessListener(aVoid -> postListener.onJobPosted())
                 .addOnFailureListener(errorListener::onError);
+    }
+
+    public void getJobsByLocation(String location, JobsCallback callback){
+
     }
 }

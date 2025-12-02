@@ -22,5 +22,9 @@ public class Job {
         this.employerId = employerId;
         this.timestamp = timestamp;
     }
+
+    public Object getJobID() {
+        return null;
+    }
 }
 
