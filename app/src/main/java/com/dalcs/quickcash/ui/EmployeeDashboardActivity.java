@@ -5,9 +5,11 @@ import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.widget.Button;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.graphics.Insets;
@@ -15,8 +17,15 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.dalcs.quickcash.R;
+import com.dalcs.quickcash.util.UserLocation;
 
 public class EmployeeDashboardActivity extends AppCompatActivity {
+
+    //user location variables
+    private UserLocation userLocation;
+    private String currentCity = "";
+    private TextView cityNameTextView;
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -42,7 +51,17 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
             Intent intent = new Intent(this, JobSearch.class);
             startActivity(intent);
         });
+
+        cityNameTextView = findViewById(R.id.cityName);
+
+        //placeholder while finding
+        cityNameTextView.setText("Finding your city...");
+
+        //get user location, display user location
+        userLocation = new UserLocation(this);
+        userLocation.requestLocation(this::updateCityName);
     }
+
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.menu_dashboard, menu);
@@ -56,5 +75,23 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
             return true;
         }
         return super.onOptionsItemSelected(item);
+    }
+
+    private void updateCityName(String cityName) {
+        currentCity = cityName;
+        cityNameTextView.setText("Your city is " + cityName);
+
+        //TO-DO #0 optional, but i can store longitude and latitude in addition to city name
+        //TO-DO #1 fetch jobs that match the city
+        //TO-DO #2 display those in a recycler view
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions,
+                                           @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (userLocation != null) {
+            userLocation.onRequestPermissionsResult(requestCode, grantResults, this::updateCityName);
+        }
     }
 }

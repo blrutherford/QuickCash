@@ -44,6 +44,7 @@ dependencies {
     implementation libs.espresso.intents
     implementation libs.ext.junit
     implementation libs.legacy.support.v4
+    implementation libs.play.services.location
     testImplementation libs.junit
     testImplementation 'org.robolectric:robolectric:4.11.1'
     //testImplementation libs.mockito.core
