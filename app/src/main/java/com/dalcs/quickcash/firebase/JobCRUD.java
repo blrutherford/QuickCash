@@ -134,6 +134,7 @@ public class JobCRUD {
                     }
 
                 }).addOnFailureListener(errorListener::onError);
+    }
 
     public void getJobsByPosterId(String employerId, @NonNull OnJobsLoadedListener loadedListener, @NonNull OnErrorListener errorListener) {
         Query query = databaseReference.orderByChild("employerId").equalTo(employerId);
