@@ -25,11 +25,24 @@ public class ViewPushNotificationActivity extends AppCompatActivity {
     }
 
     private void init(){
-
+        titleTV = findViewById(R.id.titleTV);
+        bodyTV = findViewById(R.id.bodyTV);
+        jobIDTV = findViewById(R.id.jobIdTV);
+        jobLocationTV = findViewById(R.id.jobLocationTV);
     }
 
     private void setData(){
+        final Bundle extras = getIntent().getExtras();
+        if(extras == null)return;
+        final String title = extras.getString("title", "");
+        final String body = extras.getString("body", "");
+        final String jobId = extras.getString("jobId", "");
+        final String jobLocation = extras.getString("jobLocation", "");
 
+        titleTV.setText(title);
+        bodyTV.setText(body);
+        jobIDTV.setText(jobId);
+        jobLocationTV.setText(jobLocation);
     }
 
 
