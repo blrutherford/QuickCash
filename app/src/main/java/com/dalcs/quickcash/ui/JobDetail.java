@@ -41,7 +41,7 @@ public class JobDetail extends AppCompatActivity {
         String title = intent.getStringExtra("title");
         String category = intent.getStringExtra("category");
         String employerId = intent.getStringExtra("employerId");
-        String location = intent.getStringExtra("Location");
+        String location = intent.getStringExtra("location");
         String payRate = intent.getStringExtra("payRate");
         Long timestamp = intent.getLongExtra("timestamp", 0);
         String description = intent.getStringExtra("description");
