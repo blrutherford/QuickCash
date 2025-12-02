@@ -7,12 +7,12 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.dalcs.quickcash.R;
-import com.dalcs.quickcash.firebase.JobCRUD;
 import com.dalcs.quickcash.model.JobApplication;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
@@ -26,42 +26,34 @@ import java.util.List;
 /**
  * Employer view for managing applications for a single job.
  *
- * <p>Displays all applications for one job, allows the employer
- * to advance statuses (APPLIED → ACCEPTED → COMPLETED) and
- * to close the job (delete or archive applications).</p>
- *
- * <p>Supports AT-7, AT-8, AT-9 and AT-10 using Realtime Database only.</p>
+ * Displays all applications for one job, allows the employer to
+ * accept/decline, close or reopen the job, and delete the job.
  */
 public class EmployerApplicationsActivity extends AppCompatActivity {
 
     private String jobTitle;
     private String employerName;
-    private String jobId; // Realtime DB job id passed from MyPostedJobsActivity (if available)
+    private String jobId;
 
-    // Realtime DB refs / listeners
     private DatabaseReference realtimeDb;
     private ValueEventListener applicationsListener;
 
-    // Backing lists for the adapter (one for data, one for Realtime DB keys).
     private final List<JobApplication> applications = new ArrayList<>();
     private final List<String> applicationIds = new ArrayList<>();
     private EmployerApplicationsAdapter adapter;
 
-    /**
-     * Initializes the UI, reads the job information from the intent,
-     * configures the RecyclerView and starts listening for applications.
-     *
-     * @param savedInstanceState state bundle for configuration changes
-     */
+    private Button closeJobButton;
+    private Button deleteJobButton;
+    private boolean isJobClosed = false;
+
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_employer_applications);
 
-        // Read what was passed from MyPostedJobsAdapter (AT-7).
         jobTitle = getIntent().getStringExtra("JOB_TITLE");
         employerName = getIntent().getStringExtra("EMPLOYER_NAME");
-        jobId = getIntent().getStringExtra("JOB_ID"); // may be null if not provided
+        jobId = getIntent().getStringExtra("JOB_ID");
 
         TextView titleView = findViewById(R.id.textEmployerJobTitle);
         TextView employerView = findViewById(R.id.textEmployerJobEmployer);
@@ -72,7 +64,6 @@ public class EmployerApplicationsActivity extends AppCompatActivity {
         RecyclerView recyclerView = findViewById(R.id.recyclerEmployerApplications);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
 
-        // Adapter now gets the list of applications + their Realtime DB IDs.
         adapter = new EmployerApplicationsAdapter(
                 this,
                 applications,
@@ -82,27 +73,63 @@ public class EmployerApplicationsActivity extends AppCompatActivity {
 
         realtimeDb = FirebaseDatabase.getInstance().getReference();
 
-        // Start listening for applications for this specific job (Realtime DB).
         startListeningForApplications();
 
-        // AT-10: Close Job button – marks job closed in Realtime DB and deletes related applications.
-        Button closeJobButton = findViewById(R.id.buttonCloseJob);
-        closeJobButton.setOnClickListener(v -> closeJob());
+        closeJobButton = findViewById(R.id.buttonCloseJob);
+        deleteJobButton = findViewById(R.id.buttonDeleteJob);
+
+        closeJobButton.setOnClickListener(v -> toggleJobClosed());
+
+        deleteJobButton.setOnClickListener(v -> showDeleteConfirmationDialog());
+
+        // Load current "closed" flag and update Close/Open button label.
+        loadJobClosedFlag();
     }
 
     /**
-     * Attaches a real-time listener to the Realtime DB "jobApplications"
-     * node filtered by jobId (preferred) or jobTitle+employerName fallback,
-     * and updates the adapter whenever applications change.
+     * Loads the current "closed" flag for this job and sets the button text.
      */
-    private void startListeningForApplications() {
-        // Remove old listener if any
-        if (applicationsListener != null) {
-            realtimeDb.child("jobApplications").removeEventListener(applicationsListener);
+    private void loadJobClosedFlag() {
+        if (jobId == null || jobId.trim().isEmpty()) {
+            return;
         }
 
-        // Build the query path. Prefer jobId if provided (more robust).
-        DatabaseReference appsRef = realtimeDb.child("jobApplications");
+        FirebaseDatabase.getInstance()
+                .getReference("jobs")
+                .child(jobId)
+                .child("closed")
+                .addListenerForSingleValueEvent(new ValueEventListener() {
+                    @Override
+                    public void onDataChange(@NonNull DataSnapshot snapshot) {
+                        Boolean closed = snapshot.getValue(Boolean.class);
+                        isJobClosed = Boolean.TRUE.equals(closed);
+                        closeJobButton.setText(isJobClosed ? "Open Job" : "Close Job");
+                    }
+
+                    @Override
+                    public void onCancelled(@NonNull DatabaseError error) {
+                        // Ignore; keep default button text.
+                    }
+                });
+    }
+
+    /**
+     * Attaches a listener for all applications with this jobTitle.
+     */
+    private void startListeningForApplications() {
+        if (applicationsListener != null) {
+            FirebaseDatabase.getInstance()
+                    .getReference("jobApplications")
+                    .removeEventListener(applicationsListener);
+        }
+
+        if (jobTitle == null || jobTitle.trim().isEmpty()) {
+            Toast.makeText(this, "Job title missing", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        DatabaseReference appsRef = FirebaseDatabase.getInstance()
+                .getReference("jobApplications");
 
         applicationsListener = new ValueEventListener() {
             @Override
@@ -110,37 +137,21 @@ public class EmployerApplicationsActivity extends AppCompatActivity {
                 applications.clear();
                 applicationIds.clear();
 
-                // Iterate over all jobApplications and filter locally (Realtime DB query-by-child is limited if schema differs)
                 for (DataSnapshot appSnap : snapshot.getChildren()) {
-                    // Expect each application node to contain jobId OR jobTitle & employerName & applicantId & status
-                    String appJobId = appSnap.child("jobId").getValue(String.class);
-                    String appJobTitle = appSnap.child("jobTitle").getValue(String.class);
-                    String appEmployerName = appSnap.child("employerName").getValue(String.class);
-
-                    boolean matches;
-                    if (jobId != null && !jobId.trim().isEmpty()) {
-                        matches = jobId.equals(appJobId);
-                    } else {
-                        // fallback to jobTitle + employerName matching
-                        matches = jobTitle != null && employerName != null
-                                && jobTitle.equals(appJobTitle)
-                                && employerName.equals(appEmployerName);
+                    String title = appSnap.child("jobTitle").getValue(String.class);
+                    if (title == null || !title.equals(jobTitle)) {
+                        continue;
                     }
 
-                    if (!matches) continue;
-
                     String status = appSnap.child("status").getValue(String.class);
-                    String jobTitleFromApp = appSnap.child("jobTitle").getValue(String.class);
                     String employerFromApp = appSnap.child("employerName").getValue(String.class);
 
-                    // Build JobApplication object
                     JobApplication app = new JobApplication(
-                            jobTitleFromApp != null ? jobTitleFromApp : jobTitle,
+                            jobTitle,
                             employerFromApp != null ? employerFromApp : employerName,
                             status != null ? status : "APPLIED"
                     );
 
-                    // NEW: remember Realtime DB key for this application.
                     String applicationKey = appSnap.getKey();
                     app.setApplicationId(applicationKey);
 
@@ -153,85 +164,101 @@ public class EmployerApplicationsActivity extends AppCompatActivity {
 
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
-                Toast.makeText(EmployerApplicationsActivity.this,
+                Toast.makeText(
+                        EmployerApplicationsActivity.this,
                         "Failed to load applications: " + error.getMessage(),
-                        Toast.LENGTH_SHORT).show();
+                        Toast.LENGTH_SHORT
+                ).show();
             }
         };
 
-        // Attach listener
-        appsRef.addValueEventListener(applicationsListener);
+        appsRef.orderByChild("jobTitle")
+                .equalTo(jobTitle)
+                .addValueEventListener(applicationsListener);
     }
 
     /**
-     * Close this job by:
-     * 1) Querying /jobApplications where jobId == jobId to collect application IDs
-     * 2) Calling JobCRUD.finalizeCloseJob(...) to mark job closed and delete those applications
+     * Toggles the "closed" flag for this job.
      */
-    private void closeJob() {
-        // read job id from intent — ensure MyPostedJobsActivity passes JOB_ID
-        String jobId = getIntent().getStringExtra("JOB_ID");
+    private void toggleJobClosed() {
         if (jobId == null || jobId.trim().isEmpty()) {
-            Toast.makeText(this, "Job Not Found", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Job not found.", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        // 1) call CRUD wrapper to mark job closed
-        com.dalcs.quickcash.firebase.JobCRUD jobCRUD = new com.dalcs.quickcash.firebase.JobCRUD();
-        jobCRUD.closeJob(jobId,
-                // onSuccess -> now delete related jobApplications in Realtime DB
-                () -> {
-                    DatabaseReference appsRef = FirebaseDatabase.getInstance().getReference("jobApplications");
-                    appsRef.orderByChild("jobId").equalTo(jobId)
-                            .addListenerForSingleValueEvent(new com.google.firebase.database.ValueEventListener() {
-                                @Override
-                                public void onDataChange(@NonNull com.google.firebase.database.DataSnapshot snapshot) {
-                                    if (!snapshot.exists()) {
-                                        Toast.makeText(EmployerApplicationsActivity.this, "Job Closed", Toast.LENGTH_SHORT).show();
-                                        finish();
-                                        return;
-                                    }
+        boolean newClosed = !isJobClosed;
 
-                                    // build a map of deletes (multi-path update)
-                                    java.util.Map<String, Object> updates = new java.util.HashMap<>();
-                                    for (com.google.firebase.database.DataSnapshot child : snapshot.getChildren()) {
-                                        updates.put(child.getKey(), null); // delete by setting to null
-                                    }
-                                    // perform delete at /jobApplications
-                                    appsRef.updateChildren(updates)
-                                            .addOnSuccessListener(ignored -> {
-                                                Toast.makeText(EmployerApplicationsActivity.this, "Job Closed", Toast.LENGTH_SHORT).show();
-                                                finish();
-                                            })
-                                            .addOnFailureListener(e ->
-                                                    Toast.makeText(EmployerApplicationsActivity.this,
-                                                            "Failed to remove applications: " + e.getMessage(),
-                                                            Toast.LENGTH_SHORT).show());
-                                }
-
-                                @Override
-                                public void onCancelled(@NonNull com.google.firebase.database.DatabaseError error) {
-                                    Toast.makeText(EmployerApplicationsActivity.this,
-                                            "Failed to query applications: " + error.getMessage(),
-                                            Toast.LENGTH_SHORT).show();
-                                }
-                            });
-                },
-                // onError
-                e -> Toast.makeText(EmployerApplicationsActivity.this,
-                        "Failed to close job: " + e.getMessage(), Toast.LENGTH_SHORT).show()
-        );
+        FirebaseDatabase.getInstance()
+                .getReference("jobs")
+                .child(jobId)
+                .child("closed")
+                .setValue(newClosed)
+                .addOnSuccessListener(unused -> {
+                    isJobClosed = newClosed;
+                    if (isJobClosed) {
+                        closeJobButton.setText("Open Job");
+                        Toast.makeText(this, "Job closed.", Toast.LENGTH_SHORT).show();
+                    } else {
+                        closeJobButton.setText("Close Job");
+                        Toast.makeText(this, "Job reopened.", Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .addOnFailureListener(e ->
+                        Toast.makeText(this,
+                                "Failed to update job status: " + e.getMessage(),
+                                Toast.LENGTH_SHORT).show()
+                );
     }
 
     /**
-     * Cleans up Realtime DataBase listeners when the activity is destroyed
-     * to avoid memory leaks.
+     * Shows a confirmation dialog before deleting the job.
      */
+    private void showDeleteConfirmationDialog() {
+        if (jobId == null || jobId.trim().isEmpty()) {
+            Toast.makeText(this, "Job not found.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        new AlertDialog.Builder(this)
+                .setTitle("Delete Job")
+                .setMessage("Are you sure you want to permanently delete this job?")
+                .setPositiveButton("Delete", (dialog, which) -> deleteJob())
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+
+    /**
+     * Deletes the job from the /jobs node so it disappears from My Posted Jobs.
+     * Applications are left as-is; you can extend this to clean them up as well.
+     */
+    private void deleteJob() {
+        if (jobId == null || jobId.trim().isEmpty()) {
+            Toast.makeText(this, "Job not found.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        FirebaseDatabase.getInstance()
+                .getReference("jobs")
+                .child(jobId)
+                .removeValue()
+                .addOnSuccessListener(unused -> {
+                    Toast.makeText(this, "Job deleted.", Toast.LENGTH_SHORT).show();
+                    finish();
+                })
+                .addOnFailureListener(e ->
+                        Toast.makeText(this,
+                                "Failed to delete job: " + e.getMessage(),
+                                Toast.LENGTH_SHORT).show()
+                );
+    }
+
     @Override
     protected void onDestroy() {
         super.onDestroy();
         if (applicationsListener != null) {
-            realtimeDb.child("jobApplications").removeEventListener(applicationsListener);
+            FirebaseDatabase.getInstance()
+                    .getReference("jobApplications")
+                    .removeEventListener(applicationsListener);
         }
     }
 }

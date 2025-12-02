@@ -11,7 +11,6 @@ import android.widget.Toast;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
@@ -24,13 +23,10 @@ import com.dalcs.quickcash.firebase.JobCRUD;
 import com.dalcs.quickcash.firebase.UserCRUD;
 import com.dalcs.quickcash.util.Job;
 
-import java.util.ArrayList;
 import java.util.List;
-
 
 public class EmployerDashboardActivity extends AppCompatActivity {
     private LinearLayout jobsContainer;
-    private List<Job> postedJobsList;
     private JobCRUD jobCRUD;
     private UserCRUD userCRUD;
 
@@ -58,14 +54,14 @@ public class EmployerDashboardActivity extends AppCompatActivity {
 
         jobsContainer = findViewById(R.id.jobsContainer);
 
+        // Hide the job list container because you can see them on "My Posted Jobs" page
+        jobsContainer.setVisibility(View.GONE);
         Button goToPostJobButton = findViewById(R.id.goToPostJobButton);
-        goToPostJobButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent intent = new Intent(EmployerDashboardActivity.this, JobPostingActivity.class);
-                startActivity(intent);
-            }
+        goToPostJobButton.setOnClickListener(v -> {
+            Intent intent = new Intent(EmployerDashboardActivity.this, JobPostingActivity.class);
+            startActivity(intent);
         });
+
         Button myPostedJobs = findViewById(R.id.buttonMyPostedJobs);
         myPostedJobs.setOnClickListener(v ->
                 startActivity(new Intent(this, MyPostedJobsActivity.class)));
@@ -82,34 +78,30 @@ public class EmployerDashboardActivity extends AppCompatActivity {
                 jobs -> {
                     displayJobs(jobs);
                     if (jobs.isEmpty()) {
-                        Toast.makeText(EmployerDashboardActivity.this, "You have not posted any jobs yet.", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(EmployerDashboardActivity.this,
+                                "You have not posted any jobs yet.", Toast.LENGTH_SHORT).show();
                     }
                 },
                 e -> {
                     Log.e("EmployerDashboard", "Error fetching jobs: ", e);
-                    Toast.makeText(EmployerDashboardActivity.this, "Failed to load jobs.", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(EmployerDashboardActivity.this,
+                            "Failed to load jobs.", Toast.LENGTH_SHORT).show();
                 }
         );
     }
 
     private void displayJobs(List<Job> jobs) {
-        // Clear any old views from the container before adding new ones
+        // This method is preserved unchanged to avoid breaking previous logic.
         jobsContainer.removeAllViews();
 
         for (Job job : jobs) {
-            // Create a new TextView for each job
             TextView jobTextView = new TextView(this);
-
-            // Customize the TextView's appearance
             jobTextView.setText(job.getTitle() + " - $" + job.getPayRate());
             jobTextView.setTextSize(16f);
-            jobTextView.setPadding(0, 8, 0, 8); // Add some vertical spacing
-
-            // Add the newly created TextView to our LinearLayout container
+            jobTextView.setPadding(0, 8, 0, 8);
             jobsContainer.addView(jobTextView);
         }
     }
-
 
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {

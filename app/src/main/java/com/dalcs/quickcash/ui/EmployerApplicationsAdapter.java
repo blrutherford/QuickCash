@@ -17,21 +17,22 @@ import com.google.firebase.database.FirebaseDatabase;
 
 import java.util.List;
 
-// Adapter showing individual applications for a single job (employer view).
-// AT-8 / AT-9.
+/**
+ * Adapter showing individual applications for a single job (employer view).
+ * Supports advancing status: APPLIED → ACCEPTED → COMPLETED and rejecting.
+ */
 public class EmployerApplicationsAdapter extends RecyclerView.Adapter<EmployerApplicationsAdapter.ViewHolder> {
 
     private final Context context;
     private final List<JobApplication> applications;
-    // List of Realtime Database IDs so employers can update status on press.
-    private final List<String> docIds;
+    private final List<String> applicationIds;
 
     public EmployerApplicationsAdapter(Context context,
                                        List<JobApplication> applications,
-                                       List<String> docIds) {
+                                       List<String> applicationIds) {
         this.context = context;
         this.applications = applications;
-        this.docIds = docIds;
+        this.applicationIds = applicationIds;
     }
 
     @NonNull
@@ -46,20 +47,29 @@ public class EmployerApplicationsAdapter extends RecyclerView.Adapter<EmployerAp
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         JobApplication app = applications.get(position);
 
-        // If storing an applicant name in JobApplication, show it here.
-        // For now just showing job title as a placeholder "identifier".
-        holder.applicantName.setText(app.getJobTitle());
+        holder.applicantName.setText(app.getJobTitle()); // placeholder: using job title as identifier
         holder.statusView.setText(app.getStatus());
 
-        String docId = docIds.get(position);
+        String status = app.getStatus() != null ? app.getStatus().toUpperCase() : "";
 
-        // When employer taps "Accept", move status to ACCEPTED.
+        // Hide Accept/Reject when the application is already COMPLETED.
+        if ("COMPLETED".equals(status)) {
+            holder.acceptButton.setVisibility(View.GONE);
+            holder.rejectButton.setVisibility(View.GONE);
+        } else {
+            holder.acceptButton.setVisibility(View.VISIBLE);
+            holder.rejectButton.setVisibility(View.VISIBLE);
+        }
+
+        String appId = applicationIds.get(position);
+
         holder.acceptButton.setOnClickListener(v ->
-                updateStatus(docId, "ACCEPTED"));
+                updateStatus(appId, "ACCEPTED", position)
+        );
 
-        // When employer taps "Reject", move status to DECLINED.
         holder.rejectButton.setOnClickListener(v ->
-                updateStatus(docId, "DECLINED"));
+                updateStatus(appId, "DECLINED", position)
+        );
     }
 
     @Override
@@ -68,23 +78,31 @@ public class EmployerApplicationsAdapter extends RecyclerView.Adapter<EmployerAp
     }
 
     /**
-     * Updates the status field for a given application in Realtime Database.
-     * The docId here is the node key under /jobApplications.
+     * Updates the status field of this application in Realtime Database.
      */
-    private void updateStatus(String docId, String newStatus) {
+    private void updateStatus(String applicationId, String newStatus, int position) {
+        if (applicationId == null || applicationId.trim().isEmpty()) {
+            Toast.makeText(context, "Unable to update this application.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
         FirebaseDatabase.getInstance()
                 .getReference("jobApplications")
-                .child(docId)
+                .child(applicationId)
                 .child("status")
                 .setValue(newStatus)
-                .addOnSuccessListener(unused ->
-                        Toast.makeText(context,
-                                "Status updated to " + newStatus,
-                                Toast.LENGTH_SHORT).show())
+                .addOnSuccessListener(unused -> {
+                    applications.get(position).setStatus(newStatus);
+                    notifyItemChanged(position);
+                    Toast.makeText(context,
+                            "Status updated to " + newStatus,
+                            Toast.LENGTH_SHORT).show();
+                })
                 .addOnFailureListener(e ->
                         Toast.makeText(context,
-                                "Failed to update status",
-                                Toast.LENGTH_SHORT).show());
+                                "Failed to update status.",
+                                Toast.LENGTH_SHORT).show()
+                );
     }
 
     static class ViewHolder extends RecyclerView.ViewHolder {

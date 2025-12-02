@@ -1,5 +1,6 @@
 package com.dalcs.quickcash.ui;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Toast;
 
@@ -22,9 +23,8 @@ import java.util.List;
 /**
  * Employer-facing screen that lists all jobs posted by the
  * currently logged-in employer.
- *
- * <p>Loads data from the Realtime Database /jobs node and passes
- * summary objects to MyPostedJobsAdapter (AT-6 and AT-9).</p>
+ * Loads data from the Realtime Database /jobs node and passes
+ * summary objects to MyPostedJobsAdapter.
  */
 public class MyPostedJobsActivity extends AppCompatActivity {
 
@@ -34,12 +34,6 @@ public class MyPostedJobsActivity extends AppCompatActivity {
 
     private String currentEmployerId;
 
-    /**
-     * Sets up the RecyclerView and starts loading the current employer's
-     * job postings from Realtime Database.
-     *
-     * @param savedInstanceState state bundle for configuration changes
-     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -51,7 +45,6 @@ public class MyPostedJobsActivity extends AppCompatActivity {
         adapter = new MyPostedJobsAdapter(this, jobsList);
         recyclerView.setAdapter(adapter);
 
-        // Logged-in employer UID
         currentEmployerId = FirebaseAuth.getInstance().getUid();
 
         if (currentEmployerId == null) {
@@ -81,39 +74,10 @@ public class MyPostedJobsActivity extends AppCompatActivity {
                             String description = jobSnap.child("description").getValue(String.class);
                             String jobId = jobSnap.getKey();
 
-                            // NEW: check if closed
-                            Boolean closed = jobSnap.child("closed").getValue(Boolean.class);
-                            if (Boolean.TRUE.equals(closed)) {
-                                // AT-9: Do NOT show this job anymore
-                                continue;
-                            }
-
                             if (employerId != null && employerId.equals(currentEmployerId)) {
-                                // Build summary item for employer view.
-                                final EmployerJobSummary job =
+                                EmployerJobSummary job =
                                         new EmployerJobSummary(jobId, title, description);
                                 jobsList.add(job);
-
-                                // NEW: count how many applications exist for this job
-                                // by matching jobTitle in /jobApplications.
-                                FirebaseDatabase.getInstance()
-                                        .getReference("jobApplications")
-                                        .orderByChild("jobTitle")
-                                        .equalTo(title)
-                                        .addListenerForSingleValueEvent(new ValueEventListener() {
-                                            @Override
-                                            public void onDataChange(@NonNull DataSnapshot appsSnap) {
-                                                int count = (int) appsSnap.getChildrenCount();
-                                                // EmployerJobSummary should expose this setter.
-                                                job.setApplicationCount(count);
-                                                adapter.notifyDataSetChanged();
-                                            }
-
-                                            @Override
-                                            public void onCancelled(@NonNull DatabaseError error) {
-                                                // Silently ignore – job list still loads, only count is missing.
-                                            }
-                                        });
                             }
                         }
 
@@ -126,5 +90,4 @@ public class MyPostedJobsActivity extends AppCompatActivity {
                     }
                 });
     }
-
 }

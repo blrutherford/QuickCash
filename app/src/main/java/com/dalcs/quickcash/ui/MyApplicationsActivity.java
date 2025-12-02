@@ -1,6 +1,5 @@
 package com.dalcs.quickcash.ui;
 
-import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Toast;
 
@@ -25,8 +24,7 @@ import java.util.List;
  * Employee-facing screen that shows the list of jobs the current
  * user has applied to, with their statuses.
  *
- * <p>Supports AT-1 to AT-5 of the user story by loading applications
- * from Realtime Database and wiring each row to ApplicationDetailActivity.</p>
+ * Supports tracking all applications and their states.
  */
 public class MyApplicationsActivity extends AppCompatActivity {
 
@@ -35,12 +33,6 @@ public class MyApplicationsActivity extends AppCompatActivity {
     private List<JobApplication> applications = new ArrayList<>();
     private String currentUserId;
 
-    /**
-     * Initializes the My Applications screen and starts loading the
-     * current user's applications from Realtime Database.
-     *
-     * @param savedInstanceState state bundle for configuration changes
-     */
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -66,13 +58,10 @@ public class MyApplicationsActivity extends AppCompatActivity {
     /**
      * Subscribes to the /jobApplications node, filtered by the logged-in
      * user id, and updates the RecyclerView whenever data changes.
-     *
-     * <p>This provides real-time updates so changes made by the employer
-     * (AT-5) show up automatically on the employee side.</p>
      */
     private void loadMyApplications() {
         FirebaseDatabase.getInstance().getReference("jobApplications")
-                .orderByChild("applicantId")     // filter by employee ID
+                .orderByChild("applicantId")
                 .equalTo(currentUserId)
                 .addValueEventListener(new ValueEventListener() {
                     @Override
@@ -85,10 +74,18 @@ public class MyApplicationsActivity extends AppCompatActivity {
                             String employer = appSnap.child("employerName").getValue(String.class);
                             String status = appSnap.child("status").getValue(String.class);
 
-                            if (jobTitle == null || employer == null || status == null)
+                            if (jobTitle == null || employer == null || status == null) {
                                 continue;
+                            }
 
-                            applications.add(new JobApplication(jobTitle, employer, status));
+                            // Build JobApplication from database data.
+                            JobApplication app = new JobApplication(jobTitle, employer, status);
+
+                            // Store the Realtime Database key.
+                            String applicationId = appSnap.getKey();
+                            app.setApplicationId(applicationId);
+
+                            applications.add(app);
                         }
 
                         adapter.notifyDataSetChanged();
