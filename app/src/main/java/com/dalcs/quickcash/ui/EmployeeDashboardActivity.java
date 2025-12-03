@@ -61,7 +61,7 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
 
         Button search = findViewById(R.id.search);
         search.setOnClickListener(v -> {
-            Intent intent = new Intent(this, JobSearchActivity.class);
+            Intent intent = new Intent(this, JobSearch.class);
             startActivity(intent);
         });
 
