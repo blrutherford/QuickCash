@@ -1,14 +1,19 @@
 package com.dalcs.quickcash.util;
 
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.content.Context;
+import android.os.Build;
 import android.util.Log;
-import android.widget.Toast;
+
+import androidx.core.app.NotificationCompat;
 
 import com.android.volley.AuthFailureError;
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.toolbox.JsonObjectRequest;
-import com.dalcs.quickcash.firebase.JobCRUD;
-import com.dalcs.quickcash.firebase.UserCRUD;
+import com.android.volley.toolbox.Volley;
+import com.dalcs.quickcash.R;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -18,15 +23,17 @@ import java.util.Map;
 
 public class NotificationSender {
     private static final String PUSH_NOTIFICATION_ENDPOINT = "https://fcm.googleapis.com/v1/projects/quickcash-f0692/messages:send";
-    private RequestQueue requestQueue;
-    JobCRUD jobCRUD;
-    UserCRUD userCRUD;
+    private final AccessTokenProvider tokenProvider;
+    private final RequestQueue requestQueue;
+    private final Context context;
 
-    public NotificationSender(){
-        requestQueue = null;
+    public NotificationSender(Context context) {
+        this.tokenProvider = new AccessTokenProvider(context);
+        this.requestQueue = Volley.newRequestQueue(context);
+        this.context = context.getApplicationContext();
     }
 
-    private void sendNotification(String authToken){
+    private void sendJobNotification(String authToken){
         try {
             JSONObject notification = new JSONObject();
             notification.put("title", "New Job Near You!");
@@ -62,5 +69,29 @@ public class NotificationSender {
             //Toast.makeText(this, "Error creating notification payload", Toast.LENGTH_SHORT).show();
             e.printStackTrace();
         }
+    }
+
+    public void showLocalNotif(String title, String message){
+        NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+        int id = (int) System.currentTimeMillis();
+        if(manager == null){
+            Log.e("NotificationError", "NotificationManager is null.");
+            return;
+        }
+
+        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationChannel channel = new NotificationChannel("jobs", "jobs", NotificationManager.IMPORTANCE_HIGH);
+            manager.createNotificationChannel(channel);
+        }
+
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(context, "job_alerts")
+                .setSmallIcon(R.drawable.baseline_notifications_24)
+                .setContentTitle(title)
+                .setContentText(message)
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setAutoCancel(true);
+
+        manager.notify((int) System.currentTimeMillis(),builder.build());
+
     }
 }

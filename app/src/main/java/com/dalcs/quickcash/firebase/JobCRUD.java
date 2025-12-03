@@ -6,18 +6,14 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.dalcs.quickcash.ui.NotificationsActivity;
-import com.dalcs.quickcash.util.AccessTokenListener;
 import com.dalcs.quickcash.util.Job;
 import com.dalcs.quickcash.util.UserLocation;
-import com.google.android.gms.tasks.OnFailureListener;
-import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.ChildEventListener;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
-import com.google.firebase.database.ValueEventListener;
 
 public class JobCRUD {
 
@@ -31,11 +27,6 @@ public class JobCRUD {
         userCRUD = new UserCRUD();
     }
 
-    public JobCRUD(NotificationsActivity activity, DatabaseReference reference, UserCRUD userCRUD){
-        this.databaseReference = reference;
-        this.notifs = activity;
-        this.userCRUD = userCRUD;
-    }
 
     // Listener interfaces to communicate back to the Activity
     public interface OnJobPostListener {
@@ -63,7 +54,7 @@ public class JobCRUD {
 
         newJobRef.setValue(job)
                 .addOnSuccessListener(aVoid -> {
-                    checkAndSendNotification(job);
+                    checkJobMatch(job);
                     postListener.onJobPosted();
                 })
                 .addOnFailureListener(errorListener::onError);
@@ -75,7 +66,7 @@ public class JobCRUD {
             public void onChildAdded(@NonNull DataSnapshot snapshot, @Nullable String previousChildName) {
                 Job newJob = snapshot.getValue(Job.class);
                 if(newJob != null){
-                    checkAndSendNotification(newJob);
+                    checkJobMatch(newJob);
                 }
             }
 
@@ -102,7 +93,7 @@ public class JobCRUD {
 
     }
 
-    public void checkAndSendNotification(Job job) {
+    public void checkJobMatch(Job job, JobsCallback callback) {
         String jobCity = job.getLocation();
         if(jobCity == null) return;
 
@@ -111,7 +102,7 @@ public class JobCRUD {
 
         fetchUserCity(uid, userCity -> {
             if(userCity != null && userCity.equalsIgnoreCase(jobCity)){
-                sendLocationMatchedNotification();
+                callback.onMatched(job);
             }
         });
     }
@@ -120,19 +111,4 @@ public class JobCRUD {
         userCRUD.getUserLocation(uid, callback);
     }
 
-     public void sendLocationMatchedNotification(){
-        NotificationsActivity helper = notifs;
-
-        helper.getAccessToken(helper, new AccessTokenListener() {
-            @Override
-            public void onAccessTokenReceived(String token) {
-                helper.sendNotification(token);
-            }
-
-            @Override
-            public void onAccessTokenError(Exception exception) {
-                Log.e("Notifications", "Error rettreiving token", exception);
-            }
-        });
-    }
 }

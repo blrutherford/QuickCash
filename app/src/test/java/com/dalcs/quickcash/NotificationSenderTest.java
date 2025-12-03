@@ -12,38 +12,23 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.android.volley.*;
-import com.android.volley.toolbox.JsonObjectRequest;
-
 import com.dalcs.quickcash.firebase.JobCRUD;
-import com.dalcs.quickcash.firebase.JobsCallback;
 import com.dalcs.quickcash.firebase.UserCRUD;
 import com.dalcs.quickcash.ui.NotificationsActivity;
 import com.dalcs.quickcash.util.AccessTokenListener;
 import com.dalcs.quickcash.util.Job;
-import com.dalcs.quickcash.util.NotificationSender;
 import com.dalcs.quickcash.util.UserLocation;
 import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.Query;
-import com.google.firebase.database.ValueEventListener;
 
-import org.json.JSONObject;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
-import org.mockito.ArgumentCaptor;
-import org.mockito.ArgumentMatchers;
 
 import org.mockito.MockedStatic;
-import org.mockito.Mockito;
-import org.mockito.MockitoAnnotations;
 import org.mockito.junit.MockitoJUnitRunner;
-
-import java.util.Arrays;
-import java.util.List;
 
 @RunWith(MockitoJUnitRunner.class)
 public class NotificationSenderTest {
@@ -94,7 +79,7 @@ public class NotificationSenderTest {
             return null;
         }).when(userCRUD).getUserLocation(anyString(), any());
 
-        jobCRUD.checkAndSendNotification(testJob);
+        jobCRUD.checkJobMatch(testJob);
 
         verify(activity, times(1)).sendNotification("token123");
     }
@@ -107,7 +92,7 @@ public class NotificationSenderTest {
             return null;
         }).when(userCRUD).getUserLocation(anyString(), any());
 
-        jobCRUD.checkAndSendNotification(testJob);
+        jobCRUD.checkJobMatch(testJob);
 
         verify(activity, times(0)).sendNotification(anyString());
 
