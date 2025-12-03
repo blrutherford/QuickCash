@@ -83,13 +83,13 @@ public class JobSearchAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
                 Intent intent = new Intent(context, JobDetail.class);
                 //it can be go to next page
 
-                intent.putExtra("title", b.title);
-                intent.putExtra("category", b.category);
-                intent.putExtra("employerId", b.employerId);
-                intent.putExtra("location", b.location);
-                intent.putExtra("payRate", b.payRate);
-                intent.putExtra("description", b.description);
-                intent.putExtra("timestamp", b.timestamp);
+                intent.putExtra("title", b.getTitle());
+                intent.putExtra("category", b.getCategory());
+                intent.putExtra("employerId", b.getEmployerId());
+                intent.putExtra("location", b.getLocation());
+                intent.putExtra("payRate", b.getLocation());
+                intent.putExtra("description", b.getDescription());
+                intent.putExtra("timestamp", b.getTimestamp());
                 // it get some information in firebase
 
                 context.startActivity(intent);

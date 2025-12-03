@@ -40,6 +40,14 @@ public class JobCRUD {
     public interface OnJobsLoadedListener {
         void onJobsLoaded(List<Job> jobs);
     }
+    
+    public interface OnJobDeletedListener {
+        void onJobDeleted();
+    }
+
+    public interface OnJobUpdatedListener {
+        void onJobUpdated();
+    }
 
 
     /**
@@ -147,6 +155,7 @@ public class JobCRUD {
                 for (DataSnapshot snapshot : dataSnapshot.getChildren()) {
                     Job job = snapshot.getValue(Job.class);
                     if (job != null) {
+                        job.setJobId(snapshot.getKey());
                         jobs.add(job);
                     }
                 }
@@ -160,5 +169,22 @@ public class JobCRUD {
                 errorListener.onError(databaseError.toException());
             }
         });
+    }
+
+    public void deleteJob(String jobId, @NonNull OnJobDeletedListener deletedListener, @NonNull OnErrorListener errorListener) {
+        databaseReference.child(jobId).removeValue()
+                .addOnSuccessListener(aVoid -> deletedListener.onJobDeleted())
+                .addOnFailureListener(errorListener::onError);
+    }
+
+    public void updateJob(@NonNull Job job, @NonNull OnJobUpdatedListener updatedListener, @NonNull OnErrorListener errorListener) {
+        if (job.getJobId() == null || job.getJobId().isEmpty()) {
+            errorListener.onError(new IllegalArgumentException("Job ID is required to update a job."));
+            return;
+        }
+
+        databaseReference.child(job.getJobId()).setValue(job)
+                .addOnSuccessListener(aVoid -> updatedListener.onJobUpdated())
+                .addOnFailureListener(errorListener::onError);
     }
 }
