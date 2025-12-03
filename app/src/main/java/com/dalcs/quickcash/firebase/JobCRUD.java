@@ -18,10 +18,19 @@ import com.google.firebase.database.FirebaseDatabase;
 public class JobCRUD {
 
     private final DatabaseReference databaseReference;
+    private NotificationsActivity notifs;
+    private UserCRUD userCRUD;
 
     public JobCRUD() {
         FirebaseDatabase database = FirebaseDatabase.getInstance();
         databaseReference = database.getReference("jobs");
+        userCRUD = new UserCRUD();
+    }
+
+    public JobCRUD(NotificationsActivity activity, DatabaseReference reference, UserCRUD userCRUD){
+        this.databaseReference = reference;
+        this.notifs = activity;
+        this.userCRUD = userCRUD;
     }
 
     // Listener interfaces to communicate back to the Activity
@@ -71,12 +80,11 @@ public class JobCRUD {
     }
 
     public void fetchUserCity(String uid, UserLocation.LocationCallback callback){
-        UserCRUD userCRUD = new UserCRUD();
         userCRUD.getUserLocation(uid, callback);
     }
 
      public void sendLocationMatchedNotification(){
-        NotificationsActivity helper = new NotificationsActivity();
+        NotificationsActivity helper = notifs;
 
         helper.getAccessToken(helper, new AccessTokenListener() {
             @Override
