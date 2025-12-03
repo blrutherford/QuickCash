@@ -7,9 +7,8 @@ import android.widget.Spinner;
 import android.widget.SearchView;
 
 import com.dalcs.quickcash.R;
-import com.google.firebase.database.DataSnapshot;
-import com.google.firebase.database.DatabaseReference;
-import com.google.firebase.database.FirebaseDatabase;
+import com.dalcs.quickcash.firebase.JobCRUD;
+
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.activity.EdgeToEdge;
@@ -17,11 +16,11 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+
 import android.widget.ArrayAdapter;
 import android.widget.Toast;
 import android.view.View;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import com.dalcs.quickcash.util.Job;
 
@@ -30,20 +29,19 @@ import com.dalcs.quickcash.util.Job;
  */
 public class JobSearch extends AppCompatActivity{
 
+    private JobCRUD jobCRUD;
+
     private SearchView search_job;
     private RecyclerView search_list;
-    private Spinner category_filter;
+    private Spinner categorySpinner;
     private Button back;
 
-    private ArrayList<String> categorylist;
-    private DatabaseReference CategoryReference;
-    private DatabaseReference JobReference;
-
+    private ArrayList<String> categoryList;
     private ArrayAdapter<String> categoryAdapter;
 
-    private JobSearchAdapter Jobadapter;
-    private List<Job> jobsFilteredByCategory = new ArrayList<>();
-    List <Job> joblist = new ArrayList<>();
+    private JobSearchAdapter jobSearchAdapter;
+    private final List<Job> jobsFilteredByCategory = new ArrayList<>();
+    List <Job> jobList = new ArrayList<>();
 
     /**
      *
@@ -64,18 +62,21 @@ public class JobSearch extends AppCompatActivity{
             return insets;
         });
 
+        //initialise jobcrud
+        jobCRUD = new JobCRUD();
+
         //initialisations
-        initViews(); //done
-        initRecyclerView(); //done
-        initCategorySpinner(); //done
+        initViews();
+        initRecyclerView();
+        initCategorySpinner();
 
         //getting data from firebase
         loadCategoriesFromFirebase();
         loadJobsFromFirebase();
 
         //adding listeners
-        setSearchListener(); //done
-        setBackButtonListener(); //done
+        setSearchListener();
+        setBackButtonListener();
     }
 
     private void initViews() {
@@ -85,29 +86,29 @@ public class JobSearch extends AppCompatActivity{
         search_job.setIconified(false);
         search_job.clearFocus();
         search_list = findViewById(R.id.search_list);
-        category_filter = findViewById(R.id.category_filter);
+        categorySpinner = findViewById(R.id.category_filter);
         back = findViewById(R.id.back);
         //make a list, initial value is Category
-        categorylist = new ArrayList<>();
-        categorylist.add("Category");
+        categoryList = new ArrayList<>();
+        categoryList.add("Category");
 
         //references
-        CategoryReference = FirebaseDatabase.getInstance().getReference("jobs");
-        JobReference = FirebaseDatabase.getInstance().getReference("jobs");
+        //CategoryReference = FirebaseDatabase.getInstance().getReference("jobs");
+        //JobReference = FirebaseDatabase.getInstance().getReference("jobs");
     }
 
     private void initRecyclerView() {
         search_list.setLayoutManager(new LinearLayoutManager(this));
         // make recyclerview to linearlayout.
-        Jobadapter = new JobSearchAdapter();
-        search_list.setAdapter(Jobadapter);
+        jobSearchAdapter = new JobSearchAdapter();
+        search_list.setAdapter(jobSearchAdapter);
     }
 
     private void initCategorySpinner() {
-        categoryAdapter = new ArrayAdapter<>(JobSearch.this, android.R.layout.simple_spinner_item, categorylist);
+        categoryAdapter = new ArrayAdapter<>(JobSearch.this, android.R.layout.simple_spinner_item, categoryList);
         categoryAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        category_filter.setAdapter(categoryAdapter);
-        category_filter.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
+        categorySpinner.setAdapter(categoryAdapter);
+        categorySpinner.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
             //it is filter, like spinner is service, it only has service jobs
             @Override
             public void onItemSelected(android.widget.AdapterView<?> parent, View view, int position, long id) {
@@ -140,7 +141,7 @@ public class JobSearch extends AppCompatActivity{
                 //Search without considering case and ignoring spaces
                 Search(x);
 
-                if(Jobadapter.getItemCount() == 0 && x.length() > 0){
+                if(jobSearchAdapter.getItemCount() == 0 && !x.isEmpty()){
                     Toast.makeText(JobSearch.this, "No Jobs Found for" + "'" + x + "'" ,Toast.LENGTH_SHORT).show();
                 }
                 return true;
@@ -158,68 +159,56 @@ public class JobSearch extends AppCompatActivity{
     private void loadCategoriesFromFirebase() {
         Log.d("JobSearch", "Loading categories from Firebase");
 
-        // go to firebase got "jobs" information
-        // if firebase is fail, then use toast to make a message.
-        CategoryReference.get().addOnSuccessListener(snapshot -> {
-            HashSet<String> hash_id = new HashSet<>();
-            // jobs have same category, hashset can keep only one category.
-            if (snapshot.exists()) {
-                //if firebase has data
-                java.util.Iterator<DataSnapshot> iterator = snapshot.getChildren().iterator();
-                //like for loop, it can read next job
-                while (iterator.hasNext()) {
-                    //has next job
-                    DataSnapshot jobs = iterator.next();
-                    //get next job info
-                    String category = jobs.child("category").getValue(String.class);
-                    // take content of job branch "category"
-                    if (category != null && !category.isEmpty()) {
-                        hash_id.add(category);
-                    }
-                    //if not empty and null, return it.
-
-                }
-            }
-            //find the jobs branch, get the content of the category. and use if to exclude null and empty content.
-            categorylist.clear();
-            categorylist.add("Category");
-            categorylist.addAll(hash_id);
+        jobCRUD.getUniqueJobCategories(uniqueCategories -> {
+            //if categories retrieved
+            categoryList.clear();
+            categoryList.add("Category");
+            categoryList.addAll(uniqueCategories);
             categoryAdapter.notifyDataSetChanged();
-            category_filter.setSelection(0);
-            //use the clear() to clear previous load. add("Category") is give a initial value. addALL(hash_id)
-            //is add content for hash_id. notifyDataSetChanged() is reflash. setSElection(0) is if user no to
-            //choose the category, the default value is Category.
-        }).addOnFailureListener(e -> Toast.makeText(this, "Fail: " + e.getMessage(), Toast.LENGTH_SHORT).show());
+            categorySpinner.setSelection(0);
+        }, e -> {
+            Toast.makeText(JobSearch.this, "Failed: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+
+            //reset anyways
+            categoryList.clear();
+            categoryList.add("Category");
+            categoryAdapter.notifyDataSetChanged();
+            categorySpinner.setSelection(0);
+        }
+
+        );
     }
 
     private void loadJobsFromFirebase() {
-        //find the firebase jobs branch
-        JobReference.get().addOnSuccessListener(snapshot -> {
-            if (snapshot.exists()) {
-                joblist.clear();
-                //same like CategoryReference
 
-                if (snapshot.exists()) {
-                    for (DataSnapshot jobname : snapshot.getChildren()) {
-                        Job j = jobname.getValue(Job.class);
-                        if (j != null) {
-                            joblist.add(j);
-                        }
-                    }
-                }
-                //same like CategoryReference
-                Jobadapter.update(joblist);
-                //update joblist
+        jobCRUD.getAllJobs(new JobCRUD.OnJobsReadListener() {
 
+            //jobs found, slay
+            @Override
+            public void onJobsLoaded(List<Job> fetchedJobs) {
+
+                //clear for reloading
+                jobList.clear();
+                jobList.addAll(fetchedJobs);
+
+                //filtered list needs all jobs, not sure if necessary, but leaving it just in case
                 jobsFilteredByCategory.clear();
-                jobsFilteredByCategory.addAll(joblist);
+                jobsFilteredByCategory.addAll(jobList);
 
-            } else {
-                Toast.makeText(this, "No jobs found.", Toast.LENGTH_SHORT).show();
-                //if no jobs in firebase, return this message.
+                //update ui
+                jobSearchAdapter.update(jobList);
+                Toast.makeText(JobSearch.this, "Jobs loaded successfully, slay.", Toast.LENGTH_LONG).show();
             }
-        }).addOnFailureListener(e -> Toast.makeText(this, "Fail: " + e.getMessage(), Toast.LENGTH_SHORT).show());
-        //return fail message.
+
+            //database connected, but no jobs found
+            public void onNoJobsFound() {
+                jobList.clear();
+                jobsFilteredByCategory.clear();
+                jobSearchAdapter.update(jobList);
+
+                Toast.makeText(JobSearch.this, "No jobs found.", Toast.LENGTH_LONG).show();
+            }
+        }, e -> Toast.makeText(JobSearch.this, "Firebase error: " + e.getMessage(), Toast.LENGTH_LONG).show());
     }
 
     private void filterByCategory(String selectedCategory) {
@@ -233,10 +222,10 @@ public class JobSearch extends AppCompatActivity{
 
         if ("Category".equalsIgnoreCase(select)) {
             // get category branch content.
-            jobsFilteredByCategory.addAll(joblist);
+            jobsFilteredByCategory.addAll(jobList);
         }
         else {
-            for (Job job : joblist) {
+            for (Job job : jobList) {
                 if (job != null && job.category != null) {
                     String h = job.category.trim().toLowerCase();
                     if (h.equals(select)) {
@@ -249,6 +238,7 @@ public class JobSearch extends AppCompatActivity{
 
     }
     private void Search(String x){
+
         String keyword;
         if(x != null){
             keyword = x.trim().toLowerCase();
@@ -258,11 +248,11 @@ public class JobSearch extends AppCompatActivity{
 
         // keyword = no space, no case-sensitivity input
 
-        if(keyword.length() ==0){
-            Jobadapter.update(jobsFilteredByCategory);
+        // no keyword, all jobs be show
+        if(keyword.isEmpty()){
+            jobSearchAdapter.update(jobsFilteredByCategory);
             return;
         }
-        // no keyword, all jobs be show
 
         List <Job> filter = new ArrayList<>();
 
@@ -300,20 +290,20 @@ public class JobSearch extends AppCompatActivity{
             }
             i++;
         }
-        Jobadapter.update(filter);
+        jobSearchAdapter.update(filter);
         //show all jobs that be filtering
     }
 
     // make a adapter for recyclerview. it need to receive firebase information.
     @androidx.annotation.VisibleForTesting
     void injectTestData(java.util.List<Job> items){
-        joblist.clear();
+        jobList.clear();
         jobsFilteredByCategory.clear();
         if (items != null) {
-            joblist.addAll(items);
+            jobList.addAll(items);
             jobsFilteredByCategory.addAll(items);
         }
-        Jobadapter.update(jobsFilteredByCategory);
+        jobSearchAdapter.update(jobsFilteredByCategory);
     }
 
 }
