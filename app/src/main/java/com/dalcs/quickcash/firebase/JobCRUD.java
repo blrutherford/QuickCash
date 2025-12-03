@@ -3,6 +3,7 @@ package com.dalcs.quickcash.firebase;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import com.dalcs.quickcash.ui.NotificationsActivity;
 import com.dalcs.quickcash.util.AccessTokenListener;
@@ -11,9 +12,12 @@ import com.dalcs.quickcash.util.UserLocation;
 import com.google.android.gms.tasks.OnFailureListener;
 import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.database.ChildEventListener;
+import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.ValueEventListener;
 
 public class JobCRUD {
 
@@ -63,6 +67,39 @@ public class JobCRUD {
                     postListener.onJobPosted();
                 })
                 .addOnFailureListener(errorListener::onError);
+    }
+
+    public void listenForNewJob(JobsCallback callback){
+        databaseReference.addChildEventListener(new ChildEventListener() {
+            @Override
+            public void onChildAdded(@NonNull DataSnapshot snapshot, @Nullable String previousChildName) {
+                Job newJob = snapshot.getValue(Job.class);
+                if(newJob != null){
+                    checkAndSendNotification(newJob);
+                }
+            }
+
+            @Override
+            public void onChildChanged(@NonNull DataSnapshot snapshot, @Nullable String previousChildName) {
+                //not needed for this task
+            }
+
+            @Override
+            public void onChildRemoved(@NonNull DataSnapshot snapshot) {
+                //not needed for this task
+            }
+
+            @Override
+            public void onChildMoved(@NonNull DataSnapshot snapshot, @Nullable String previousChildName) {
+                //not needed for this task
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                Log.e("JobCrud", "Error listening for jobs", error.toException());
+            }
+        });
+
     }
 
     public void checkAndSendNotification(Job job) {

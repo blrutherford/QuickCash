@@ -8,4 +8,5 @@ public interface JobsCallback {
 
     void onJobsLoaded(List<Job> jobs);
     void onError(String error);
+    void onJobAdded(Job job);
 }
