@@ -5,7 +5,6 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.core.view.ViewCompat;
@@ -29,7 +28,7 @@ public class JobDetail extends AppCompatActivity {
         TextView title_xml = findViewById(R.id.title);
         TextView category_xml = findViewById(R.id.Category);
         TextView employerId_xml = findViewById(R.id.employerId);
-        TextView location_xml = findViewById(R.id.Location);
+        TextView location_xml = findViewById(R.id.location);
         TextView payRate_xml = findViewById(R.id.payRate);
         TextView timestamp_xml = findViewById(R.id.timestamp);
         TextView description_xml = findViewById(R.id.description);
@@ -41,7 +40,7 @@ public class JobDetail extends AppCompatActivity {
         String title = intent.getStringExtra("title");
         String category = intent.getStringExtra("category");
         String employerId = intent.getStringExtra("employerId");
-        String location = intent.getStringExtra("Location");
+        String location = intent.getStringExtra("location");
         String payRate = intent.getStringExtra("payRate");
         Long timestamp = intent.getLongExtra("timestamp", 0);
         String description = intent.getStringExtra("description");
