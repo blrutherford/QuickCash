@@ -102,4 +102,18 @@ public class UserCRUD {
             }
         }
     }
+
+    /**
+     * Save the users current location to Firebase
+     * @param city - city name to be saved to Firebase
+     */
+    public static void saveUserLocation(String city){
+        String uid = FirebaseAuth.getInstance().getUid();
+        if(uid == null) return;
+
+        FirebaseDatabase.getInstance().getReference("users")
+                .child(uid)
+                .child("city")
+                .setValue(city);
+    }
 }
