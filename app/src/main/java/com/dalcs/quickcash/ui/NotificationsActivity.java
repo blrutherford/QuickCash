@@ -5,11 +5,14 @@ import android.util.Log;
 import android.widget.Button;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.dalcs.quickcash.R;
 import com.dalcs.quickcash.firebase.JobCRUD;
 import com.dalcs.quickcash.util.Job;
 import com.dalcs.quickcash.util.NotificationSender;
+
+import java.util.ArrayList;
 
 /**
  * This class runs the notifications UI components
@@ -23,6 +26,9 @@ public class NotificationsActivity extends AppCompatActivity {
     //initialize variables
     private NotificationSender notificationSender;
     private JobCRUD jobCrud;
+    private RecyclerView recyclerView;
+    private NotificationAdapter notificationAdapter;
+    private ArrayList<NotificationItem> notfList = new ArrayList<>();
 
     /**
      * This method sets up all the UI components for noifications
@@ -61,6 +67,10 @@ public class NotificationsActivity extends AppCompatActivity {
         });
          */
 
+
+    }
+
+    private void addNotificationToList(String title, String body, String jobID, String location){
 
     }
     /*

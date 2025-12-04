@@ -1,4 +1,5 @@
 package com.dalcs.quickcash;
+import static androidx.test.espresso.Espresso.onView;
 import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
@@ -71,7 +72,8 @@ public class NotifictionsUIAutomatorTest {
     }
 
     @Test
-    public void canClickOnNotification(){
+    public void clickNotification(){
+        activityRule.get
 
     }
 
