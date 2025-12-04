@@ -5,6 +5,7 @@ import android.util.Log;
 import android.widget.Button;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.dalcs.quickcash.R;
@@ -30,7 +31,7 @@ public class NotificationsActivity extends AppCompatActivity {
     private JobCRUD jobCrud;
     private RecyclerView recyclerView;
     private NotificationAdapter notificationAdapter;
-    private ArrayList<NotificationItem> notfList = new ArrayList<>();
+    private ArrayList<NotificationItem> notifList = new ArrayList<>();
 
     /**
      * This method sets up all the UI components for noifications
@@ -50,8 +51,20 @@ public class NotificationsActivity extends AppCompatActivity {
             //send a notification if it matches
             notificationSender.tokenProvider.getAccessToken(token -> {
                 notificationSender.sendJobNotification(token);
+
+                addNotification(new NotificationItem(
+                        "New Job Near You!",
+                        matchJob.getTitle(),
+                        matchJob.getJobId(),
+                        matchJob.getLocation()
+                ));
             });
         });
+
+        recyclerView = findViewById(R.id.notificationsRecycler);
+        notificationAdapter = new NotificationAdapter(notifList);
+        recyclerView.setLayoutManager(new LinearLayoutManager(this));
+        recyclerView.setAdapter(notificationAdapter);
 
 
         /*
@@ -68,12 +81,11 @@ public class NotificationsActivity extends AppCompatActivity {
             notificationSender.showLocalNotif("New Job Near You!", testJob.getTitle());
         });
          */
-
-
     }
 
-    private void addNotificationToList(String title, String body, String jobID, String location){
-
+    private void addNotification(NotificationItem item){
+        notifList.add(0, item);
+        notificationAdapter.notifyItemInserted(0);
     }
     /*
     //continuation of manual testing
