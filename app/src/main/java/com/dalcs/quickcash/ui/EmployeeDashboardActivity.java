@@ -2,6 +2,7 @@ package com.dalcs.quickcash.ui;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.widget.Button;
@@ -19,6 +20,7 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.dalcs.quickcash.R;
 import com.dalcs.quickcash.util.UserLocation;
+import com.google.firebase.messaging.FirebaseMessaging;
 
 public class EmployeeDashboardActivity extends AppCompatActivity {
 
@@ -72,6 +74,15 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
                 updateCityName(cityName);
             }
         });
+
+        FirebaseMessaging.getInstance().subscribeToTopic("jobs")
+                .addOnCompleteListener(task -> {
+                    if (task.isSuccessful()) {
+                        Log.d("FCM", "Subscribed to jobs topic");
+                    } else{
+                        Log.e("FCM", "Failed to subscribe employee to jobs topic");
+                    }
+                });
     }
 
     @Override
