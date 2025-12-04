@@ -34,8 +34,8 @@ public class NotificationsEspressoTest {
                     )
                             .putExtra("title", "Test Title")
                             .putExtra("body", "Test Body")
-                            .putExtra("jobID", "123")
-                            .putExtra("location", "Halifax")
+                            .putExtra("jobId", "123")
+                            .putExtra("jobLocation", "Halifax")
 
             );
 
