@@ -1,14 +1,12 @@
 package com.dalcs.quickcash.ui;
 
+import android.location.Address;
+import android.location.Geocoder;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.Toast;
-import android.location.Address;
-import android.location.Geocoder;
-import java.util.List;
-import java.util.Locale;
 
 import androidx.appcompat.app.AppCompatActivity;
 import com.dalcs.quickcash.util.Validator;
@@ -19,6 +17,9 @@ import com.dalcs.quickcash.firebase.UserCRUD;
 import com.dalcs.quickcash.util.Job;
 import com.google.android.material.snackbar.BaseTransientBottomBar;
 import com.google.android.material.snackbar.Snackbar;
+
+import java.util.List;
+import java.util.Locale;
 
 
 public class JobPostingActivity extends AppCompatActivity {
@@ -55,10 +56,10 @@ public class JobPostingActivity extends AppCompatActivity {
         // 3. Set the Click Listener for the Submit Button
         submitJobButton.setOnClickListener(v -> postJobIfValid());
     }
-    /**
-     * This new method reads data from the form and uses JobFormValidator
-     * to check each field before attempting to post the job.
-     */
+        /**
+         * This new method reads data from the form and uses JobFormValidator
+         * to check each field before attempting to post the job.
+         */
     private void postJobIfValid() {
         String title = jobNameEditText.getText().toString().trim();
         String description = jobDescriptionEditText.getText().toString().trim();
@@ -94,6 +95,7 @@ public class JobPostingActivity extends AppCompatActivity {
             return;
         }
 
+        // If all checks pass, proceed to create and post the job.
         String Location1 = location;
         String[] x = Location1.split(",");
         String Postal;
@@ -113,7 +115,8 @@ public class JobPostingActivity extends AppCompatActivity {
         }
         //get post code from location
 
-        new Thread(() -> {Geocoder geocoder = new Geocoder(JobPostingActivity.this, Locale.CANADA);
+        new Thread(() -> {
+            Geocoder geocoder = new Geocoder(JobPostingActivity.this, Locale.CANADA);
             try {
                 List<Address> result = geocoder.getFromLocationName(Location1, 1);
                 if (result == null || result.isEmpty()) {
@@ -148,12 +151,7 @@ public class JobPostingActivity extends AppCompatActivity {
                         return;
                     }
                 }
-
                 //get post code, and check the post code is this adress, if not return the message.
-
-                double lat = address.getLatitude();
-                double lng = address.getLongitude();
-                //get latitude and longitude, if all true.
 
                 runOnUiThread(() -> {
                     submitJobButton.setEnabled(true);
@@ -177,6 +175,7 @@ public class JobPostingActivity extends AppCompatActivity {
     }
 
 
+
     /**
      * This method now uses JobCRUD to post the job to Firebase.
      * The Firebase logic is completely gone from the activity.
@@ -192,5 +191,4 @@ public class JobPostingActivity extends AppCompatActivity {
                 e -> Toast.makeText(JobPostingActivity.this, "Error: " + e.getMessage(), Toast.LENGTH_LONG).show()
         );
     }
-
 }

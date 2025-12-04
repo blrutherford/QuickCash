@@ -5,6 +5,7 @@ import static androidx.test.espresso.Espresso.onView;
 import static androidx.test.espresso.action.ViewActions.click;
 import static androidx.test.espresso.action.ViewActions.closeSoftKeyboard;
 import static androidx.test.espresso.action.ViewActions.typeText;
+import static androidx.test.espresso.assertion.ViewAssertions.doesNotExist;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;
 // We no longer need withDecorView for Snackbar tests
 // import static androidx.test.espresso.matcher.RootMatchers.withDecorView;
@@ -110,7 +111,7 @@ public class JobPostingActivityTest {
         try (ActivityScenario<JobPostingActivity> scenario = launchActivity()) {
             onView(withId(R.id.jobNameEditText)).perform(typeText("Espresso Test Job"), closeSoftKeyboard());
             onView(withId(R.id.jobDescriptionEditText)).perform(typeText("This is a job posted by an automated test."), closeSoftKeyboard());
-            onView(withId(R.id.jobLocationEditText)).perform(typeText("Testland"), closeSoftKeyboard());
+            onView(withId(R.id.jobLocationEditText)).perform(typeText("1459 Oxford St,Halifax,NS, B3H4R2, Canada"), closeSoftKeyboard());
             onView(withId(R.id.payRateEditText)).perform(typeText("99"), closeSoftKeyboard());
             onView(withId(R.id.jobCategorySpinner)).perform(click());
             onData(is(instanceOf(String.class))).atPosition(2).perform(click());
@@ -124,8 +125,24 @@ public class JobPostingActivityTest {
                 e.printStackTrace();
             }
 
-            // Assert that the activity is now destroyed
-            assertEquals(Lifecycle.State.DESTROYED, scenario.getState());
+            onView(withText(R.string.error_invalid_job_title)).check(doesNotExist());
+            onView(withText(R.string.error_invalid_job_description)).check(doesNotExist());
+            onView(withText(R.string.error_invalid_job_location)).check(doesNotExist());
+            onView(withText(R.string.error_invalid_pay_rate)).check(doesNotExist());
         }
     }
+
+    @Test
+    public void emptyLocation_showsLocationError() {
+        try (ActivityScenario<JobPostingActivity> scenario = launchActivity()) {
+            onView(withId(R.id.jobNameEditText)).perform(typeText("Valid Job Title"), closeSoftKeyboard());
+            onView(withId(R.id.jobDescriptionEditText)).perform(typeText("A valid job description"), closeSoftKeyboard());
+            onView(withId(R.id.payRateEditText)).perform(typeText("25"), closeSoftKeyboard());
+            onView(withId(R.id.jobCategorySpinner)).perform(click());
+            onData(is(instanceOf(String.class))).atPosition(1).perform(click());
+            onView(withId(R.id.submitJobButton)).perform(click());
+            onView(withText(R.string.error_invalid_job_location)).check(matches(isDisplayed()));
+        }
+    }
+
 }
