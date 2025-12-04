@@ -1,6 +1,7 @@
 package com.dalcs.quickcash.ui;
 
 import android.annotation.SuppressLint;
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
@@ -33,6 +34,7 @@ import java.util.List;
 
 public class EmployerDashboardActivity extends AppCompatActivity {
     private LinearLayout jobsContainer;
+    private Button oldJobsButton;
     private JobCRUD jobCRUD;
     private UserCRUD userCRUD;
 
@@ -59,7 +61,9 @@ public class EmployerDashboardActivity extends AppCompatActivity {
         userCRUD = new UserCRUD();
 
         jobsContainer = findViewById(R.id.jobsContainer);
+        oldJobsButton = findViewById(R.id.viewOldJobsButton);
 
+        setupOldJobsButton(oldJobsButton);
         Button goToPostJobButton = findViewById(R.id.goToPostJobButton);
         goToPostJobButton.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -95,7 +99,6 @@ public class EmployerDashboardActivity extends AppCompatActivity {
     private void displayJobs(List<Job> jobs) {
         // Clear any old views from the container before adding new ones
         jobsContainer.removeAllViews();
-
         if (jobs.isEmpty()){
             TextView status = getTextView();
 
@@ -114,7 +117,7 @@ public class EmployerDashboardActivity extends AppCompatActivity {
             jobsContainer.addView(jobTextView);
 
             // If the job is marked as complete from the firebase list it with a pay button
-            if (job.getComplete()){
+            if (job.getComplete() && !job.isPaid()){
                 Button paynow = new Button(this);
                 paynow.setText("Complete Payment");
                 paynow.setOnClickListener(v -> {
@@ -124,7 +127,7 @@ public class EmployerDashboardActivity extends AppCompatActivity {
                     }
                 });
                 jobsContainer.addView(paynow);
-            } else {
+            } else if (!job.isPaid()) {
                 TextView status = new TextView(this);
                 status.setText("Job in Process");
                 status.setTextSize(18f);
@@ -141,6 +144,29 @@ public class EmployerDashboardActivity extends AppCompatActivity {
                 jobsContainer.addView(status);
             }
         }
+    }
+    private void setupOldJobsButton(Button btn){
+        btn.setOnClickListener(v -> {
+            String employerID = userCRUD.getUserId();
+            jobCRUD.getPaidJobsByEmployerID(employerID, paidJobs -> {
+                if (paidJobs.isEmpty()){
+//                  // let user know they are don't have any paid and completed jobs
+                    new AlertDialog.Builder(this)
+                            .setTitle("No jobs completed")
+                            .setMessage("Post and complete payment some jobs for them to appear in the completed list")
+                            .setPositiveButton("OK", null)
+                            .show();
+                } else {
+                    showPaidJobs(paidJobs);
+                }
+            }, e -> {
+                Messenger.createSnackBar("Could not get complete jobs", EmployerDashboardActivity.this);
+            });
+        });
+    }
+
+    private void showPaidJobs(List<Job> jobs){
+
     }
 
     @NonNull

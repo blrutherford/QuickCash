@@ -187,4 +187,38 @@ public class JobCRUD {
                 .addOnSuccessListener(aVoid -> updatedListener.onJobUpdated())
                 .addOnFailureListener(errorListener::onError);
     }
+
+    public interface OnPaidJobsLoadedListener {
+        void onPaidJobsLoaded(List<Job> paidJobs);
+    }
+
+    public void getPaidJobsByEmployerID(@NonNull String employerID,
+                                        @NonNull OnPaidJobsLoadedListener loadedListener,
+                                        @NonNull OnErrorListener errorListener) {
+        Query query = databaseReference.orderByChild("employerId").equalTo(employerID);
+
+        query.addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
+                List<Job> paidJobs = new ArrayList<>();
+
+                for (DataSnapshot snapshot : dataSnapshot.getChildren()) {
+                    Job job = snapshot.getValue(Job.class);
+                    if (job != null) {
+                        job.setJobId(snapshot.getKey());
+
+                        if (job.isPaid()) {
+                            paidJobs.add(job);
+                        }
+                    }
+                }
+                loadedListener.onPaidJobsLoaded(paidJobs);
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError databaseError) {
+                errorListener.onError(databaseError.toException());
+            }
+        });
+    }
 }

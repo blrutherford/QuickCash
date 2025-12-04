@@ -11,6 +11,11 @@ public class Job {
     private String jobId; // Added field for the job ID
 
     private boolean complete;
+
+    public boolean isComplete() {
+        return complete;
+    }
+
     private boolean paid;
     public Job() {
         // Default constructor required for calls to DataSnapshot.getValue(Job.class)
