@@ -18,13 +18,17 @@ import com.google.firebase.database.FirebaseDatabase;
 public class JobCRUD {
 
     private final DatabaseReference databaseReference;
-    private NotificationsActivity notifs;
-    private UserCRUD userCRUD;
+    public UserCRUD userCRUD;
 
     public JobCRUD() {
         FirebaseDatabase database = FirebaseDatabase.getInstance();
         databaseReference = database.getReference("jobs");
         userCRUD = new UserCRUD();
+    }
+
+    public JobCRUD(UserCRUD userCRUD, DatabaseReference dbRef){
+        this.userCRUD = userCRUD;
+        this.databaseReference = dbRef;
     }
 
 
@@ -51,13 +55,6 @@ public class JobCRUD {
     public void postJob(@NonNull Job job, @NonNull OnJobPostListener postListener, @NonNull OnErrorListener errorListener) {
         // Use push() to create a unique ID for the new job
         DatabaseReference newJobRef = databaseReference.push();
-
-        newJobRef.setValue(job)
-                .addOnSuccessListener(aVoid -> {
-                    checkJobMatch(job);
-                    postListener.onJobPosted();
-                })
-                .addOnFailureListener(errorListener::onError);
     }
 
     public void listenForNewJob(JobsCallback callback){
@@ -66,7 +63,7 @@ public class JobCRUD {
             public void onChildAdded(@NonNull DataSnapshot snapshot, @Nullable String previousChildName) {
                 Job newJob = snapshot.getValue(Job.class);
                 if(newJob != null){
-                    checkJobMatch(newJob);
+                    checkJobMatch(newJob, callback);
                 }
             }
 
@@ -110,5 +107,4 @@ public class JobCRUD {
     public void fetchUserCity(String uid, UserLocation.LocationCallback callback){
         userCRUD.getUserLocation(uid, callback);
     }
-
 }

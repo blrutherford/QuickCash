@@ -1,26 +1,22 @@
 package com.dalcs.quickcash;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
-import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
-import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.dalcs.quickcash.firebase.JobCRUD;
 import com.dalcs.quickcash.firebase.UserCRUD;
-import com.dalcs.quickcash.ui.NotificationsActivity;
-import com.dalcs.quickcash.util.AccessTokenListener;
+import com.dalcs.quickcash.util.NotificationSender;
 import com.dalcs.quickcash.util.Job;
 import com.dalcs.quickcash.util.UserLocation;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.DatabaseReference;
-import com.google.firebase.database.Query;
 
 import org.junit.After;
 import org.junit.Before;
@@ -33,37 +29,24 @@ import org.mockito.junit.MockitoJUnitRunner;
 @RunWith(MockitoJUnitRunner.class)
 public class NotificationSenderTest {
 
-    DatabaseReference mockRef;
-    Query mockQuery;
-    NotificationsActivity activity;
+    NotificationSender sender;
+    DatabaseReference mockDbRef;
     UserCRUD userCRUD;
     JobCRUD jobCRUD;
-    Job testJob;
-
     MockedStatic<FirebaseAuth> mock;
 
     @Before
     public void setup(){
-        activity = mock(NotificationsActivity.class);
         userCRUD = mock(UserCRUD.class);
-        mockRef = mock(DatabaseReference.class);
-        jobCRUD = spy(new JobCRUD(activity, mockRef, userCRUD));
+        mockDbRef = mock(DatabaseReference.class);
+        jobCRUD = new JobCRUD(userCRUD, mockDbRef);
+        jobCRUD.userCRUD = userCRUD;
 
-        doAnswer(invocation -> {
-            AccessTokenListener listener = invocation.getArgument(1);
-            listener.onAccessTokenReceived("token123");
-            return null;
-        }).when(activity).getAccessToken(any(), any());
-
+        sender = mock(NotificationSender.class);
         mock = mockStatic(FirebaseAuth.class);
-        FirebaseAuth mockAuth = mock(FirebaseAuth.class);
-        when(FirebaseAuth.getInstance()).thenReturn(mockAuth);
-        when(mockAuth.getUid()).thenReturn("user123");
-
-        activity.userCRUD = userCRUD;
-        activity.jobCrud = jobCRUD;
-        testJob = new Job();
-        testJob.setLocation("Halifax");
+        FirebaseAuth mAuth = mock(FirebaseAuth.class);
+        mock.when(FirebaseAuth::getInstance).thenReturn(mAuth);
+        when(mAuth.getUid()).thenReturn("user123");
     }
 
     @After
@@ -73,29 +56,31 @@ public class NotificationSenderTest {
 
     @Test
     public void testSendNotifSuccess(){
-        doAnswer(invocation -> {
-            UserLocation.LocationCallback callback = invocation.getArgument(1);
-            callback.onLocationResult("Halifax");
-            return null;
-        }).when(userCRUD).getUserLocation(anyString(), any());
-
-        jobCRUD.checkJobMatch(testJob);
-
-        verify(activity, times(1)).sendNotification("token123");
+        simulateNewJob("Halifax", "Halifax");
+        verify(sender, times(1)).showLocalNotif(eq("New Job Near You!"), eq("Test Job"));
     }
 
     @Test
     public void testSendNotifFailure(){
+        simulateNewJob("Halifax", "Toronto");
+
+        verify(sender, times(0)).showLocalNotif(anyString(), anyString());
+
+    }
+
+    private void simulateNewJob(String jobCity, String userCity){
         doAnswer(invocation -> {
             UserLocation.LocationCallback callback = invocation.getArgument(1);
-            callback.onLocationResult("Toronto");
+            callback.onLocationResult(userCity);
             return null;
-        }).when(userCRUD).getUserLocation(anyString(), any());
+        }).when(jobCRUD.userCRUD).getUserLocation(anyString(), any());
 
-        jobCRUD.checkJobMatch(testJob);
+        Job testJob = new Job();
+        testJob.setTitle("Test Job");
+        testJob.setLocation(jobCity);
+        testJob.setDescription("This is a test job to check if notifications are working");
 
-        verify(activity, times(0)).sendNotification(anyString());
-
+        jobCRUD.checkJobMatch(testJob, job ->sender.showLocalNotif("New Job Near You!", job.getTitle()));
     }
 
 }

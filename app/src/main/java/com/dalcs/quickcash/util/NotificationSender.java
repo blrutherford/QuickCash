@@ -84,7 +84,7 @@ public class NotificationSender {
             manager.createNotificationChannel(channel);
         }
 
-        NotificationCompat.Builder builder = new NotificationCompat.Builder(context, "job_alerts")
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(context, "jobs")
                 .setSmallIcon(R.drawable.baseline_notifications_24)
                 .setContentTitle(title)
                 .setContentText(message)
@@ -92,6 +92,5 @@ public class NotificationSender {
                 .setAutoCancel(true);
 
         manager.notify((int) System.currentTimeMillis(),builder.build());
-
     }
 }

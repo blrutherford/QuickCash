@@ -48,18 +48,8 @@ public class NotificationsActivity extends AppCompatActivity {
         jobCrud = new JobCRUD();
         notificationSender = new NotificationSender(this);
 
-        Button btnTest = findViewById(R.id.btnTestJob);
-        btnTest.setOnClickListener(v -> simulateNewJob());
-    }
-
-    public void simulateNewJob(){
-        Job testJob = new Job();
-        testJob.setTitle("Test Job");
-        testJob.setLocation("Mountain View");
-        testJob.setDescription("This is a test job to check if notifications are working");
-
-        if(jobCrud != null){
-            jobCrud.checkJobMatch(testJob);
-        }
+        jobCrud.listenForNewJob(matchJob -> {
+            notificationSender.showLocalNotif("New Job Near You!", "A new job has been posted in your area");
+        });
     }
 }
