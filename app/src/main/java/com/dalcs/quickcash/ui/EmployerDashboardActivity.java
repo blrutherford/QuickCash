@@ -29,12 +29,13 @@ import com.dalcs.quickcash.util.Job;
 import com.dalcs.quickcash.util.Messenger;
 import com.dalcs.quickcash.util.PayPalCRUD;
 
+import org.w3c.dom.Text;
+
 import java.util.List;
 
 
 public class EmployerDashboardActivity extends AppCompatActivity {
     private LinearLayout jobsContainer;
-    private Button oldJobsButton;
     private JobCRUD jobCRUD;
     private UserCRUD userCRUD;
 
@@ -61,7 +62,7 @@ public class EmployerDashboardActivity extends AppCompatActivity {
         userCRUD = new UserCRUD();
 
         jobsContainer = findViewById(R.id.jobsContainer);
-        oldJobsButton = findViewById(R.id.viewOldJobsButton);
+        Button oldJobsButton = findViewById(R.id.viewOldJobsButton);
 
         setupOldJobsButton(oldJobsButton);
         Button goToPostJobButton = findViewById(R.id.goToPostJobButton);
@@ -101,7 +102,6 @@ public class EmployerDashboardActivity extends AppCompatActivity {
         jobsContainer.removeAllViews();
         if (jobs.isEmpty()){
             TextView status = getTextView();
-
             jobsContainer.addView(status);
         }
         for (Job job : jobs) {
@@ -117,7 +117,7 @@ public class EmployerDashboardActivity extends AppCompatActivity {
             jobsContainer.addView(jobTextView);
 
             // If the job is marked as complete from the firebase list it with a pay button
-            if (job.getComplete() && !job.isPaid()){
+            if (job.getComplete()){
                 Button paynow = new Button(this);
                 paynow.setText("Complete Payment");
                 paynow.setOnClickListener(v -> {
@@ -127,7 +127,7 @@ public class EmployerDashboardActivity extends AppCompatActivity {
                     }
                 });
                 jobsContainer.addView(paynow);
-            } else if (!job.isPaid()) {
+            } else {
                 TextView status = new TextView(this);
                 status.setText("Job in Process");
                 status.setTextSize(18f);
@@ -165,10 +165,38 @@ public class EmployerDashboardActivity extends AppCompatActivity {
         });
     }
 
-    private void showPaidJobs(List<Job> jobs){
 
+    private void showPaidJobs(List<Job> jobs){
+        String[] jobTitles = new String[jobs.size()];
+        for (int i = 0; i < jobs.size(); i++) {
+            jobTitles[i] = jobs.get(i).getTitle() + "~ $" + jobs.get(i).getPayRate();
+        }
+        new AlertDialog.Builder(this)
+                .setTitle("Completed Jobs")
+                .setItems(jobTitles, (dialog, index) ->{
+                    Job job = jobs.get(index);
+                    showJobDetailsDialog(job);
+                })
+                .setNegativeButton("Back", null)
+                .show();
+    }
+    private void showJobDetailsDialog(Job job) {
+        StringBuilder details = new StringBuilder();
+        details.append("Title: ").append(job.getTitle()).append("\n\n");
+        details.append("Salary: $").append(job.getPayRate()).append("\n\n");
+        details.append("Description: ").append(job.getDescription()).append("\n\n");
+        details.append("Location: ").append(job.getLocation()).append("\n\n");
+        details.append("Category: ").append(job.getCategory()).append("\n\n");
+        details.append("Status: ").append(job.isPaid() ? "Paid" : "Ongoing").append("\n");
+
+        new AlertDialog.Builder(this)
+                .setTitle("Job Details")
+                .setMessage(details.toString())
+                .setPositiveButton("OK", null)
+                .show();
     }
 
+    @SuppressLint("SetTextI18n")
     @NonNull
     private TextView getTextView() {
         TextView status = new TextView(this);
