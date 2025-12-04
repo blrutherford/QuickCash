@@ -4,7 +4,7 @@
 
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <application
         android:allowBackup="true"
@@ -15,9 +15,10 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.QuickCash">
-
+        <activity
+            android:name=".ViewPushNotificationActivity"
+            android:exported="false" />
         <activity android:name=".ui.ApplicationActivity" />
-
         <activity android:name=".ui.ResetPasswordActivity" />
         <activity android:name=".ui.EmployeeDashboardActivity" />
         <activity android:name=".ui.EmployerDashboardActivity" />
@@ -26,16 +27,15 @@
         <activity android:name=".ui.MainActivity" />
         <activity android:name=".ui.EmailValidationActivity" />
         <activity android:name=".ui.JobPostingActivity" />
-
         <activity
             android:name=".ui.LoginActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
+
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-
         <activity android:name=".ui.JobSearch" />
         <activity android:name=".ui.JobDetail" />
         <activity android:name=".ui.JobMapActivity" />
@@ -43,7 +43,6 @@
         <meta-data
             android:name="com.google.android.geo.API_KEY"
             android:value="@string/google_maps_key" />
-
     </application>
 
 </manifest>

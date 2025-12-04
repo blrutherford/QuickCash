@@ -1,4 +1,4 @@
-package com.dalcs.quickcash.ui;
+package com.dalcs.quickcash;
 
 import android.os.Bundle;
 import android.widget.TextView;

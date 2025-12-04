@@ -11,7 +11,6 @@ import androidx.annotation.NonNull;
 import androidx.core.app.NotificationCompat;
 
 import com.dalcs.quickcash.R;
-import com.dalcs.quickcash.ui.ViewPushNotificationActivity;
 import com.google.firebase.messaging.FirebaseMessagingService;
 import com.google.firebase.messaging.RemoteMessage;
 
