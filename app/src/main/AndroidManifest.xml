@@ -14,7 +14,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.QuickCash">
 
-        <activity android:name=".ui.ApplicationActivity" />
+        <activity android:name=".ui.Application.ApplicationActivity" />
 
         <activity android:name=".ui.ResetPasswordActivity" />
         <activity android:name=".ui.EmployeeDashboardActivity" />
@@ -24,7 +24,7 @@
         <activity android:name=".ui.MainActivity" />
         <activity android:name=".ui.EmailValidationActivity" />
         <activity android:name=".ui.JobPostingActivity" />
-        <activity android:name=".ui.JobApplicationReviewActivity" />
+        <activity android:name=".ui.Application.JobApplicationReviewActivity" />
 
 
         <activity

@@ -2,7 +2,7 @@ package com.dalcs.quickcash.firebase;
 
 import androidx.annotation.NonNull;
 
-import com.dalcs.quickcash.util.Application; // Import the new model
+import com.dalcs.quickcash.util.Application;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.DataSnapshot;
@@ -38,6 +38,11 @@ public class ApplicationCRUD {
         void onApplicationsLoaded(List<Application> applications);
     }
 
+    public interface OnStatusUpdateListener {
+        void onStatusUpdated();
+    }
+
+
 
     public void submitApplication(@NonNull String jobId,
                                   @NonNull String jobTitle,
@@ -59,6 +64,8 @@ public class ApplicationCRUD {
         applicationData.put("jobTitle", jobTitle);
         applicationData.put("jobId", jobId);
         applicationData.put("appliedAt", System.currentTimeMillis());
+        applicationData.put("status", Application.ApplicationStatus.PENDING);
+
 
         newApplicationRef.setValue(applicationData)
                 .addOnSuccessListener(unused -> submitListener.onApplicationSubmitted())
@@ -85,7 +92,8 @@ public class ApplicationCRUD {
                 if (dataSnapshot.exists()) {
                     for (DataSnapshot snapshot : dataSnapshot.getChildren()) {
                         Application application = snapshot.getValue(Application.class);
-                        if (application != null) {
+
+                        if (application != null && application.getStatus() != Application.ApplicationStatus.DECLINED) {
                             application.setApplicationId(snapshot.getKey());
                             applications.add(application);
                         }
@@ -100,4 +108,26 @@ public class ApplicationCRUD {
             }
         });
     }
+
+    /**
+     * Updates the status of a specific application in the database.
+     * @param applicationId The unique ID of the application to update.
+     * @param newStatus The new status (ACCEPTED or DECLINED).
+     * @param updateListener A listener to be called on successful update.
+     * @param errorListener A listener to be called if an error occurs.
+     */
+    public void updateApplicationStatus(@NonNull String applicationId,
+                                        @NonNull Application.ApplicationStatus newStatus,
+                                        @NonNull OnStatusUpdateListener updateListener,
+                                        @NonNull OnErrorListener errorListener) {
+        if (applicationId == null || applicationId.isEmpty()) {
+            errorListener.onError(new Exception("Application ID is invalid."));
+            return;
+        }
+
+        applicationsRef.child(applicationId).child("status").setValue(newStatus)
+                .addOnSuccessListener(aVoid -> updateListener.onStatusUpdated())
+                .addOnFailureListener(errorListener::onError);
+    }
 }
+

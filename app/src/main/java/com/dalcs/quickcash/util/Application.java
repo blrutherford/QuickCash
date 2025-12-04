@@ -5,6 +5,12 @@ import java.io.Serializable;
 
 public class Application implements Serializable {
 
+
+    public enum ApplicationStatus {
+        PENDING,
+        ACCEPTED,
+        DECLINED
+    }
     @Exclude
     private String applicationId;
 
@@ -13,6 +19,7 @@ public class Application implements Serializable {
     private String jobId;
     private String jobTitle;
     private long appliedAt;
+    private ApplicationStatus status = ApplicationStatus.PENDING;
 
     public Application() {
 
@@ -26,6 +33,7 @@ public class Application implements Serializable {
     public String getJobId() { return jobId; }
     public String getJobTitle() { return jobTitle; }
     public long getAppliedAt() { return appliedAt; }
+    public ApplicationStatus getStatus() { return status; }
 
 
     // --- Setters ---
@@ -35,5 +43,7 @@ public class Application implements Serializable {
     public void setJobId(String jobId) { this.jobId = jobId; }
     public void setJobTitle(String jobTitle) { this.jobTitle = jobTitle; }
     public void setAppliedAt(long appliedAt) { this.appliedAt = appliedAt; }
+
+    public void setStatus(ApplicationStatus status) { this.status = status; }
 }
 

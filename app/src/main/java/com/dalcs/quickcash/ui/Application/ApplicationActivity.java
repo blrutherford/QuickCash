@@ -1,4 +1,4 @@
-package com.dalcs.quickcash.ui;
+package com.dalcs.quickcash.ui.Application;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -67,4 +67,3 @@ public class ApplicationActivity extends AppCompatActivity {
         );
     }
 }
-
