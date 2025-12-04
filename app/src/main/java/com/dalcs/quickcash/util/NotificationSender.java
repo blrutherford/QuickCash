@@ -21,19 +21,33 @@ import org.json.JSONObject;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Class to send push notifications to a users device
+ */
 public class NotificationSender {
+
+    //initialize variables
     private static final String PUSH_NOTIFICATION_ENDPOINT = "https://fcm.googleapis.com/v1/projects/quickcash-f0692/messages:send";
-    private final AccessTokenProvider tokenProvider;
+    public final AccessTokenProvider tokenProvider;
     private final RequestQueue requestQueue;
     private final Context context;
 
+    /**
+     * Constructor
+     * @param context global information about app environment
+     */
     public NotificationSender(Context context) {
         this.tokenProvider = new AccessTokenProvider(context);
         this.requestQueue = Volley.newRequestQueue(context);
         this.context = context.getApplicationContext();
     }
 
-    private void sendJobNotification(String authToken){
+    /**
+     * sends notification through firebase
+     * @param authToken token for FCM API
+     */
+    public void sendJobNotification(String authToken){
+        //create the JSON object
         try {
             JSONObject notification = new JSONObject();
             notification.put("title", "New Job Near You!");
@@ -71,6 +85,11 @@ public class NotificationSender {
         }
     }
 
+    /**
+     * Show local notifications for testing
+     * @param title title of notification
+     * @param message body of message
+     */
     public void showLocalNotif(String title, String message){
         NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
         int id = (int) System.currentTimeMillis();

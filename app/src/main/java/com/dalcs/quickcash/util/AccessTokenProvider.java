@@ -12,14 +12,25 @@ public class AccessTokenProvider {
     private final Context context;
     private static final String CREDENTIALS_FILE_PATH = "quickcash-f0692-6c4ec3cc256c.json";
 
+    /**
+     * Constructir
+     * @param context current app context
+     */
     public AccessTokenProvider(Context context) {
         this.context = context;
     }
 
+    /**
+     * Interface for Tokens
+     */
     public interface TokenCallback {
         void onToken(String token);
     }
 
+    /**
+     * get access token for FCM notifications
+     * @param callback interface object
+     */
     public void getAccessToken(TokenCallback callback){
         Executors.newSingleThreadExecutor().execute(()-> {
             try {

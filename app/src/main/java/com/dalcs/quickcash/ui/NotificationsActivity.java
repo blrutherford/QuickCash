@@ -11,10 +11,24 @@ import com.dalcs.quickcash.firebase.JobCRUD;
 import com.dalcs.quickcash.util.Job;
 import com.dalcs.quickcash.util.NotificationSender;
 
+/**
+ * This class runs the notifications UI components
+ * onCreate initializes te layout for the in-app notifications page
+ * and displays a notification anytime a new job is added in a users location
+ *
+ * The greyed out code was for manual testing if the push notification goes through on the emulator
+ */
+
 public class NotificationsActivity extends AppCompatActivity {
+    //initialize variables
     private NotificationSender notificationSender;
     private JobCRUD jobCrud;
 
+    /**
+     * This method sets up all the UI components for noifications
+     * @param savedInstanceState The state the app is currently in
+     *
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -23,9 +37,17 @@ public class NotificationsActivity extends AppCompatActivity {
         jobCrud = new JobCRUD();
         notificationSender = new NotificationSender(this);
 
+        //listen for when a new job is added in a users location
         jobCrud.listenForNewJob(matchJob -> {
-            notificationSender.showLocalNotif("New Job Near You!", "A new job has been posted in your area");
+            //send a notification if it matches
+            notificationSender.tokenProvider.getAccessToken(token -> {
+                notificationSender.sendJobNotification(token);
+            });
         });
+
+
+        /*
+        //This code was used for testing if the logic actually sends a push notification
 
         Button testBtn = findViewById(R.id.btnTestJob);
         testBtn.setOnClickListener(v -> {
@@ -37,8 +59,12 @@ public class NotificationsActivity extends AppCompatActivity {
 
             notificationSender.showLocalNotif("New Job Near You!", testJob.getTitle());
         });
+         */
+
 
     }
+    /*
+    //continuation of manual testing
 
     public void testNotification(){
         simulateNewJob();
@@ -51,5 +77,11 @@ public class NotificationsActivity extends AppCompatActivity {
         testJob.setDescription("This is a test");
 
         notificationSender.showLocalNotif("New Job Near You!", testJob.getTitle());
+
+        notificationSender.tokenProvider.getAccessToken(token -> {
+            notificationSender.sendJobNotification(token);
+        });
     }
+     */
+
 }

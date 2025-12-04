@@ -5,7 +5,6 @@ import android.util.Log;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.dalcs.quickcash.ui.NotificationsActivity;
 import com.dalcs.quickcash.util.Job;
 import com.dalcs.quickcash.util.UserLocation;
 import com.google.firebase.auth.FirebaseAuth;
@@ -26,6 +25,11 @@ public class JobCRUD {
         userCRUD = new UserCRUD();
     }
 
+    /**
+     * Secondary constructor used for Testing notifications
+     * @param userCRUD user Firebase logic
+     * @param dbRef Firebase database reference
+     */
     public JobCRUD(UserCRUD userCRUD, DatabaseReference dbRef){
         this.userCRUD = userCRUD;
         this.databaseReference = dbRef;
@@ -57,12 +61,24 @@ public class JobCRUD {
         DatabaseReference newJobRef = databaseReference.push();
     }
 
+    /**
+     * Listens for a new job to be added to firebase
+     * @param callback Interface reference for JobsCallback
+     */
     public void listenForNewJob(JobsCallback callback){
         databaseReference.addChildEventListener(new ChildEventListener() {
+            /**
+             * An override for a Firebase method
+             * when a new job is added check if its location matches the users location
+             * @param snapshot An immutable snapshot of the data at the new child location
+             * @param previousChildName The key name of sibling location ordered before the new child. This
+             *     will be null for the first child node of a location.
+             */
             @Override
             public void onChildAdded(@NonNull DataSnapshot snapshot, @Nullable String previousChildName) {
                 Job newJob = snapshot.getValue(Job.class);
                 if(newJob != null){
+                    //check if locations match
                     checkJobMatch(newJob, callback);
                 }
             }
@@ -90,13 +106,21 @@ public class JobCRUD {
 
     }
 
+    /**
+     * Checks if  the location of job matches users location
+     * @param job Job to determine location of
+     * @param callback JobsCallback interface reference
+     */
     public void checkJobMatch(Job job, JobsCallback callback) {
+        //get job location
         String jobCity = job.getLocation();
         if(jobCity == null) return;
 
+        //get active user
         String uid = FirebaseAuth.getInstance().getUid();
         if(uid == null) return;
 
+        //get users location
         fetchUserCity(uid, userCity -> {
             if(userCity != null && userCity.equalsIgnoreCase(jobCity)){
                 callback.onMatched(job);
@@ -104,6 +128,11 @@ public class JobCRUD {
         });
     }
 
+    /**
+     * gets the location of the current user
+     * @param uid user id
+     * @param callback JobsCallback interface reference
+     */
     public void fetchUserCity(String uid, UserLocation.LocationCallback callback){
         userCRUD.getUserLocation(uid, callback);
     }
