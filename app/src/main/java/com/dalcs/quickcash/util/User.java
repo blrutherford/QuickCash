@@ -17,8 +17,23 @@ public class User {
         this.email = email;
         this.role = role;
     }
+    public User(){
+
+    }
 
     public String swapRole(){
         return null;
+    }
+    public String getFirstName(){
+        return firstName;
+    }
+    public String getLastName(){
+        return lastName;
+    }
+    public String getEmail(){
+        return email;
+    }
+    public String getRole(){
+        return role;
     }
 }

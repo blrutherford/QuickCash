@@ -68,6 +68,8 @@ public class JobCRUD {
                 for (DataSnapshot snapshot : dataSnapshot.getChildren()) {
                     Job job = snapshot.getValue(Job.class);
                     if (job != null) {
+                        String key = snapshot.getKey();
+                        job.setJobId(key);
                         jobs.add(job);
                     }
                 }
