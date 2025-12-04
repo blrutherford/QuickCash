@@ -146,6 +146,9 @@ public class EmployerDashboardUITest {
     @Test
     public void testShowsMessageForEmptyJobPosting() throws InterruptedException{
         Thread.sleep(3000);
+        // Run the setup again in case the test account has lingering posts
+        deleteAllJobsForTestUser();
+        launchAppAndLogin();
         onView(withText("No Current Job Postings.")).check(matches(isDisplayed()));
     }
 
