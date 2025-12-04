@@ -68,7 +68,7 @@ public class NotificationSenderTest {
 
     }
 
-    private void simulateNewJob(String jobCity, String userCity){
+    public void simulateNewJob(String jobCity, String userCity){
         doAnswer(invocation -> {
             UserLocation.LocationCallback callback = invocation.getArgument(1);
             callback.onLocationResult(userCity);
