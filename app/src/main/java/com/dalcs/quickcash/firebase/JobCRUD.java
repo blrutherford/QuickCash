@@ -59,6 +59,9 @@ public class JobCRUD {
     public void postJob(@NonNull Job job, @NonNull OnJobPostListener postListener, @NonNull OnErrorListener errorListener) {
         // Use push() to create a unique ID for the new job
         DatabaseReference newJobRef = databaseReference.push();
+        newJobRef.setValue(job)
+                .addOnSuccessListener(aVoid -> postListener.onJobPosted())
+                .addOnFailureListener(errorListener::onError);
     }
 
     /**

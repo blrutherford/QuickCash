@@ -14,6 +14,7 @@ import com.android.volley.RequestQueue;
 import com.android.volley.toolbox.JsonObjectRequest;
 import com.android.volley.toolbox.Volley;
 import com.dalcs.quickcash.R;
+import com.google.firebase.messaging.FirebaseMessaging;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -42,11 +43,21 @@ public class NotificationSender {
         this.context = context.getApplicationContext();
     }
 
+    public interface DeviceTokenCallback {
+        void onToken(String token);
+    }
+
+    public void getDeviceToken(DeviceTokenCallback callback){
+        FirebaseMessaging.getInstance().getToken()
+                .addOnSuccessListener(callback::onToken)
+                .addOnFailureListener(e -> Log.e("FCM_DEVICE_TOKEN", "Failed", e));
+    }
+
     /**
      * sends notification through firebase
      * @param authToken token for FCM API
      */
-    public void sendJobNotification(String authToken){
+    public void sendJobNotification(String authToken, String deviceToken){
         //create the JSON object
         try {
             JSONObject notification = new JSONObject();
@@ -54,7 +65,7 @@ public class NotificationSender {
             notification.put("body", "A new job has been posted in your area.");
 
             JSONObject message = new JSONObject();
-            message.put("topic", "jobs");
+            message.put("token", deviceToken);
             message.put("notification", notification);
 
             JSONObject root = new JSONObject();

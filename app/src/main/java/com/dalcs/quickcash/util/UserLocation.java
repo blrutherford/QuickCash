@@ -13,6 +13,7 @@ import androidx.core.app.ActivityCompat;
 import com.dalcs.quickcash.firebase.UserCRUD;
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationServices;
+import com.google.android.gms.location.Priority;
 
 import java.io.IOException;
 import java.util.List;
@@ -91,7 +92,10 @@ public class UserLocation {
                 != PackageManager.PERMISSION_GRANTED)
             return;
 
-        fusedLocationClient.getLastLocation().addOnSuccessListener(activity, location -> {
+        fusedLocationClient.getCurrentLocation(
+                Priority.PRIORITY_HIGH_ACCURACY,
+                null
+        ).addOnSuccessListener(activity, location -> {
             if (location != null) {
                 String city = getCityFromLocation(location);
                 callback.onLocationResult(city != null ? city : "Unknown");
@@ -127,7 +131,7 @@ public class UserLocation {
         return null;
     }
 
-    private void saveLocation(String location){
+    public void saveLocation(String location){
         userCRUD.saveUserLocation(location);
     }
 }

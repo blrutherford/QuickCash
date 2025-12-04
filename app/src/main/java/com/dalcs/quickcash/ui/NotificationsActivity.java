@@ -49,17 +49,18 @@ public class NotificationsActivity extends AppCompatActivity {
         //listen for when a new job is added in a users location
         jobCrud.listenForNewJob(matchJob -> {
             //send a notification if it matches
-            notificationSender.tokenProvider.getAccessToken(token -> {
-                notificationSender.sendJobNotification(token);
+            notificationSender.getDeviceToken(deviceToken -> {
+                notificationSender.tokenProvider.getAccessToken(serverToken -> {
+                    notificationSender.sendJobNotification(serverToken, deviceToken);
+                });
+            });
 
                 addNotification(new NotificationItem(
                         "New Job Near You!",
                         matchJob.getTitle(),
-                        matchJob.getJobId(),
                         matchJob.getLocation()
                 ));
             });
-        });
 
         recyclerView = findViewById(R.id.notificationsRecycler);
         notificationAdapter = new NotificationAdapter(notifList);

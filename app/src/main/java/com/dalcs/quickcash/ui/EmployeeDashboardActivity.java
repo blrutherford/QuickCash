@@ -103,6 +103,7 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
     private void updateCityName(String cityName) {
         currentCity = cityName;
         cityNameTextView.setText("Your city is " + cityName);
+        userLocation.saveLocation(cityName);
 
         //TO-DO #0 optional, but i can store longitude and latitude in addition to city name
         //TO-DO #1 fetch jobs that match the city
