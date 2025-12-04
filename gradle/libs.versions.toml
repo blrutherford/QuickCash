@@ -16,6 +16,7 @@ paypalAndroidSdk = "2.16.0"
 uiautomator = "2.3.0"
 core = "1.7.0"
 legacySupportV4 = "1.0.0"
+playServicesLocation = "21.3.0"
 
 [libraries]
 junit = { group = "junit", name = "junit", version.ref = "junit" }
@@ -33,6 +34,7 @@ paypal-android-sdk = { module = "com.paypal.sdk:paypal-android-sdk", version.ref
 uiautomator = { group = "androidx.test.uiautomator", name = "uiautomator", version.ref = "uiautomator" }
 core = { group = "androidx.test", name = "core", version.ref = "core" }
 legacy-support-v4 = { group = "androidx.legacy", name = "legacy-support-v4", version.ref = "legacySupportV4" }
+play-services-location = { group = "com.google.android.gms", name = "play-services-location", version.ref = "playServicesLocation" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

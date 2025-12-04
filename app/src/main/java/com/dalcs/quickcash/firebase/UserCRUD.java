@@ -6,6 +6,7 @@ import com.google.firebase.auth.AuthResult;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
+import com.dalcs.quickcash.util.UserLocation;
 
 public class UserCRUD {
 
@@ -116,4 +117,22 @@ public class UserCRUD {
                 .child("city")
                 .setValue(city);
     }
+
+    /**
+     * Get user location from Firebase
+     * @param uid - userID to check
+     * @param callback - interface
+     */
+    public void getUserLocation(String uid, UserLocation.LocationCallback callback) {
+        DatabaseReference locationRef = FirebaseDatabase.getInstance()
+                .getReference("users")
+                .child(uid)
+                .child("city");
+
+        locationRef.get().addOnSuccessListener(snapshot -> {
+            String city = snapshot.getValue(String.class);
+            callback.onLocationResult(city);
+        });
+    }
+
 }
