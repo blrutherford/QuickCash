@@ -115,8 +115,6 @@ public class EmployerApplicationsAdapter extends RecyclerView.Adapter<EmployerAp
             super(itemView);
             applicantName = itemView.findViewById(R.id.textApplicantName);
             statusView = itemView.findViewById(R.id.textApplicationStatus);
-            acceptButton = itemView.findViewById(R.id.buttonAccept);
-            rejectButton = itemView.findViewById(R.id.buttonReject);
         }
     }
 }
