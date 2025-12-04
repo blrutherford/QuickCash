@@ -2,6 +2,7 @@ package com.dalcs.quickcash.ui;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.widget.Button;
@@ -23,6 +24,7 @@ import com.dalcs.quickcash.firebase.JobCRUD;
 import com.dalcs.quickcash.util.Job;
 import com.dalcs.quickcash.util.DoStuffWithJobData;
 import com.dalcs.quickcash.util.UserLocation;
+import com.google.firebase.messaging.FirebaseMessaging;
 
 import java.util.List;
 
@@ -80,6 +82,16 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
         //get user location, display user location
         userLocation = new UserLocation(this);
         userLocation.requestLocation(this::updateCityName);
+
+        FirebaseMessaging.getInstance().subscribeToTopic("jobs")
+                .addOnCompleteListener(task -> {
+                    if (task.isSuccessful()) {
+                        Log.d("FCM", "Subscribed to jobs topic");
+                    } else{
+                        Log.e("FCM", "Failed to subscribe employee to jobs topic");
+                    }
+                });
+
     }
 
     @Override
