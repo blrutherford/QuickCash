@@ -10,6 +10,8 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.dalcs.quickcash.R;
 import com.dalcs.quickcash.firebase.JobCRUD;
 import com.dalcs.quickcash.util.Job;
+import com.dalcs.quickcash.util.NotificationAdapter;
+import com.dalcs.quickcash.util.NotificationItem;
 import com.dalcs.quickcash.util.NotificationSender;
 
 import java.util.ArrayList;

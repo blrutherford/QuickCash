@@ -70,15 +70,4 @@ public class NotifictionsUIAutomatorTest {
         );
         assertTrue("Notification label not found", labelFound);
     }
-
-    @Test
-    public void clickNotification(){
-        activityRule.get
-
-    }
-
-    @Test
-    public void method(){
-
-    }
 }
