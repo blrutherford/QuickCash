@@ -17,13 +17,28 @@ import androidx.appcompat.widget.Toolbar;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
 import com.dalcs.quickcash.R;
+import com.dalcs.quickcash.firebase.JobCRUD;
 import com.dalcs.quickcash.util.GeocoderTranslation;
+import com.dalcs.quickcash.util.Job;
+import com.dalcs.quickcash.util.JobDataFilter;
 import com.dalcs.quickcash.util.LocationPermissionManager;
 import com.dalcs.quickcash.util.UserLocation;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class EmployeeDashboardActivity extends AppCompatActivity {
 
+    //dashboard recycler with jobs stuff
+    private RecyclerView jobRecyclerView;
+    private JobSearchAdapter jobAdapter;
+    private List<Job> allJobs = new ArrayList<>();
+
+    //location stuff
     private UserLocation userLocation;
     private LocationPermissionManager permissionManager;
     private GeocoderTranslation geocoder;
@@ -49,11 +64,20 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
         cityNameTextView = findViewById(R.id.cityName);
         cityNameTextView.setText("Finding your city...");
 
-        //get location
+        //recycler set-up
+        jobRecyclerView = findViewById(R.id.jobsUserCityRcylView);
+        jobAdapter = new JobSearchAdapter();
+        jobRecyclerView.setLayoutManager(new LinearLayoutManager(this));
+        jobRecyclerView.setAdapter(jobAdapter);
+
+        //location set-up
         permissionManager = new LocationPermissionManager(this);
         userLocation = new UserLocation(this);
         geocoder = new GeocoderTranslation(this);
+
+        //go crazy time
         requestCity();
+        loadAllJobs();
 
         boolean shouldShowToast = getIntent().getBooleanExtra("SHOW_ROLE_SWITCH_TOAST_EMPLOYEE", false);
         if (shouldShowToast){
@@ -107,9 +131,9 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
         runOnUiThread(() -> {
             currentCity = city;
             cityNameTextView.setText("You're in " + city + "!");
+            filterJobsByLocation(currentCity);
         });
     }
-
 
     @RequiresPermission(allOf = {Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION})
     @Override
@@ -121,7 +145,39 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
                 requestCity();
             } else {
                 updateCity("Location permission is required to show nearby jobs.");
+                jobAdapter.update(new ArrayList<>());
             }
+        }
+    }
+
+    private void loadAllJobs() {
+        new JobCRUD().getAllJobs(new JobCRUD.OnJobsReadListener() {
+            @Override
+            public void onJobsLoaded(List<Job> fetchedJobs) {
+                allJobs.clear();
+                allJobs.addAll(fetchedJobs);
+                filterJobsByLocation(currentCity);
+            }
+
+            @Override
+            public void onNoJobsFound() {
+                allJobs.clear();
+                jobAdapter.update(new ArrayList<>());
+                Toast.makeText(EmployeeDashboardActivity.this, "No jobs available.", Toast.LENGTH_SHORT).show();
+            }
+        }, e -> Toast.makeText(EmployeeDashboardActivity.this, "Firebase error: " + e.getMessage(), Toast.LENGTH_LONG).show());
+    }
+
+    private void filterJobsByLocation(String city) {
+        if (city == null || city.isEmpty()) return;
+
+        List<Job> localJobs = JobDataFilter.getJobsByMatching(allJobs, "location", city);
+
+        if (localJobs.isEmpty()) {
+            Toast.makeText(this, "No jobs available in your area.", Toast.LENGTH_SHORT).show();
+            jobAdapter.update(new ArrayList<>());
+        } else {
+            jobAdapter.update(localJobs);
         }
     }
 }
