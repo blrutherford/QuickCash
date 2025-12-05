@@ -47,6 +47,7 @@ public class JobCRUD {
      */
     public interface OnJobsReadListener {
         void onJobsLoaded(List<Job> jobs);
+
         void onNoJobsFound();
     }
 

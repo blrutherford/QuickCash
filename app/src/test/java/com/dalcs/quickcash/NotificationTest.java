@@ -10,8 +10,11 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import android.app.PendingIntent;
+
 import com.dalcs.quickcash.firebase.JobCRUD;
 import com.dalcs.quickcash.firebase.UserCRUD;
+import com.dalcs.quickcash.util.JobNotificationManager;
 import com.dalcs.quickcash.util.NotificationSender;
 import com.dalcs.quickcash.util.Job;
 import com.dalcs.quickcash.util.UserLocation;
@@ -25,22 +28,25 @@ import org.junit.runner.RunWith;
 
 import org.mockito.MockedStatic;
 import org.mockito.junit.MockitoJUnitRunner;
+import org.robolectric.versioning.AndroidVersions;
 
 @RunWith(MockitoJUnitRunner.class)
 public class NotificationTest {
 
     NotificationSender sender;
     UserCRUD userCRUD;
-    JobCRUD jobCRUD;
+    JobNotificationManager manager;
+    PendingIntent intent;
+    String uid;
+
 
     @Before
     public void setup(){
         userCRUD = mock(UserCRUD.class);
-        jobCRUD = new JobCRUD();
-
         sender = mock(NotificationSender.class);
-        FirebaseAuth mAuth = mock(FirebaseAuth.class);
-        when(mAuth.getUid()).thenReturn("user123");
+        manager = new JobNotificationManager(userCRUD, sender);
+        intent = mock(PendingIntent.class);
+        uid = "user123";
     }
 
     @Test
@@ -62,14 +68,15 @@ public class NotificationTest {
             UserLocation.LocationCallback callback = invocation.getArgument(1);
             callback.onLocationResult(userCity);
             return null;
-        }).when(jobCRUD.userCRUD).getUserLocation(anyString(), any());
+        }).when(userCRUD).getUserLocation(eq(uid), any());
 
-        Job testJob = new Job();
-        testJob.setTitle("Test Job");
-        testJob.setLocation(jobCity);
-        testJob.setDescription("This is a test job to check if notifications are working");
+        Job job = new Job();
+        job.setTitle("Test job");
+        job.setDescription("Unit test notification");
+        job.setLocation(jobCity);
 
-        jobCRUD.checkJobMatch(testJob, job ->sender.showLocalNotif("New Job Near You!", job.getTitle()));
+        manager.handleNewJob(job.getTitle(), job.getLocation(), intent, "user123");
+
     }
 
 }

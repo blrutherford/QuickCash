@@ -48,8 +48,4 @@ public class NotificationSender {
             manager.notify(notificationId, builder.build());
         }
     }
-
-    public void showLocalNotif(){
-
-    }
 }

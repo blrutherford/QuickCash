@@ -12,7 +12,9 @@ import androidx.core.app.NotificationCompat;
 
 import com.dalcs.quickcash.R;
 import com.dalcs.quickcash.ViewPushNotificationActivity;
+import com.dalcs.quickcash.util.JobNotificationManager;
 import com.dalcs.quickcash.util.NotificationSender;
+import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.messaging.FirebaseMessagingService;
 import com.google.firebase.messaging.RemoteMessage;
 
@@ -62,6 +64,11 @@ public class MyFirebaseMessagingService extends FirebaseMessagingService {
         PendingIntent pendingIntent = PendingIntent.getActivity(getApplicationContext(), 10, intent,  PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE);
 
         NotificationSender sender = new NotificationSender(this);
-        sender.showNotification(title, body, pendingIntent);
+        JobNotificationManager manager = new JobNotificationManager(new UserCRUD(), sender);
+
+        String uid = FirebaseAuth.getInstance().getUid();
+        if(uid != null){
+            manager.handleNewJob(title, jobLocation, pendingIntent, uid);
+        }
     }
 }
