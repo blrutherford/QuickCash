@@ -3,7 +3,9 @@ package com.dalcs.quickcash.ui;
 import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.widget.Button;
@@ -11,6 +13,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
+import androidx.annotation.NonNull;
 import androidx.annotation.RequiresPermission;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
@@ -28,6 +31,10 @@ import com.dalcs.quickcash.util.Job;
 import com.dalcs.quickcash.util.JobDataFilter;
 import com.dalcs.quickcash.util.LocationPermissionManager;
 import com.dalcs.quickcash.util.UserLocation;
+import com.dalcs.quickcash.firebase.JobCRUD;
+import com.google.firebase.messaging.FirebaseMessaging;
+
+import java.util.List;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -66,6 +73,7 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
     private GeocoderTranslation geocoder;
     private TextView cityNameTextView;
     private String currentCity = "";
+    private JobCRUD jobCRUD;
 
     @RequiresPermission(allOf = {Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION})
     @Override
@@ -78,6 +86,8 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+
+        jobCRUD = new JobCRUD();
 
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
@@ -101,6 +111,15 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
         requestCity();
         loadAllJobs();
 
+        FirebaseMessaging.getInstance().subscribeToTopic("jobs")
+                .addOnCompleteListener(task -> {
+                    if (task.isSuccessful()) {
+                        Log.d("FCM", "Subscribed to jobs topic");
+                    } else{
+                        Log.e("FCM", "Failed to subscribe employee to jobs topic");
+                    }
+                });
+
         boolean shouldShowToast = getIntent().getBooleanExtra("SHOW_ROLE_SWITCH_TOAST_EMPLOYEE", false);
         if (shouldShowToast){
             Toast.makeText(this, "Successfully changed to Employee", Toast.LENGTH_SHORT).show();
@@ -112,7 +131,6 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
             startActivity(intent);
         });
     }
-
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.menu_dashboard, menu);
@@ -156,6 +174,11 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
             new UserCRUD().saveUserLocation(city);
             filterJobsByLocation(currentCity);
         });
+
+        //code from retry-notif  branch
+        currentCity = city.trim();
+        SharedPreferences prefs = getSharedPreferences("quickcash", MODE_PRIVATE);
+        prefs.edit().putString("user_city", currentCity).apply();
     }
 
     @RequiresPermission(allOf = {Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION})

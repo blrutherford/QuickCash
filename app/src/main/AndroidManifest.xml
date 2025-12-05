@@ -14,7 +14,9 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.QuickCash">
-
+        <activity
+            android:name=".ViewPushNotificationActivity"
+            android:exported="false" />
         <activity android:name=".ui.ApplicationActivity" />
 
         <activity android:name=".ui.ResetPasswordActivity" />
@@ -38,6 +40,14 @@
         <activity android:name=".ui.JobSearch" />
         <activity android:name=".ui.JobDetail" />
         <activity android:name=".ui.JobMapActivity" />
+        <service
+            android:name=".firebase.MyFirebaseMessagingService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+
 
         <meta-data
             android:name="com.google.android.geo.API_KEY"
