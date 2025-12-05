@@ -108,31 +108,29 @@ public class UserCRUD {
      * Save the users current location to Firebase
      * @param city - city name to be saved to Firebase
      */
-    public static void saveUserLocation(String city){
-        String uid = FirebaseAuth.getInstance().getUid();
-        if(uid == null) return;
+    public void saveUserLocation(String city) {
+        String uid = getUserId();
+        if (uid == null || uid.isEmpty()) return;
 
-        FirebaseDatabase.getInstance().getReference("users")
-                .child(uid)
+        usersDbRef.child(uid)
                 .child("city")
                 .setValue(city);
     }
 
-    /**
-     * Get user location from Firebase
-     * @param uid - userID to check
-     * @param callback - interface
-     */
-    public void getUserLocation(String uid, UserLocation.LocationCallback callback) {
-        DatabaseReference locationRef = FirebaseDatabase.getInstance()
-                .getReference("users")
-                .child(uid)
-                .child("city");
-
-        locationRef.get().addOnSuccessListener(snapshot -> {
-            String city = snapshot.getValue(String.class);
-            callback.onLocationResult(city);
-        });
+    public interface CityCallback {
+        void onCityReceived(String city);
+        void onError(Exception e);
     }
 
+    public void getUserLocation(String uid, CityCallback callback) {
+        usersDbRef.child(uid)
+                .child("city")
+                .get()
+                .addOnSuccessListener(snapshot -> {
+                    String city = snapshot.getValue(String.class);
+                    if (city == null) city = "Unknown. Value stored in firebase was null.";
+                    callback.onCityReceived(city);
+                })
+                .addOnFailureListener(callback::onError);
+    }
 }

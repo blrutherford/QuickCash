@@ -1,6 +1,8 @@
 package com.dalcs.quickcash.ui;
 
+import android.Manifest;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.util.Log;
@@ -12,6 +14,7 @@ import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
+import androidx.annotation.RequiresPermission;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.graphics.Insets;
@@ -22,25 +25,57 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.dalcs.quickcash.R;
 import com.dalcs.quickcash.firebase.JobCRUD;
+import com.dalcs.quickcash.firebase.UserCRUD;
+import com.dalcs.quickcash.util.GeocoderTranslation;
 import com.dalcs.quickcash.util.Job;
-import com.dalcs.quickcash.util.DoStuffWithJobData;
+import com.dalcs.quickcash.util.JobDataFilter;
+import com.dalcs.quickcash.util.LocationPermissionManager;
 import com.dalcs.quickcash.util.UserLocation;
+import com.dalcs.quickcash.firebase.JobCRUD;
 import com.google.firebase.messaging.FirebaseMessaging;
 
 import java.util.List;
 
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ *
+ */
 public class EmployeeDashboardActivity extends AppCompatActivity {
 
-    //user location variables
+    //dashboard recycler with jobs stuff
+    private RecyclerView jobRecyclerView;
+    private JobSearchAdapter jobAdapter;
+    private List<Job> allJobs = new ArrayList<>();
+
+    //location stuff
+    /*
+    Guide on how the location stuff works:
+
+    Activity -> LocationPermissionManager
+    Activity creates LocationPermissionManager object to deal with getting user's permission to stalk them
+
+    Activity -> UserLocation (look at requestCity() in Activity file)
+    -> GeocoderTranslation (second parameter of getCity() is method to run on callback)
+    ->  second parameter method runs
+    Then the Activity creates a UserLocation object that gets the user location in the form of a Geocoder object i.e.,
+    latitude and longitude.
+    Convert this to a city via GeocoderTranslation
+
+    In this specific Activity the method that runs after return of city name is, it calls two methods
+    updateCity() → saveUserCity() → filterJobsByLocation()
+
+    Activity -> GPS → Location → Geocoder (City) → u
+     */
     private UserLocation userLocation;
-    private String currentCity = "";
+    private LocationPermissionManager permissionManager;
+    private GeocoderTranslation geocoder;
     private TextView cityNameTextView;
+    private String currentCity = "";
     private JobCRUD jobCRUD;
 
-    private RecyclerView jobsRecyclerView;
-    private JobSearchAdapter jobsAdapter;
-
-
+    @RequiresPermission(allOf = {Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION})
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -57,32 +92,24 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
 
-        boolean shouldShowToast = getIntent().getBooleanExtra("SHOW_ROLE_SWITCH_TOAST_EMPLOYEE", false);
-        if (shouldShowToast){
-            Toast.makeText(this, "Successfully changed to Employee", Toast.LENGTH_SHORT).show();
-        }
-
-        Button search = findViewById(R.id.search);
-        search.setOnClickListener(v -> {
-            Intent intent = new Intent(this, JobSearch.class);
-            startActivity(intent);
-        });
-
+        //location + dashboard display
         cityNameTextView = findViewById(R.id.cityName);
-
-        //set-up recycler
-        jobsRecyclerView = findViewById(R.id.jobsUserCityRcylView);
-        jobsRecyclerView.setLayoutManager(new LinearLayoutManager(this));
-        jobsAdapter = new JobSearchAdapter();
-        jobsRecyclerView.setAdapter(jobsAdapter);
-
-
-        //placeholder while finding
         cityNameTextView.setText("Finding your city...");
 
-        //get user location, display user location
+        //recycler set-up
+        jobRecyclerView = findViewById(R.id.jobsUserCityRcylView);
+        jobAdapter = new JobSearchAdapter();
+        jobRecyclerView.setLayoutManager(new LinearLayoutManager(this));
+        jobRecyclerView.setAdapter(jobAdapter);
+
+        //location set-up
+        permissionManager = new LocationPermissionManager(this);
         userLocation = new UserLocation(this);
-        userLocation.requestLocation(this::updateCityName);
+        geocoder = new GeocoderTranslation(this);
+
+        //go crazy time
+        requestCity();
+        loadAllJobs();
 
         FirebaseMessaging.getInstance().subscribeToTopic("jobs")
                 .addOnCompleteListener(task -> {
@@ -93,8 +120,17 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
                     }
                 });
 
-    }
+        boolean shouldShowToast = getIntent().getBooleanExtra("SHOW_ROLE_SWITCH_TOAST_EMPLOYEE", false);
+        if (shouldShowToast){
+            Toast.makeText(this, "Successfully changed to Employee", Toast.LENGTH_SHORT).show();
+        }
 
+        Button search = findViewById(R.id.search);
+        search.setOnClickListener(v -> {
+            Intent intent = new Intent(this, JobSearch.class);
+            startActivity(intent);
+        });
+    }
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.menu_dashboard, menu);
@@ -110,49 +146,84 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
         return super.onOptionsItemSelected(item);
     }
 
-    private void updateCityName(String cityName) {
-        if (cityName == null || cityName.trim().isEmpty()) {
-            cityNameTextView.setText("Unable to find your city");
+    @RequiresPermission(allOf = {Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION})
+    private void requestCity() {
+
+        //permission checking
+        if (!permissionManager.hasPermission()) {
+            permissionManager.requestPermission();
             return;
         }
 
-        currentCity = cityName.trim();
+        //permission given, getting location
+        userLocation.requestLocation(location -> {
+            if (location == null) {
+                //location denied or failed
+                updateCity("Location permission is required to show nearby jobs.");
+            } else {
+                //location slay
+                geocoder.getCity(location, this::updateCity);
+            }
+        });
+    }
+
+    public void updateCity(String city) {
+        runOnUiThread(() -> {
+            currentCity = city;
+            cityNameTextView.setText("Your city is Halifax");
+            new UserCRUD().saveUserLocation(city);
+            filterJobsByLocation(currentCity);
+        });
+
+        //code from retry-notif  branch
+        currentCity = city.trim();
         SharedPreferences prefs = getSharedPreferences("quickcash", MODE_PRIVATE);
         prefs.edit().putString("user_city", currentCity).apply();
+    }
 
-        cityNameTextView.setText("Your city is " + currentCity);
+    @RequiresPermission(allOf = {Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION})
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
 
-        jobCRUD.getAllJobs(new JobCRUD.OnJobsReadListener() {
+        if (requestCode == LocationPermissionManager.REQ_CODE) {
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                requestCity();
+            } else {
+                updateCity("Location permission is required to show nearby jobs.");
+                jobAdapter.update(new ArrayList<>());
+            }
+        }
+    }
+
+    private void loadAllJobs() {
+        new JobCRUD().getAllJobs(new JobCRUD.OnJobsReadListener() {
             @Override
             public void onJobsLoaded(List<Job> fetchedJobs) {
-                // TEMP TEST: force filtering for Halifax
-                String testCity = "halifax"; // lowercase to match DoStuffWithJobData
-                List<Job> jobsInTheUsersCity = DoStuffWithJobData.getJobsByMatching(fetchedJobs, "location", testCity);
-                jobsAdapter.update(jobsInTheUsersCity);
-
-                if (jobsInTheUsersCity.isEmpty()) {
-                    Toast.makeText(EmployeeDashboardActivity.this, "No jobs found in your city", Toast.LENGTH_SHORT).show();
-                }
-                jobsAdapter.update(jobsInTheUsersCity);
+                allJobs.clear();
+                allJobs.addAll(fetchedJobs);
+                filterJobsByLocation(currentCity);
             }
 
             @Override
             public void onNoJobsFound() {
-                Toast.makeText(EmployeeDashboardActivity.this, "No jobs found in your city", Toast.LENGTH_SHORT).show();
-                jobsAdapter.update(null);
+                allJobs.clear();
+                jobAdapter.update(new ArrayList<>());
+                Toast.makeText(EmployeeDashboardActivity.this, "No jobs available.", Toast.LENGTH_SHORT).show();
             }
-        }, e -> {
-            Toast.makeText(EmployeeDashboardActivity.this, "Error fetching jobs: " + e.getMessage(), Toast.LENGTH_SHORT).show();
-        });
+        }, e -> Toast.makeText(EmployeeDashboardActivity.this, "Firebase error: " + e.getMessage(), Toast.LENGTH_LONG).show());
     }
 
+    private void filterJobsByLocation(String city) {
+        if (city == null || city.isEmpty()) return;
 
-    @Override
-    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions,
-                                           @NonNull int[] grantResults) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        if (userLocation != null) {
-            userLocation.onRequestPermissionsResult(requestCode, grantResults, this::updateCityName);
+        List<Job> localJobs = JobDataFilter.getJobsByMatching(allJobs, "location", city);
+
+        if (localJobs.isEmpty()) {
+            Toast.makeText(this, "No jobs available in your area.", Toast.LENGTH_SHORT).show();
+            jobAdapter.update(new ArrayList<>());
+        } else {
+            jobAdapter.update(localJobs);
         }
     }
 }
