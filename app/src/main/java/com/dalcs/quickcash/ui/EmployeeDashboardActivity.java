@@ -22,6 +22,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.dalcs.quickcash.R;
 import com.dalcs.quickcash.firebase.JobCRUD;
+import com.dalcs.quickcash.firebase.UserCRUD;
 import com.dalcs.quickcash.util.GeocoderTranslation;
 import com.dalcs.quickcash.util.Job;
 import com.dalcs.quickcash.util.JobDataFilter;
@@ -31,6 +32,9 @@ import com.dalcs.quickcash.util.UserLocation;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ *
+ */
 public class EmployeeDashboardActivity extends AppCompatActivity {
 
     //dashboard recycler with jobs stuff
@@ -39,6 +43,24 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
     private List<Job> allJobs = new ArrayList<>();
 
     //location stuff
+    /*
+    Guide on how the location stuff works:
+
+    Activity -> LocationPermissionManager
+    Activity creates LocationPermissionManager object to deal with getting user's permission to stalk them
+
+    Activity -> UserLocation (look at requestCity() in Activity file)
+    -> GeocoderTranslation (second parameter of getCity() is method to run on callback)
+    ->  second parameter method runs
+    Then the Activity creates a UserLocation object that gets the user location in the form of a Geocoder object i.e.,
+    latitude and longitude.
+    Convert this to a city via GeocoderTranslation
+
+    In this specific Activity the method that runs after return of city name is, it calls two methods
+    updateCity() → saveUserCity() → filterJobsByLocation()
+
+    Activity -> GPS → Location → Geocoder (City) → u
+     */
     private UserLocation userLocation;
     private LocationPermissionManager permissionManager;
     private GeocoderTranslation geocoder;
@@ -127,10 +149,11 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
         });
     }
 
-    private void updateCity(String city) {
+    public void updateCity(String city) {
         runOnUiThread(() -> {
             currentCity = city;
-            cityNameTextView.setText("You're in " + city + "!");
+            cityNameTextView.setText("Your city is Halifax");
+            new UserCRUD().saveUserLocation(city);
             filterJobsByLocation(currentCity);
         });
     }
