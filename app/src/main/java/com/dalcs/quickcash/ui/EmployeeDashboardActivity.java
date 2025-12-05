@@ -1,10 +1,13 @@
 package com.dalcs.quickcash.ui;
 
 import android.Manifest;
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.SharedPreferences;
+import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -17,6 +20,9 @@ import androidx.annotation.NonNull;
 import androidx.annotation.RequiresPermission;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
+import androidx.core.app.ActivityCompat;
+import androidx.core.app.NotificationManagerCompat;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -38,6 +44,7 @@ import java.util.List;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 /**
  *
@@ -48,6 +55,8 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
     private RecyclerView jobRecyclerView;
     private JobSearchAdapter jobAdapter;
     private List<Job> allJobs = new ArrayList<>();
+
+    private static final int NOTIF_PERMISSION_REQUEST = 1001;
 
     //location stuff
     /*
@@ -130,6 +139,9 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
             Intent intent = new Intent(this, JobSearch.class);
             startActivity(intent);
         });
+
+        checkAndRequestNotificationPermission();
+        checkIfNotificationsDisabled();
     }
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
@@ -224,6 +236,37 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
             jobAdapter.update(new ArrayList<>());
         } else {
             jobAdapter.update(localJobs);
+        }
+    }
+
+    private void checkAndRequestNotificationPermission(){
+        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU){
+            if(ContextCompat.checkSelfPermission(this,
+                    Manifest.permission.POST_NOTIFICATIONS)
+            != PackageManager.PERMISSION_GRANTED) {
+                ActivityCompat.requestPermissions(
+                        this,
+                        new String[]{Manifest.permission.POST_NOTIFICATIONS},
+                        NOTIF_PERMISSION_REQUEST
+                );
+            }
+        }
+    }
+
+    private void checkIfNotificationsDisabled(){
+        NotificationManagerCompat nm = NotificationManagerCompat.from(this);
+
+        if (!nm.areNotificationsEnabled()){
+            new AlertDialog.Builder(this)
+                    .setTitle("Enable Notifications")
+                    .setMessage("To receive job alerts, please enable notifications")
+                    .setPositiveButton("Open Settings", (dialog, which) -> {
+                        Intent intent = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
+                        startActivity(intent);
+                    })
+                    .setNegativeButton("Cancel", null)
+                    .show();
         }
     }
 }
