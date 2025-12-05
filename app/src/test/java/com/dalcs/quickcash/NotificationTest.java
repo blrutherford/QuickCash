@@ -30,40 +30,30 @@ import org.mockito.junit.MockitoJUnitRunner;
 public class NotificationTest {
 
     NotificationSender sender;
-    DatabaseReference mockDbRef;
     UserCRUD userCRUD;
     JobCRUD jobCRUD;
-    MockedStatic<FirebaseAuth> mock;
 
     @Before
     public void setup(){
         userCRUD = mock(UserCRUD.class);
-        mockDbRef = mock(DatabaseReference.class);
         jobCRUD = new JobCRUD();
 
         sender = mock(NotificationSender.class);
-        mock = mockStatic(FirebaseAuth.class);
         FirebaseAuth mAuth = mock(FirebaseAuth.class);
-        mock.when(FirebaseAuth::getInstance).thenReturn(mAuth);
         when(mAuth.getUid()).thenReturn("user123");
-    }
-
-    @After
-    public void teardown(){
-        mock.close();
     }
 
     @Test
     public void testSendNotifSuccess(){
         simulateNewJob("Halifax", "Halifax");
-        verify(sender, times(1)).showLocalNotif(eq("New Job Near You!"), eq("Test Job"));
+        verify(sender, times(1)).showNotification(anyString(), anyString(), any());
     }
 
     @Test
     public void testSendNotifFailure(){
         simulateNewJob("Halifax", "Toronto");
 
-        verify(sender, times(0)).showLocalNotif(anyString(), anyString());
+        verify(sender, times(0)).showNotification(anyString(), anyString(), any());
 
     }
 

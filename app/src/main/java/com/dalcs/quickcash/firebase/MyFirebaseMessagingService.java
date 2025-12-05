@@ -12,6 +12,7 @@ import androidx.core.app.NotificationCompat;
 
 import com.dalcs.quickcash.R;
 import com.dalcs.quickcash.ViewPushNotificationActivity;
+import com.dalcs.quickcash.util.NotificationSender;
 import com.google.firebase.messaging.FirebaseMessagingService;
 import com.google.firebase.messaging.RemoteMessage;
 
@@ -20,6 +21,8 @@ import java.util.Map;
 //firebase messaging service from the build.gradle file
 //runs in the background
 public class MyFirebaseMessagingService extends FirebaseMessagingService {
+
+    private NotificationSender sender;
 
     //creating a token, registering with the firebase messaging service
     @Override
@@ -58,33 +61,7 @@ public class MyFirebaseMessagingService extends FirebaseMessagingService {
         //based on the flag, the notification will be displayed
         PendingIntent pendingIntent = PendingIntent.getActivity(getApplicationContext(), 10, intent,  PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE);
 
-        // Create a notification that will be displayed in the notification tray.
-        NotificationCompat.Builder notificationBuilder =
-                new NotificationCompat.Builder(this, "jobs")
-                        .setSmallIcon(R.drawable.baseline_notifications_24)
-                        .setContentTitle(title)
-                        .setContentText(body)
-                        .setPriority(NotificationCompat.PRIORITY_HIGH);
-
-        // Add the intent to the notification.
-        notificationBuilder.setContentIntent(pendingIntent);
-
-        // Notification manager to display the notification.
-        NotificationManager notificationManager = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-        int id = (int) System.currentTimeMillis();
-        if (notificationManager == null) {
-            Log.e("NotificationError", "NotificationManager is null.");
-            return;
-        }
-
-        // If the build version is greater than, put the notification in a channel.
-        //grouping the notifications
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            NotificationChannel channel = new NotificationChannel("jobs", "jobs", NotificationManager.IMPORTANCE_HIGH);
-            notificationManager.createNotificationChannel(channel);
-        }
-
-        // Display the push notification.
-        notificationManager.notify(id, notificationBuilder.build());
+        NotificationSender sender = new NotificationSender(this);
+        sender.showNotification(title, body, pendingIntent);
     }
 }
