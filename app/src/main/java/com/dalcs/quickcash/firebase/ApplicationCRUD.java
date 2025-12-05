@@ -26,6 +26,7 @@ public class ApplicationCRUD {
         applicationsRef = database.getReference("jobApplications");
     }
 
+    // ... other interfaces remain the same ...
     public interface OnApplicationSubmitListener {
         void onApplicationSubmitted();
     }
@@ -72,13 +73,6 @@ public class ApplicationCRUD {
                 .addOnFailureListener(errorListener::onError);
     }
 
-    /**
-     * Retrieves all applications from the database that match a specific job ID.
-     *
-     * @param jobId The ID of the job to find applications for.
-     * @param loadedListener A listener to be called on successful retrieval.
-     * @param errorListener A listener to be called if an error occurs.
-     */
     public void getApplicationsByJobId(@NonNull String jobId,
                                        @NonNull OnApplicationsLoadedListener loadedListener,
                                        @NonNull OnErrorListener errorListener) {
@@ -110,12 +104,37 @@ public class ApplicationCRUD {
     }
 
     /**
-     * Updates the status of a specific application in the database.
-     * @param applicationId The unique ID of the application to update.
-     * @param newStatus The new status (ACCEPTED or DECLINED).
-     * @param updateListener A listener to be called on successful update.
-     * @param errorListener A listener to be called if an error occurs.
+     * @param applicantId The UID of the employee.
+     * @param loadedListener A listener for successful data retrieval.
+     * @param errorListener A listener for errors.
      */
+    public void getApplicationsByApplicantId(@NonNull String applicantId,
+                                             @NonNull OnApplicationsLoadedListener loadedListener,
+                                             @NonNull OnErrorListener errorListener) {
+        Query query = applicationsRef.orderByChild("applicantId").equalTo(applicantId);
+
+        query.addValueEventListener(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                List<Application> applications = new ArrayList<>();
+                for (DataSnapshot appSnap : snapshot.getChildren()) {
+                    Application app = appSnap.getValue(Application.class);
+                    if (app != null) {
+                        app.setApplicationId(appSnap.getKey());
+                        applications.add(app);
+                    }
+                }
+                loadedListener.onApplicationsLoaded(applications);
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                errorListener.onError(error.toException());
+            }
+        });
+    }
+
+
     public void updateApplicationStatus(@NonNull String applicationId,
                                         @NonNull Application.ApplicationStatus newStatus,
                                         @NonNull OnStatusUpdateListener updateListener,
@@ -130,4 +149,3 @@ public class ApplicationCRUD {
                 .addOnFailureListener(errorListener::onError);
     }
 }
-

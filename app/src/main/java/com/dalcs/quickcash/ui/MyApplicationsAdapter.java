@@ -25,13 +25,11 @@ public class MyApplicationsAdapter extends RecyclerView.Adapter<MyApplicationsAd
 
     private final Context context;
     private final List<Application> applications;
-    // FIX: Add an instance of ApplicationCRUD
     private final ApplicationCRUD applicationCRUD;
 
     public MyApplicationsAdapter(Context context, List<Application> applications) {
         this.context = context;
         this.applications = applications;
-        // FIX: Initialize ApplicationCRUD
         this.applicationCRUD = new ApplicationCRUD();
     }
 

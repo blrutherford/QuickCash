@@ -14,7 +14,7 @@ import com.dalcs.quickcash.model.Application;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
-import com.google.firebase.database.FirebaseDatabase;
+import com.dalcs.quickcash.firebase.ApplicationCRUD;
 import com.google.firebase.database.ValueEventListener;
 
 import java.util.ArrayList;
@@ -32,6 +32,8 @@ public class MyApplicationsActivity extends AppCompatActivity {
     private MyApplicationsAdapter adapter;
     private List<Application> applications = new ArrayList<>();
     private String currentUserId;
+    private ApplicationCRUD applicationCRUD;
+
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -43,6 +45,7 @@ public class MyApplicationsActivity extends AppCompatActivity {
 
         adapter = new MyApplicationsAdapter(this, applications);
         recyclerView.setAdapter(adapter);
+        applicationCRUD = new ApplicationCRUD();
 
         // Logged-in employee ID
         currentUserId = FirebaseAuth.getInstance().getUid();
@@ -55,38 +58,19 @@ public class MyApplicationsActivity extends AppCompatActivity {
         loadMyApplications();
     }
 
-    /**
-     * Subscribes to the /jobApplications node, filtered by the logged-in
-     * user id, and updates the RecyclerView whenever data changes.
-     */
     private void loadMyApplications() {
-        FirebaseDatabase.getInstance().getReference("jobApplications")
-                .orderByChild("applicantId")
-                .equalTo(currentUserId)
-                .addValueEventListener(new ValueEventListener() {
-                    @Override
-                    public void onDataChange(@NonNull DataSnapshot snapshot) {
-                        applications.clear();
-
-                        for (DataSnapshot appSnap : snapshot.getChildren()) {
-
-                            Application app = appSnap.getValue(Application.class);
-
-                            if (app != null) {
-                                // Store the Realtime Database key, which is not part of the main object.
-                                app.setApplicationId(appSnap.getKey());
-                                applications.add(app);
-                            }
-                        }
-
-                        adapter.notifyDataSetChanged();
-                    }
-
-                    @Override
-                    public void onCancelled(@NonNull DatabaseError error) {
-                        Toast.makeText(MyApplicationsActivity.this,
-                                "Failed to load applications.", Toast.LENGTH_SHORT).show();
-                    }
-                });
+        applicationCRUD.getApplicationsByApplicantId(currentUserId,
+                // OnApplicationsLoadedListener
+                loadedApplications -> {
+                    applications.clear();
+                    applications.addAll(loadedApplications);
+                    adapter.notifyDataSetChanged();
+                },
+                // OnErrorListener
+                error -> {
+                    Toast.makeText(MyApplicationsActivity.this,
+                            "Failed to load applications.", Toast.LENGTH_SHORT).show();
+                }
+        );
     }
 }
