@@ -39,8 +39,7 @@ public class NotificationTest {
     public void setup(){
         userCRUD = mock(UserCRUD.class);
         mockDbRef = mock(DatabaseReference.class);
-        jobCRUD = new JobCRUD(userCRUD, mockDbRef);
-        jobCRUD.userCRUD = userCRUD;
+        jobCRUD = new JobCRUD();
 
         sender = mock(NotificationSender.class);
         mock = mockStatic(FirebaseAuth.class);
