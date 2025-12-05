@@ -22,7 +22,7 @@ import androidx.test.uiautomator.UiDevice;
 import androidx.test.uiautomator.Until;
 
 import com.dalcs.quickcash.model.Application;
-import com.dalcs.quickcash.ui.Application.JobApplicationReviewActivity;
+import com.dalcs.quickcash.ui.Employer.ApplicationReview.JobApplicationReviewActivity;
 import com.dalcs.quickcash.model.Job;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;

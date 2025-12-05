@@ -1,4 +1,4 @@
-package com.dalcs.quickcash.ui;
+package com.dalcs.quickcash.ui.Employer;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -22,8 +22,11 @@ import androidx.core.view.WindowInsetsCompat;
 import com.dalcs.quickcash.R;
 import com.dalcs.quickcash.firebase.JobCRUD;
 import com.dalcs.quickcash.firebase.UserCRUD;
-import com.dalcs.quickcash.ui.Application.JobApplicationReviewActivity;
+import com.dalcs.quickcash.ui.Employer.ApplicationReview.JobApplicationReviewActivity;
 import com.dalcs.quickcash.model.Job;
+import com.dalcs.quickcash.ui.Employer.PostJob.JobPostingActivity;
+import com.dalcs.quickcash.ui.LoginActivity;
+import com.dalcs.quickcash.ui.SettingActivity;
 
 import java.util.List;
 

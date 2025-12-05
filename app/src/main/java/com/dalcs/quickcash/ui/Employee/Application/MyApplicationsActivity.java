@@ -1,9 +1,8 @@
-package com.dalcs.quickcash.ui;
+package com.dalcs.quickcash.ui.Employee.Application;
 
 import android.os.Bundle;
 import android.widget.Toast;
 
-import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -12,10 +11,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.dalcs.quickcash.R;
 import com.dalcs.quickcash.model.Application;
 import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.database.DataSnapshot;
-import com.google.firebase.database.DatabaseError;
 import com.dalcs.quickcash.firebase.ApplicationCRUD;
-import com.google.firebase.database.ValueEventListener;
 
 import java.util.ArrayList;
 import java.util.List;

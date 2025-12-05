@@ -1,6 +1,4 @@
-package com.dalcs.quickcash.ui;
-
-import static androidx.core.content.ContextCompat.startActivity;
+package com.dalcs.quickcash.ui.Employee;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -17,6 +15,9 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.dalcs.quickcash.R;
+import com.dalcs.quickcash.ui.Employee.Application.MyApplicationsActivity;
+import com.dalcs.quickcash.ui.Employee.Search.JobSearch;
+import com.dalcs.quickcash.ui.SettingActivity;
 
 public class EmployeeDashboardActivity extends AppCompatActivity {
 

@@ -1,4 +1,4 @@
-package com.dalcs.quickcash.ui.Application;
+package com.dalcs.quickcash.ui.Employer.ApplicationReview;
 
 import android.os.Bundle;
 import android.view.View;

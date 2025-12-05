@@ -13,6 +13,8 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.dalcs.quickcash.R;
 import com.dalcs.quickcash.firebase.UserCRUD;
+import com.dalcs.quickcash.ui.Employee.EmployeeDashboardActivity;
+import com.dalcs.quickcash.ui.Employer.EmployerDashboardActivity;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 /*

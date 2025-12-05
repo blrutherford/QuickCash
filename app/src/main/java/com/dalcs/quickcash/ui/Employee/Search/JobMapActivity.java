@@ -1,4 +1,4 @@
-package com.dalcs.quickcash.ui;
+package com.dalcs.quickcash.ui.Employee.Search;
 
 import android.location.Address;
 import android.location.Geocoder;

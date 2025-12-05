@@ -164,7 +164,7 @@ public class ResetPasswordActivity extends AppCompatActivity {
         FirebaseAuth.getInstance().signOut();
         if (dialog != null) dialog.dismiss();
         // Jump back to login page and clear affinity to avoid go back to logged in page.
-        Intent i = new Intent(this, com.dalcs.quickcash.ui.LoginActivity.class);
+        Intent i = new Intent(this, LoginActivity.class);
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
             | Intent.FLAG_ACTIVITY_CLEAR_TASK
             | Intent.FLAG_ACTIVITY_CLEAR_TOP);

@@ -1,4 +1,4 @@
-package com.dalcs.quickcash.ui.Application;
+package com.dalcs.quickcash.ui.Employer.ApplicationReview;
 
 import android.graphics.Typeface;
 import android.view.LayoutInflater;

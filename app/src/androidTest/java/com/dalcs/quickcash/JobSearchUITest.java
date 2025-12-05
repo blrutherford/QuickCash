@@ -11,7 +11,7 @@ import androidx.test.platform.app.InstrumentationRegistry;
 import androidx.test.uiautomator.UiDevice;
 import androidx.test.uiautomator.*;
 
-import com.dalcs.quickcash.ui.JobDetail;
+import com.dalcs.quickcash.ui.Employee.Search.JobDetail;
 
 import org.junit.Before;
 import org.junit.Test;

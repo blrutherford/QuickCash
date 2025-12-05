@@ -14,8 +14,8 @@ import androidx.test.espresso.intent.Intents;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.ext.junit.rules.ActivityScenarioRule;
 
-import com.dalcs.quickcash.ui.JobDetail;
-import com.dalcs.quickcash.ui.JobMapActivity;
+import com.dalcs.quickcash.ui.Employee.Search.JobDetail;
+import com.dalcs.quickcash.ui.Employee.Search.JobMapActivity;
 
 import org.hamcrest.Matchers;
 import org.junit.After;
