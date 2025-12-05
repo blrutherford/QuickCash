@@ -6,6 +6,7 @@ import android.util.Log;
 
 import com.paypal.android.sdk.payments.PayPalConfiguration;
 import com.paypal.android.sdk.payments.PayPalPayment;
+import com.paypal.android.sdk.payments.PayPalService;
 import com.paypal.android.sdk.payments.PaymentActivity;
 
 import java.math.BigDecimal;
@@ -51,7 +52,7 @@ public class PayPalCRUD implements IPaymentProcessor {
 
             final Intent intent = new Intent(activity, PaymentActivity.class);
             intent.putExtra(PaymentActivity.EXTRA_PAYMENT, payPalPayment);
-            intent.putExtra(PaymentActivity.EXTRA_RESULT_CONFIRMATION, payPalConfiguration);
+            intent.putExtra(PayPalService.EXTRA_PAYPAL_CONFIGURATION, payPalConfiguration);
             activity.startActivityForResult(intent, PAYPAL_REQUEST_CODE);
             return 1;
         } catch (NumberFormatException e) {

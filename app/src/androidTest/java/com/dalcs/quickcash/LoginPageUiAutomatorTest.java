@@ -24,8 +24,8 @@ public class LoginPageUiAutomatorTest {
 
     private UiDevice device;
     private Context context;
-    private final static String LOGIN_EMAIL = "testLogin@gmail.com";
-    private final static String LOGIN_PASSWORD = "TestLogin3!";
+    private final static String LOGIN_EMAIL = "testUserLogin@gmail.com";
+    private final static String LOGIN_PASSWORD = "Test1!";
     private static final int LAUNCH_TIMEOUT = 5000;
 
     @Before
