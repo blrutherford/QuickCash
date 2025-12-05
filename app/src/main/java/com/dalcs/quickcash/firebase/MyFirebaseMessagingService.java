@@ -60,6 +60,11 @@ public class MyFirebaseMessagingService extends FirebaseMessagingService {
         intent.putExtra("body", body);
         intent.putExtra("job_id", jobId);
         intent.putExtra("jobLocation", jobLocation);
+        Log.d("FCM_DEBUG", "jobLocation from payload: " + jobLocation);
+        String userCity = getSharedPreferences("quickcash", MODE_PRIVATE)
+                .getString("user_city", null);
+        Log.d("FCM_DEBUG", "userCity from prefs: " + userCity);
+
         //based on the flag, the notification will be displayed
         PendingIntent pendingIntent = PendingIntent.getActivity(getApplicationContext(), 10, intent,  PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE);
 

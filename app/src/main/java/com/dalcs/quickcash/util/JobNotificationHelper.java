@@ -57,11 +57,11 @@ public class JobNotificationHelper {
         executorService.shutdown();
     }
 
-    public void sendNotifToDevice(){
+    public void sendNotifToDevice(String title, String location){
         getAccessToken(new AccessTokenListener() {
             @Override
             public void onAccessTokenReceived(String token) {
-                sendNotification(token);
+                sendNotification(token, title, location);
             }
 
             @Override
@@ -73,20 +73,24 @@ public class JobNotificationHelper {
 
     }
 
-    public void sendNotification(String authToken) {
+    public void sendNotification(String authToken, String title, String location) {
         try {
             // Build the notification payload
             JSONObject notificationJSONBody = new JSONObject();
-            notificationJSONBody.put("title", "New Job Created");
+            notificationJSONBody.put("title", "New Job Created: " + title);
             notificationJSONBody.put("body", "A new job is created in your city.");
 
             JSONObject android= new JSONObject();
             android.put("notification", notificationJSONBody);
 
+            JSONObject dataJSON = new JSONObject();
+            dataJSON.put("jobLocation", location);
+           dataJSON.put("extra", "job_data_here");
+
             JSONObject messageJSONBody = new JSONObject();
             messageJSONBody.put("topic", "jobs");
             messageJSONBody.put("android", android);
-            messageJSONBody.put("data", new JSONObject().put("extra", "job_data_here"));
+            messageJSONBody.put("data", dataJSON);
 
             JSONObject pushNotificationJSONBody = new JSONObject();
             pushNotificationJSONBody.put("message", messageJSONBody);
