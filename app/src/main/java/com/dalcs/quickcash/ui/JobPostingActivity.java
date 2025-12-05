@@ -9,6 +9,8 @@ import android.widget.Spinner;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+
+import com.dalcs.quickcash.util.JobNotificationHelper;
 import com.dalcs.quickcash.util.Validator;
 
 import com.dalcs.quickcash.R;
@@ -185,6 +187,8 @@ public class JobPostingActivity extends AppCompatActivity {
                 // Success listener
                 () -> {
                     Toast.makeText(JobPostingActivity.this, "Job posted successfully!", Toast.LENGTH_LONG).show();
+                    JobNotificationHelper helper = new JobNotificationHelper(this);
+                    helper.sendNotifToDevice();
                     finish(); // Closes the activity
                 },
                 // Failure listener
