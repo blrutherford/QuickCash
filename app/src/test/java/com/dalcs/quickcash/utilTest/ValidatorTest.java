@@ -1,6 +1,5 @@
 package com.dalcs.quickcash.utilTest;
 
-import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
@@ -56,6 +55,35 @@ public class ValidatorTest {
     public void isLocationValid_withEmptyLocation_returnsFalse() {
         assertFalse("An empty location should be invalid.", Validator.isStringNotEmpty(""));
     }
+
+    //Post precise Location tests
+
+    @Test
+    public void emptyLocation_isInvalid() {
+        assertFalse(Validator.isLocationValid(null));
+        assertFalse(Validator.isLocationValid(""));
+        assertFalse(Validator.isLocationValid("   "));
+    }
+
+    @Test
+    public void incompleteLocation_isInvalid() {
+        assertFalse(Validator.isLocationValid("Halifax"));
+        assertFalse(Validator.isLocationValid("Halifax, NS"));
+        assertFalse(Validator.isLocationValid("6299 South St, Halifax"));
+    }
+
+    @Test
+    public void fullAddress_isValid() {
+        String addr = "6299 South St, Halifax, NS, B3H 4R2";
+        assertTrue(Validator.isLocationValid(addr));
+    }
+
+    @Test
+    public void addressWithEmptyPart_isInvalid() {
+        String addr = " , Halifax, NS, B3H 4R2";
+        assertFalse(Validator.isLocationValid(addr));
+    }
+
 
     // ===== Pay Rate Validation Tests =====
 

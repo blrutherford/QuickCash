@@ -1,14 +1,12 @@
 package com.dalcs.quickcash.ui;
 
+import android.location.Address;
+import android.location.Geocoder;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.Toast;
-import android.location.Address;
-import android.location.Geocoder;
-import java.util.List;
-import java.util.Locale;
 
 import androidx.appcompat.app.AppCompatActivity;
 import com.dalcs.quickcash.util.Validator;
@@ -19,15 +17,13 @@ import com.dalcs.quickcash.firebase.UserCRUD;
 import com.dalcs.quickcash.model.Job;
 import com.google.android.material.snackbar.BaseTransientBottomBar;
 import com.google.android.material.snackbar.Snackbar;
+import java.util.List;
+import java.util.Locale;
 
-/**
- * Employer screen for posting a new job.
- *
- * <p>Collects job information, validates it and writes the job
- * into Realtime Database using JobCRUD.</p>
- */
+
 public class JobPostingActivity extends AppCompatActivity {
 
+    // 1. Define UI Elements
     private EditText jobNameEditText;
     private EditText jobDescriptionEditText;
     private EditText jobLocationEditText;
@@ -48,10 +44,12 @@ public class JobPostingActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_job_posting);
 
+        // Initialize the CRUD helper
         jobCRUD = new JobCRUD();
         userCRUD = new UserCRUD();
 
 
+        // 2. Initialize UI elements
         jobNameEditText = findViewById(R.id.jobNameEditText);
         jobDescriptionEditText = findViewById(R.id.jobDescriptionEditText);
         jobLocationEditText = findViewById(R.id.jobLocationEditText);
@@ -59,9 +57,13 @@ public class JobPostingActivity extends AppCompatActivity {
         jobCategorySpinner = findViewById(R.id.jobCategorySpinner);
         submitJobButton = findViewById(R.id.submitJobButton);
 
+        // 3. Set the Click Listener for the Submit Button
         submitJobButton.setOnClickListener(v -> postJobIfValid());
     }
-
+        /**
+         * This new method reads data from the form and uses JobFormValidator
+         * to check each field before attempting to post the job.
+         */
     private void postJobIfValid() {
         String title = jobNameEditText.getText().toString().trim();
         String description = jobDescriptionEditText.getText().toString().trim();
@@ -69,6 +71,8 @@ public class JobPostingActivity extends AppCompatActivity {
         String payRate = payRateEditText.getText().toString().trim();
         String category = jobCategorySpinner.getSelectedItem().toString();
 
+        // --- REFACTORED VALIDATION LOGIC ---
+        // Check each field using the validator and show a specific error message.
         if (Validator.isStringEmpty(title)) {
             Snackbar.make(submitJobButton, R.string.error_invalid_job_title , BaseTransientBottomBar.LENGTH_LONG).show();
             return;
@@ -134,6 +138,7 @@ public class JobPostingActivity extends AppCompatActivity {
 
         new Thread(() -> {
             Geocoder geocoder = new Geocoder(JobPostingActivity.this, Locale.CANADA);
+            //find address from location, and check address is in canada or not or invalid.
             try {
                 List<Address> result = geocoder.getFromLocationName(newJob.getLocation(), 1);
                 if (result == null || result.isEmpty()) {
@@ -141,12 +146,14 @@ public class JobPostingActivity extends AppCompatActivity {
                     return;
                 }
 
+
                 Address address = result.get(0);
 
                 if (address.getCountryCode() == null || !"CA".equalsIgnoreCase(address.getCountryCode())) {
                     runOnUiThread(() -> listener.onLocationError("Address must be in Canada."));
                     return;
                 }
+                // get country number like CA, US. and check it is must CA
 
                 String geoPostal = address.getPostalCode();
                 if (finalPostalFromInput != null && geoPostal != null) {
@@ -167,19 +174,19 @@ public class JobPostingActivity extends AppCompatActivity {
     }
 
     /**
-     * This method's ONLY responsibility is to post the job to Firebase.
+     * This method's responsibility is to post the job to Firebase.
      */
     public void postNewJob(Job newJob) {
         jobCRUD.postJob(newJob,
                 // Success listener
                 () -> {
                     Toast.makeText(JobPostingActivity.this, "Job posted successfully!", Toast.LENGTH_LONG).show();
-                    finish(); // Closes the activity
+                    finish();
                 },
                 // Failure listener
                 e -> {
                     Toast.makeText(JobPostingActivity.this, "Error: " + e.getMessage(), Toast.LENGTH_LONG).show();
-                    submitJobButton.setEnabled(true); // Re-enable button on failure
+                    submitJobButton.setEnabled(true);
                 }
         );
     }

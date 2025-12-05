@@ -8,6 +8,7 @@ import android.widget.SearchView;
 
 
 import com.dalcs.quickcash.R;
+
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.activity.EdgeToEdge;
@@ -15,19 +16,23 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+
 import android.widget.ArrayAdapter;
 import android.widget.Toast;
 import android.view.View;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import com.dalcs.quickcash.model.Job;
 import com.dalcs.quickcash.firebase.JobCRUD;
+
 
 
 /**
  *
  */
 public class JobSearch extends AppCompatActivity{
+
 
     private SearchView search_job;
     private RecyclerView search_list;
@@ -40,9 +45,9 @@ public class JobSearch extends AppCompatActivity{
 
     private ArrayAdapter<String> categoryAdapter;
 
-    private JobSearchAdapter Jobadapter;
-    private List<Job> jobsFilteredByCategory = new ArrayList<>();
-    List <Job> joblist = new ArrayList<>();
+    private JobSearchAdapter jobAdapter;
+    private final List<Job> jobsFilteredByCategory = new ArrayList<>();
+    List <Job> jobList = new ArrayList<>();
 
     /**
      *
@@ -65,15 +70,15 @@ public class JobSearch extends AppCompatActivity{
         });
 
         //initialisations
-        initViews(); //done
-        initRecyclerView(); //done
-        initCategorySpinner(); //done
+        initViews();
+        initRecyclerView();
+        initCategorySpinner();
 
         loadJobsFromFirebase();
 
         //adding listeners
-        setSearchListener(); //done
-        setBackButtonListener(); //done
+        setSearchListener();
+        setBackButtonListener();
     }
 
     private void initViews() {
@@ -93,8 +98,8 @@ public class JobSearch extends AppCompatActivity{
     private void initRecyclerView() {
         search_list.setLayoutManager(new LinearLayoutManager(this));
         // make recyclerview to linearlayout.
-        Jobadapter = new JobSearchAdapter();
-        search_list.setAdapter(Jobadapter);
+        jobAdapter = new JobSearchAdapter();
+        search_list.setAdapter(jobAdapter);
     }
 
     private void initCategorySpinner() {
@@ -107,7 +112,6 @@ public class JobSearch extends AppCompatActivity{
         categoryAdapter = new ArrayAdapter<>(JobSearch.this, android.R.layout.simple_spinner_item, categorylist);
         categoryAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         category_filter.setAdapter(categoryAdapter);
-
         category_filter.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(android.widget.AdapterView<?> parent, View view, int position, long id) {
@@ -117,7 +121,7 @@ public class JobSearch extends AppCompatActivity{
             @Override
             public void onNothingSelected(android.widget.AdapterView<?> parent) {
                 jobsFilteredByCategory.clear();
-                jobsFilteredByCategory.addAll(joblist);
+                jobsFilteredByCategory.addAll(jobList);
                 Search("");
             }
         });
@@ -129,6 +133,7 @@ public class JobSearch extends AppCompatActivity{
 
     private void setSearchListener() {
         search_job.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
+            //Search without considering case and ignoring spaces
             @Override
             public boolean onQueryTextSubmit(String x) {
                 if (x != null) {
@@ -136,31 +141,34 @@ public class JobSearch extends AppCompatActivity{
                 } else {
                     x = "";
                 }
-                Search(x);
 
-                if(Jobadapter.getItemCount() == 0 && !x.isEmpty()){
+                Search(x);
+                //if no keyword in jobs when the user searching, they will be a toast message.
+                if(jobAdapter.getItemCount() == 0 && !x.isEmpty()){
                     Toast.makeText(JobSearch.this, "No Jobs Found for" + "'" + x + "'" ,Toast.LENGTH_SHORT).show();
                 }
                 return true;
             }
 
+            // if user no press enter, it cannot search.
             @Override
             public boolean onQueryTextChange(String x) {
                 return false;
             }
+
         });
     }
 
     private void loadJobsFromFirebase() {
         JobCRUD.getAllJobs(
                 loadedJobs -> {
-                    joblist.clear();
-                    joblist.addAll(loadedJobs);
+                    jobList.clear();
+                    jobList.addAll(loadedJobs);
 
-                    Jobadapter.update(joblist);
+                    jobAdapter.update(jobList);
 
                     jobsFilteredByCategory.clear();
-                    jobsFilteredByCategory.addAll(joblist);
+                    jobsFilteredByCategory.addAll(jobList);
                 },
                 // OnErrorListener
                 error -> {
@@ -173,15 +181,14 @@ public class JobSearch extends AppCompatActivity{
 
 
     private void filterByCategory(String selectedCategory) {
-        Log.d("JobSearch", "Filtering by category: " + selectedCategory);
         String select = (selectedCategory != null) ? selectedCategory.trim().toLowerCase() : "";
 
         jobsFilteredByCategory.clear();
 
         if ("Category".equalsIgnoreCase(select)) {
-            jobsFilteredByCategory.addAll(joblist);
+            jobsFilteredByCategory.addAll(jobList);
         } else {
-            for (Job job : joblist) {
+            for (Job job : jobList) {
                 if (job != null && job.getCategory() != null) {
                     String jobCategory = job.getCategory().trim().toLowerCase();
                     if (jobCategory.equals(select)) {
@@ -194,10 +201,12 @@ public class JobSearch extends AppCompatActivity{
     }
 
     private void Search(String x) {
+        //format search string
         String keyword = (x != null) ? x.trim().toLowerCase() : "";
 
+        //no keyword = all jobs displayed
         if (keyword.isEmpty()) {
-            Jobadapter.update(jobsFilteredByCategory);
+            jobAdapter.update(jobsFilteredByCategory);
             return;
         }
 
@@ -208,26 +217,27 @@ public class JobSearch extends AppCompatActivity{
                 String title = (j.getTitle() != null) ? j.getTitle().trim().toLowerCase() : "";
                 String employerId = (j.getEmployerId() != null) ? j.getEmployerId().trim().toLowerCase() : "";
                 String category = (j.getCategory() != null) ? j.getCategory().trim().toLowerCase() : "";
+                String location = (j.getLocation() !=null)? j.getLocation().trim().toLowerCase(): "";
 
-                if (title.contains(keyword) || employerId.contains(keyword) || category.contains(keyword)) {
+                if (title.contains(keyword) || employerId.contains(keyword) || category.contains(keyword) || location.contains(keyword)) {
                     filter.add(j);
                 }
             }
         }
-        Jobadapter.update(filter);
+        jobAdapter.update(filter);
     }
 
 
     // make a adapter for recyclerview. it need to receive firebase information.
     @androidx.annotation.VisibleForTesting
     void injectTestData(java.util.List<Job> items){
-        joblist.clear();
+        jobList.clear();
         jobsFilteredByCategory.clear();
         if (items != null) {
-            joblist.addAll(items);
+            jobList.addAll(items);
             jobsFilteredByCategory.addAll(items);
         }
-        Jobadapter.update(jobsFilteredByCategory);
+        jobAdapter.update(jobsFilteredByCategory);
     }
 
 }

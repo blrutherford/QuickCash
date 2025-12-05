@@ -94,4 +94,29 @@ public class Validator {
         // 5) pass
         return "";
     }
+
+    public static boolean isLocationValid(String location) {
+        if (location == null) {
+            return false;
+        }
+        String trimmed = location.trim();
+        if (trimmed.isEmpty()) {
+            return false;
+        }
+        String[] parts = trimmed.split(",");
+        if (parts.length < 4) {
+            return false;
+        }
+        for (String part : parts) {
+            if (part.trim().isEmpty()) {
+                return false;
+            }
+        }
+        String lastPart = parts[parts.length - 1].trim();
+        if (lastPart.length() < 3) {
+            return false;
+        }
+
+        return true;
+    }
 }

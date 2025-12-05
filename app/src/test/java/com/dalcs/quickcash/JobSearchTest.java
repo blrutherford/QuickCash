@@ -11,6 +11,7 @@ public class JobSearchTest {
     static final class Job {
         String title, employerId, category;
 
+
         Job(String title, String employerId, String category) {
             this.title = title;
             this.employerId = employerId;
