@@ -1,5 +1,7 @@
 package com.dalcs.quickcash.ui;
 
+import static androidx.core.content.ContextCompat.startActivity;
+
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.Menu;
@@ -40,6 +42,12 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
         Button search = findViewById(R.id.search);
         search.setOnClickListener(v -> {
             Intent intent = new Intent(this, JobSearch.class);
+            startActivity(intent);
+        });
+
+        Button myAppsButton = findViewById(R.id.buttonMyApplications);
+        myAppsButton.setOnClickListener(v -> {
+            Intent intent = new Intent(EmployeeDashboardActivity.this, MyApplicationsActivity.class);
             startActivity(intent);
         });
     }

@@ -1,4 +1,4 @@
-package com.dalcs.quickcash.util;
+package com.dalcs.quickcash.model;
 
 import com.google.firebase.database.Exclude;
 import java.io.Serializable;
@@ -9,7 +9,8 @@ public class Application implements Serializable {
     public enum ApplicationStatus {
         PENDING,
         ACCEPTED,
-        DECLINED
+        DECLINED,
+        COMPLETED
     }
     @Exclude
     private String applicationId;

@@ -13,7 +13,7 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.dalcs.quickcash.R;
 import com.dalcs.quickcash.ui.Application.ApplicationActivity;
-import com.dalcs.quickcash.util.Job;
+import com.dalcs.quickcash.model.Job;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;

@@ -20,7 +20,7 @@ import android.widget.Toast;
 import android.view.View;
 import java.util.ArrayList;
 import java.util.List;
-import com.dalcs.quickcash.util.Job;
+import com.dalcs.quickcash.model.Job;
 import com.dalcs.quickcash.firebase.JobCRUD;
 
 

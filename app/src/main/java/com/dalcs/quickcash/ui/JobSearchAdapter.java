@@ -8,9 +8,8 @@ import android.view.ViewGroup;
 import android.widget.TextView;import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.dalcs.quickcash.R;
-import com.dalcs.quickcash.util.Job;
-import java.io.Serializable;
+import com.dalcs.quickcash.model.Job;
+
 import java.util.ArrayList;
 import java.util.List;
 

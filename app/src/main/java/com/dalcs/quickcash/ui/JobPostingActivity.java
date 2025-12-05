@@ -16,11 +16,16 @@ import com.dalcs.quickcash.util.Validator;
 import com.dalcs.quickcash.R;
 import com.dalcs.quickcash.firebase.JobCRUD;
 import com.dalcs.quickcash.firebase.UserCRUD;
-import com.dalcs.quickcash.util.Job;
+import com.dalcs.quickcash.model.Job;
 import com.google.android.material.snackbar.BaseTransientBottomBar;
 import com.google.android.material.snackbar.Snackbar;
 
-
+/**
+ * Employer screen for posting a new job.
+ *
+ * <p>Collects job information, validates it and writes the job
+ * into Realtime Database using JobCRUD.</p>
+ */
 public class JobPostingActivity extends AppCompatActivity {
 
     private EditText jobNameEditText;

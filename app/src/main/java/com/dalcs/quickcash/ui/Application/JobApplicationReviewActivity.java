@@ -10,9 +10,9 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.dalcs.quickcash.R;
 import com.dalcs.quickcash.firebase.ApplicationCRUD;
 import com.dalcs.quickcash.firebase.UserCRUD;
-import com.dalcs.quickcash.util.Application;
-import com.dalcs.quickcash.util.Job;
-import com.dalcs.quickcash.util.User;
+import com.dalcs.quickcash.model.Application;
+import com.dalcs.quickcash.model.Job;
+import com.dalcs.quickcash.model.User;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.util.HashMap;
@@ -123,7 +123,6 @@ public class JobApplicationReviewActivity extends AppCompatActivity implements A
         applicationCRUD.updateApplicationStatus(app.getApplicationId(), newStatus,
                 () -> { // OnSuccess
                     Snackbar.make(rootLayout, "Application " + newStatus.toString().toLowerCase(), Snackbar.LENGTH_SHORT).show();
-                    // Refresh the entire list to reflect the change
                     fetchAndDisplayApplicants(job.getJobId());
                 },
                 error -> { // OnError

@@ -1,5 +1,6 @@
 package com.dalcs.quickcash.ui.Application;
 
+import android.graphics.Typeface;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -9,10 +10,11 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 import com.dalcs.quickcash.R;
-import com.dalcs.quickcash.util.Application;
-import com.dalcs.quickcash.util.User;
+import com.dalcs.quickcash.model.Application;
+import com.dalcs.quickcash.model.User;
 import java.util.List;
 import java.util.Map;
 
@@ -82,14 +84,29 @@ public class ApplicantAdapter extends RecyclerView.Adapter<ApplicantAdapter.Appl
                     "Cover Letter:\n" + application.getCoverLetter();
             applicantDetails.setText(detailsText);
 
-            if (application.getStatus() == Application.ApplicationStatus.ACCEPTED) {
-                acceptedStatus.setVisibility(View.VISIBLE);
-                buttonLayout.setVisibility(View.GONE);
-                arrowIcon.setVisibility(View.VISIBLE); // Hide arrow if accepted, nothing to expand
-            } else if (application.getStatus() == Application.ApplicationStatus.PENDING) {
-                acceptedStatus.setVisibility(View.GONE);
-                buttonLayout.setVisibility(View.VISIBLE);
-                arrowIcon.setVisibility(View.VISIBLE); // Show arrow for pending
+            acceptedStatus.setVisibility(View.GONE);
+            buttonLayout.setVisibility(View.GONE);
+
+
+            acceptedStatus.setTypeface(null, Typeface.ITALIC);
+            acceptedStatus.setTextColor(ContextCompat.getColor(itemView.getContext(), R.color.status_accepted));
+
+            switch (application.getStatus()) {
+                case PENDING:
+                    buttonLayout.setVisibility(View.VISIBLE);
+                    break;
+                case ACCEPTED:
+                    acceptedStatus.setText("Accepted");
+                    acceptedStatus.setVisibility(View.VISIBLE);
+                    break;
+                case COMPLETED:
+                    acceptedStatus.setText("Completed");
+                    acceptedStatus.setTextColor(ContextCompat.getColor(itemView.getContext(), android.R.color.black));
+                    acceptedStatus.setTypeface(null, Typeface.BOLD);
+                    acceptedStatus.setVisibility(View.VISIBLE);
+                    break;
+                case DECLINED:
+                    break;
             }
 
             acceptButton.setOnClickListener(v -> {
@@ -103,7 +120,6 @@ public class ApplicantAdapter extends RecyclerView.Adapter<ApplicantAdapter.Appl
             headerLayout.setOnClickListener(v -> {
                 boolean isVisible = detailsLayout.getVisibility() == View.VISIBLE;
                 detailsLayout.setVisibility(isVisible ? View.GONE : View.VISIBLE);
-                // Animate the arrow rotation
                 arrowIcon.animate().rotation(isVisible ? 0 : 180).start();
             });
         }

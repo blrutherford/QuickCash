@@ -21,8 +21,9 @@ import androidx.test.uiautomator.By;
 import androidx.test.uiautomator.UiDevice;
 import androidx.test.uiautomator.Until;
 
+import com.dalcs.quickcash.model.Application;
 import com.dalcs.quickcash.ui.Application.JobApplicationReviewActivity;
-import com.dalcs.quickcash.util.Job;
+import com.dalcs.quickcash.model.Job;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.DatabaseReference;
@@ -83,12 +84,12 @@ public class JobApplicationReviewActivityTest {
                     if (!applicantTask.isSuccessful()) fail("Failed to sign in applicant.");
                     FirebaseUser applicant = mAuth.getCurrentUser();
 
-                    com.dalcs.quickcash.util.Application testApp = new com.dalcs.quickcash.util.Application();
+                    Application testApp = new Application();
                     testApp.setJobId(testJobId);
                     testApp.setJobTitle(testJob.getTitle());
                     testApp.setApplicantId(applicant.getUid());
                     testApp.setCoverLetter("This is an E2E test application.");
-                    testApp.setStatus(com.dalcs.quickcash.util.Application.ApplicationStatus.PENDING);
+                    testApp.setStatus(Application.ApplicationStatus.PENDING);
                     testApplicationId = applicationsRef.push().getKey();
                     testApp.setApplicationId(testApplicationId);
                     applicationsRef.child(testApplicationId).setValue(testApp).addOnCompleteListener(appTask -> {

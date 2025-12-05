@@ -23,7 +23,7 @@ import com.dalcs.quickcash.R;
 import com.dalcs.quickcash.firebase.JobCRUD;
 import com.dalcs.quickcash.firebase.UserCRUD;
 import com.dalcs.quickcash.ui.Application.JobApplicationReviewActivity;
-import com.dalcs.quickcash.util.Job;
+import com.dalcs.quickcash.model.Job;
 
 import java.util.List;
 

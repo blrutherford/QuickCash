@@ -2,9 +2,7 @@ package com.dalcs.quickcash.firebase;
 
 import androidx.annotation.NonNull;
 
-import com.dalcs.quickcash.util.Job;
-import com.google.android.gms.tasks.OnFailureListener;
-import com.google.android.gms.tasks.OnSuccessListener;
+import com.dalcs.quickcash.model.Job;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
@@ -55,6 +53,26 @@ public class JobCRUD {
         newJobRef.setValue(job)
                 .addOnSuccessListener(aVoid -> postListener.onJobPosted())
                 .addOnFailureListener(errorListener::onError);
+    }
+
+    /**
+     * Marks a job as closed in Realtime Database.
+     *
+     * @param jobId     the id of the job node in "jobs"
+     * @param onSuccess called when setValue succeeds
+     * @param onError   called when setValue fails
+     */
+    public void closeJob(@NonNull String jobId,
+                         @NonNull OnJobPostListener onSuccess,
+                         @NonNull OnErrorListener onError) {
+        DatabaseReference jobRef = FirebaseDatabase.getInstance()
+                .getReference("jobs")
+                .child(jobId)
+                .child("closed");
+
+        jobRef.setValue(true)
+                .addOnSuccessListener(aVoid -> onSuccess.onJobPosted())
+                .addOnFailureListener(onError::onError);
     }
 
     public void getJobsByPosterId(String employerId, @NonNull OnJobsLoadedListener loadedListener, @NonNull OnErrorListener errorListener) {

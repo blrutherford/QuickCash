@@ -1,6 +1,6 @@
-package com.dalcs.quickcash.util;
+package com.dalcs.quickcash.model;
 import java.io.Serializable;
-import java.util.Date;
+
 import com.google.firebase.database.Exclude;
 
 public class Job implements Serializable {

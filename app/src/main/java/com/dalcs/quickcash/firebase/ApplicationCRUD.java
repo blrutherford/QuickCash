@@ -2,7 +2,7 @@ package com.dalcs.quickcash.firebase;
 
 import androidx.annotation.NonNull;
 
-import com.dalcs.quickcash.util.Application;
+import com.dalcs.quickcash.model.Application;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.DataSnapshot;
