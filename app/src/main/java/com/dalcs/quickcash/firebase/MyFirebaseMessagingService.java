@@ -64,7 +64,7 @@ public class MyFirebaseMessagingService extends FirebaseMessagingService {
         PendingIntent pendingIntent = PendingIntent.getActivity(getApplicationContext(), 10, intent,  PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE);
 
         NotificationSender sender = new NotificationSender(this);
-        JobNotificationManager manager = new JobNotificationManager(new UserCRUD(), sender);
+        JobNotificationManager manager = new JobNotificationManager(this, sender);
 
         String uid = FirebaseAuth.getInstance().getUid();
         if(uid != null){

@@ -1,6 +1,7 @@
 package com.dalcs.quickcash.ui;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.Menu;
@@ -116,6 +117,9 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
         }
 
         currentCity = cityName.trim();
+        SharedPreferences prefs = getSharedPreferences("quickcash", MODE_PRIVATE);
+        prefs.edit().putString("user_city", currentCity).apply();
+
         cityNameTextView.setText("Your city is " + currentCity);
 
         jobCRUD.getAllJobs(new JobCRUD.OnJobsReadListener() {
