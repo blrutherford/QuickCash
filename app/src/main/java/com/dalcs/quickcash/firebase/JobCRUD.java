@@ -3,8 +3,6 @@ package com.dalcs.quickcash.firebase;
 import androidx.annotation.NonNull;
 
 import com.dalcs.quickcash.util.Job;
-import com.google.android.gms.tasks.OnFailureListener;
-import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
@@ -15,9 +13,8 @@ import com.google.firebase.database.Query;
 import java.util.ArrayList;
 import java.util.List;
 
-import java.util.ArrayList;
+
 import java.util.HashSet;
-import java.util.List;
 
 public class JobCRUD {
 

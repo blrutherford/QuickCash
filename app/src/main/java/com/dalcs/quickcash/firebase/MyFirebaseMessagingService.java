@@ -1,16 +1,10 @@
 package com.dalcs.quickcash.firebase;
 
-import android.app.NotificationChannel;
-import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Intent;
-import android.os.Build;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
-import androidx.core.app.NotificationCompat;
-
-import com.dalcs.quickcash.R;
 import com.dalcs.quickcash.ViewPushNotificationActivity;
 import com.dalcs.quickcash.util.JobNotificationManager;
 import com.dalcs.quickcash.util.NotificationSender;
@@ -23,8 +17,6 @@ import java.util.Map;
 //firebase messaging service from the build.gradle file
 //runs in the background
 public class MyFirebaseMessagingService extends FirebaseMessagingService {
-
-    private NotificationSender sender;
 
     //creating a token, registering with the firebase messaging service
     @Override
