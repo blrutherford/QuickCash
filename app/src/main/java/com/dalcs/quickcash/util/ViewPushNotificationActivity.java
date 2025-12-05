@@ -1,9 +1,11 @@
-package com.dalcs.quickcash;
+package com.dalcs.quickcash.util;
 
 import android.os.Bundle;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
+
+import com.dalcs.quickcash.R;
 
 public class ViewPushNotificationActivity extends AppCompatActivity {
 

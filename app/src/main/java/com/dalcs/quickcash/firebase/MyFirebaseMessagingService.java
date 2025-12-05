@@ -5,7 +5,7 @@ import android.content.Intent;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
-import com.dalcs.quickcash.ViewPushNotificationActivity;
+import com.dalcs.quickcash.util.ViewPushNotificationActivity;
 import com.dalcs.quickcash.util.JobNotificationManager;
 import com.dalcs.quickcash.util.NotificationSender;
 import com.google.firebase.auth.FirebaseAuth;
