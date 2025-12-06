@@ -16,7 +16,6 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
-import androidx.annotation.NonNull;
 import androidx.annotation.RequiresPermission;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
@@ -37,14 +36,11 @@ import com.dalcs.quickcash.util.Job;
 import com.dalcs.quickcash.util.JobDataFilter;
 import com.dalcs.quickcash.util.LocationPermissionManager;
 import com.dalcs.quickcash.util.UserLocation;
-import com.dalcs.quickcash.firebase.JobCRUD;
 import com.google.firebase.messaging.FirebaseMessaging;
 
 import java.util.List;
 
 import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
 
 /**
  *
@@ -57,26 +53,6 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
     private List<Job> allJobs = new ArrayList<>();
 
     private static final int NOTIF_PERMISSION_REQUEST = 1001;
-
-    //location stuff
-    /*
-    Guide on how the location stuff works:
-
-    Activity -> LocationPermissionManager
-    Activity creates LocationPermissionManager object to deal with getting user's permission to stalk them
-
-    Activity -> UserLocation (look at requestCity() in Activity file)
-    -> GeocoderTranslation (second parameter of getCity() is method to run on callback)
-    ->  second parameter method runs
-    Then the Activity creates a UserLocation object that gets the user location in the form of a Geocoder object i.e.,
-    latitude and longitude.
-    Convert this to a city via GeocoderTranslation
-
-    In this specific Activity the method that runs after return of city name is, it calls two methods
-    updateCity() → saveUserCity() → filterJobsByLocation()
-
-    Activity -> GPS → Location → Geocoder (City) → u
-     */
     private UserLocation userLocation;
     private LocationPermissionManager permissionManager;
     private GeocoderTranslation geocoder;
@@ -84,6 +60,13 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
     private String currentCity = "";
     private JobCRUD jobCRUD;
 
+    /**
+     * Sets up the activity to run
+     * @param savedInstanceState If the activity is being re-initialized after
+     *     previously being shut down then this Bundle contains the data it most
+     *     recently supplied in {@link #onSaveInstanceState}.  <b><i>Note: Otherwise it is null.</i></b>
+     *
+     */
     @RequiresPermission(allOf = {Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION})
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -98,9 +81,75 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
 
         jobCRUD = new JobCRUD();
 
+        setupToolbar();
+        setupRecyclerView();
+        setupLocationHelpers();
+
+        //go crazy time
+        requestCity();
+        loadAllJobs();
+
+        setupSearchButton();
+        subscribeToJobTopic();
+
+        boolean shouldShowToast = getIntent().getBooleanExtra("SHOW_ROLE_SWITCH_TOAST_EMPLOYEE", false);
+        if (shouldShowToast){
+            Toast.makeText(this, "Successfully changed to Employee", Toast.LENGTH_SHORT).show();
+        }
+
+        //set up notification permissions
+        checkAndRequestNotificationPermission();
+        checkIfNotificationsDisabled();
+    }
+
+    /**
+     * subscribes the user to jobs in FCM so they can get notifications
+     */
+    private void subscribeToJobTopic() {
+        //make user subscribe to jobs so they can receive notifications
+        FirebaseMessaging.getInstance().subscribeToTopic("jobs")
+                .addOnCompleteListener(task -> {
+                    if (task.isSuccessful()) {
+                        Log.d("FCM", "Subscribed to jobs topic");
+                    } else{
+                        Log.e("FCM", "Failed to subscribe employee to jobs topic");
+                    }
+                });
+    }
+
+    /**
+     * Setting up search button UI
+     */
+    private void setupSearchButton() {
+        Button search = findViewById(R.id.search);
+        search.setOnClickListener(v -> {
+            Intent intent = new Intent(this, JobSearch.class);
+            startActivity(intent);
+        });
+    }
+
+    /**
+     * setting up location
+     */
+    private void setupLocationHelpers() {
+        //location set-up
+        permissionManager = new LocationPermissionManager(this);
+        userLocation = new UserLocation(this);
+        geocoder = new GeocoderTranslation(this);
+    }
+
+    /**
+     * set up toolbar
+     */
+    private void setupToolbar(){
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
+    }
 
+    /**
+     * set up recycler view for job postings
+     */
+    private void setupRecyclerView(){
         //location + dashboard display
         cityNameTextView = findViewById(R.id.cityName);
         cityNameTextView.setText("Finding your city...");
@@ -110,45 +159,26 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
         jobAdapter = new JobSearchAdapter();
         jobRecyclerView.setLayoutManager(new LinearLayoutManager(this));
         jobRecyclerView.setAdapter(jobAdapter);
-
-        //location set-up
-        permissionManager = new LocationPermissionManager(this);
-        userLocation = new UserLocation(this);
-        geocoder = new GeocoderTranslation(this);
-
-        //go crazy time
-        requestCity();
-        loadAllJobs();
-
-        FirebaseMessaging.getInstance().subscribeToTopic("jobs")
-                .addOnCompleteListener(task -> {
-                    if (task.isSuccessful()) {
-                        Log.d("FCM", "Subscribed to jobs topic");
-                    } else{
-                        Log.e("FCM", "Failed to subscribe employee to jobs topic");
-                    }
-                });
-
-        boolean shouldShowToast = getIntent().getBooleanExtra("SHOW_ROLE_SWITCH_TOAST_EMPLOYEE", false);
-        if (shouldShowToast){
-            Toast.makeText(this, "Successfully changed to Employee", Toast.LENGTH_SHORT).show();
-        }
-
-        Button search = findViewById(R.id.search);
-        search.setOnClickListener(v -> {
-            Intent intent = new Intent(this, JobSearch.class);
-            startActivity(intent);
-        });
-
-        checkAndRequestNotificationPermission();
-        checkIfNotificationsDisabled();
     }
+
+    /**
+     * creates the settings menu
+     * @param menu The options menu in which you place your items.
+     *
+     * @return boolean if it worked or not
+     */
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.menu_dashboard, menu);
         return true;
     }
 
+    /**
+     * Changes activities once settings is selected
+     * @param item The menu item that was selected.
+     *
+     * @return boolean
+     */
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         if (item.getItemId() == R.id.action_settings) {
@@ -158,6 +188,9 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
         return super.onOptionsItemSelected(item);
     }
 
+    /**
+     * Request user location
+     */
     @RequiresPermission(allOf = {Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION})
     private void requestCity() {
 
@@ -179,10 +212,14 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
         });
     }
 
+    /**
+     * Update the location to the users location
+     * @param city
+     */
     public void updateCity(String city) {
         runOnUiThread(() -> {
             currentCity = city;
-            cityNameTextView.setText("Your city is Halifax");
+            cityNameTextView.setText("Your city is " + currentCity);
             new UserCRUD().saveUserLocation(city);
             filterJobsByLocation(currentCity);
         });
@@ -193,6 +230,15 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
         prefs.edit().putString("user_city", currentCity).apply();
     }
 
+    /**
+     * Requests location from the users device
+     * @param requestCode The request code passed in permissions
+     * @param permissions The requested permissions. Never null.
+     * @param grantResults The grant results for the corresponding permissions
+     *     which is either {@link android.content.pm.PackageManager#PERMISSION_GRANTED}
+     *     or {@link android.content.pm.PackageManager#PERMISSION_DENIED}. Never null.
+     *
+     */
     @RequiresPermission(allOf = {Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION})
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
@@ -208,6 +254,9 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
         }
     }
 
+    /**
+     * load jobs for recycler
+     */
     private void loadAllJobs() {
         new JobCRUD().getAllJobs(new JobCRUD.OnJobsReadListener() {
             @Override
@@ -226,10 +275,15 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
         }, e -> Toast.makeText(EmployeeDashboardActivity.this, "Firebase error: " + e.getMessage(), Toast.LENGTH_LONG).show());
     }
 
+    /**
+     * filter jobs so only ones in users location appear
+     * @param city
+     */
     private void filterJobsByLocation(String city) {
         if (city == null || city.isEmpty()) return;
 
         List<Job> localJobs = JobDataFilter.getJobsByMatching(allJobs, "location", city);
+        //order them by most recent
         localJobs.sort((job1, job2) -> Long.compare(job2.getTimestamp(), job1.getTimestamp()));
 
         if (localJobs.isEmpty()) {
@@ -240,6 +294,9 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
         }
     }
 
+    /**
+     * Get notification permissions from users device
+     */
     private void checkAndRequestNotificationPermission(){
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU){
             if(ContextCompat.checkSelfPermission(this,
@@ -254,6 +311,10 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
         }
     }
 
+    /**
+     * Check if notifications are enabled in settings
+     * reroutes to settings if not
+     */
     private void checkIfNotificationsDisabled(){
         NotificationManagerCompat nm = NotificationManagerCompat.from(this);
 

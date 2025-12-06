@@ -19,6 +19,10 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
+/**
+ * Most of the testing was done on the emulator as this can't directly be tested
+ */
+
 @RunWith(AndroidJUnit4.class)
 public class NotificationsEspressoTest {
 

@@ -13,19 +13,26 @@ import com.google.firebase.messaging.FirebaseMessagingService;
 import com.google.firebase.messaging.RemoteMessage;
 
 import java.util.Map;
-//class is for showing the notifications on the very top
-//firebase messaging service from the build.gradle file
-//runs in the background
+
+/**
+ * class is for showing notifictions on the top of the device
+ */
 public class MyFirebaseMessagingService extends FirebaseMessagingService {
 
-    //creating a token, registering with the firebase messaging service
+    /**
+     * creating a token, registering with the firebase messaging service
+     */
     @Override
     public void onNewToken(@NonNull String token) {
         super.onNewToken(token);
         Log.d("FCM Token", "Token: " + token);
     }
 
-    //main method
+    /**
+     * Message that maps the FCM backend logic to what the app receives
+     * This creates the notification
+     * @param message Remote message that has been received.
+     */
     @Override
     public void onMessageReceived(@NonNull RemoteMessage message) {
         super.onMessageReceived(message);

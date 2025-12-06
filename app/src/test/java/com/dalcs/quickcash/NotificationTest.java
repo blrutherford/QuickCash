@@ -35,6 +35,9 @@ import org.mockito.MockedStatic;
 import org.mockito.junit.MockitoJUnitRunner;
 import org.robolectric.versioning.AndroidVersions;
 
+/**
+ * Tests the backend logic for notifications
+ */
 @RunWith(MockitoJUnitRunner.class)
 public class NotificationTest {
 

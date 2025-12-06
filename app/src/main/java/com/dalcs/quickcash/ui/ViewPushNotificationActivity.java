@@ -10,13 +10,23 @@ import com.dalcs.quickcash.R;
 import com.dalcs.quickcash.util.Job;
 import com.google.android.material.button.MaterialButton;
 
+/**
+ * UI for the notification
+ */
 public class ViewPushNotificationActivity extends AppCompatActivity {
-
+    //initialize variables
     private TextView titleTV;
     private TextView bodyTV;
     private TextView jobLocationTV;
     private Job job;
 
+    /**
+     * set up the UI
+     * @param savedInstanceState If the activity is being re-initialized after
+     *     previously being shut down then this Bundle contains the data it most
+     *     recently supplied in {@link #onSaveInstanceState}.  <b><i>Note: Otherwise it is null.</i></b>
+     *
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -26,6 +36,7 @@ public class ViewPushNotificationActivity extends AppCompatActivity {
 
         MaterialButton viewJob = findViewById(R.id.viewJobButton);
 
+        //get fields for job details page
         viewJob.setOnClickListener(v -> {
             Intent intent = new Intent(this, JobDetail.class);
             Bundle extras = getIntent().getExtras();
@@ -40,6 +51,9 @@ public class ViewPushNotificationActivity extends AppCompatActivity {
         });
     }
 
+    /**
+     * set the fields in the notification
+     */
     private void init() {
         //binding the views with the variables
         titleTV = findViewById(R.id.titleTV);
@@ -47,6 +61,9 @@ public class ViewPushNotificationActivity extends AppCompatActivity {
         jobLocationTV = findViewById(R.id.jobLocationTV);
     }
 
+    /**
+     * get the fields for the notification and set them
+     */
     private void setData() {
         //whatever data is received in the push notification, the variables are being set to that
         final Bundle extras = getIntent().getExtras();

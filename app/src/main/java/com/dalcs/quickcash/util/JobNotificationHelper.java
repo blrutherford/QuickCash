@@ -22,18 +22,29 @@ import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+/**
+ * helper class for sending logic
+ */
 public class JobNotificationHelper {
-
+    //initialize variables
     private RequestQueue requestQueue;
     private final Context context;
     private static final String CREDENTIALS_FILE_PATH = "quickcash-f0692-5c1c57a5996e.json";
     static final String PUSH_NOTIFICATION_ENDPOINT = "https://fcm.googleapis.com/v1/projects/quickcash-f0692/messages:send";
 
+    /**
+     * constructor
+     * @param context apps current context
+     */
     public JobNotificationHelper(Context context){
         this.context = context;
         this.requestQueue = Volley.newRequestQueue(context);
     }
 
+    /**
+     * get the token so that a notification can be sent
+     * @param listener listener thats waiting for the token
+     */
     public void getAccessToken(AccessTokenListener listener) {
         ExecutorService executorService = Executors.newSingleThreadExecutor();
         executorService.execute(() -> {
@@ -54,10 +65,15 @@ public class JobNotificationHelper {
         executorService.shutdown();
     }
 
+    /**
+     * send the notification to the device
+     * @param job job that the notification is referencing
+     */
     public void sendNotifToDevice(Job job){
         getAccessToken(new AccessTokenListener() {
             @Override
             public void onAccessTokenReceived(String token) {
+                //send notif once token received
                 sendNotification(token, job);
             }
 
@@ -70,6 +86,11 @@ public class JobNotificationHelper {
 
     }
 
+    /**
+     * Send the notification
+     * @param authToken FCM token
+     * @param job job topic
+     */
     public void sendNotification(String authToken, Job job) {
         try {
             // Build the notification payload
