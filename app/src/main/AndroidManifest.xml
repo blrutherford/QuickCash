@@ -17,10 +17,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.QuickCash">
         <activity
-            android:name=".util.NotificationActivity"
-            android:exported="false" />
-        <activity
-            android:name=".util.ViewPushNotificationActivity"
+            android:name=".ui.ViewPushNotificationActivity"
             android:exported="false" />
         <activity android:name=".ui.ApplicationActivity" />
         <activity android:name=".ui.ResetPasswordActivity" />

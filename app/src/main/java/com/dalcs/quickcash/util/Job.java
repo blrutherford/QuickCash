@@ -8,6 +8,7 @@ public class Job {
     public String category;
     public String employerId;
     public long timestamp;
+    private String jobId;
 
     public Job() {
         // Default constructor required for calls to DataSnapshot.getValue(Job.class)
@@ -28,6 +29,7 @@ public class Job {
     public String getLocation(){return location;}
     public String getPayRate(){return payRate;}
     public String getTitle(){return title;}
+    public String getJobId(){return jobId;}
     public Long getTimestamp(){return timestamp;}
     public void setTitle(String title){this.title = title;}
     public void setDescription(String description){this.description = description;}
@@ -36,5 +38,6 @@ public class Job {
     public void setCategory(String category){this.category = category;}
     public void setPayRate(String payRate){this.payRate = payRate;}
     public void setTimestamp(long timestamp){this.timestamp = timestamp;}
+    public void setJobId(String jobId){this.jobId = jobId;}
 }
 

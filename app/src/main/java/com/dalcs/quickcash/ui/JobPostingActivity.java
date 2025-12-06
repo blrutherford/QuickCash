@@ -188,7 +188,7 @@ public class JobPostingActivity extends AppCompatActivity {
                 () -> {
                     Toast.makeText(JobPostingActivity.this, "Job posted successfully!", Toast.LENGTH_LONG).show();
                     JobNotificationHelper helper = new JobNotificationHelper(this);
-                    helper.sendNotifToDevice(newJob.getTitle(), newJob.getLocation());
+                    helper.sendNotifToDevice(newJob.getTitle(), newJob.getLocation(), newJob.getJobId());
                     finish(); // Closes the activity
                 },
                 // Failure listener
