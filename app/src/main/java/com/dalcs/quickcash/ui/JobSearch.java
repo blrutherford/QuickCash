@@ -6,8 +6,8 @@ import android.widget.Button;
 import android.widget.Spinner;
 import android.widget.SearchView;
 
-
 import com.dalcs.quickcash.R;
+import com.dalcs.quickcash.ui.JobSearchAdapter;
 
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -23,6 +23,8 @@ import android.view.View;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.dalcs.quickcash.util.JobDataFilter;
+
 import com.dalcs.quickcash.util.Job;
 import com.dalcs.quickcash.firebase.JobCRUD;
 
@@ -30,34 +32,31 @@ import com.dalcs.quickcash.firebase.JobCRUD;
 /**
  *
  */
-public class JobSearch extends AppCompatActivity{
+public class JobSearch extends AppCompatActivity {
 
+    private JobCRUD jobCRUD;
 
+    //ui
+    private Spinner categorySpinner;
+    private Button back;
+    private ArrayList<String> categoryList;
+    private ArrayAdapter<String> categoryAdapter;
+    private Spinner category_filter;
     private SearchView search_job;
     private RecyclerView search_list;
-    private Spinner category_filter;
-    private Button back;
+    private JobSearchAdapter jobSearchAdapter;
 
-    private JobCRUD JobCRUD;
-
-    private ArrayList<String> categorylist;
-
-    private ArrayAdapter<String> categoryAdapter;
-
-    private JobSearchAdapter jobAdapter;
+    List<Job> jobList = new ArrayList<>();
     private final List<Job> jobsFilteredByCategory = new ArrayList<>();
-    List <Job> jobList = new ArrayList<>();
+
 
     /**
-     *
      * @param savedInstanceState If the activity is being re-initialized after
-     *     previously being shut down then this Bundle contains the data it most
-     *     recently supplied in {@link #onSaveInstanceState}.  <b><i>Note: Otherwise it is null.</i></b>
-     *
+     *                           previously being shut down then this Bundle contains the data it most
+     *                           recently supplied in {@link #onSaveInstanceState}.  <b><i>Note: Otherwise it is null.</i></b>
      */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        JobCRUD = new JobCRUD();
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_jobsearch);
@@ -68,6 +67,8 @@ public class JobSearch extends AppCompatActivity{
             return insets;
         });
 
+        //initialise jobcrud
+        jobCRUD = new JobCRUD();
         //initialisations
         initViews();
         initRecyclerView();
@@ -91,24 +92,24 @@ public class JobSearch extends AppCompatActivity{
         back = findViewById(R.id.back);
 
         //make a list, initial value is Category
-        categorylist = new ArrayList<>();
+        categoryList = new ArrayList<>();
     }
 
     private void initRecyclerView() {
         search_list.setLayoutManager(new LinearLayoutManager(this));
         // make recyclerview to linearlayout.
-        jobAdapter = new JobSearchAdapter();
-        search_list.setAdapter(jobAdapter);
+        jobSearchAdapter = new JobSearchAdapter();
+        search_list.setAdapter(jobSearchAdapter);
     }
 
     private void initCategorySpinner() {
         String[] categories = getResources().getStringArray(R.array.job_categories);
 
-        categorylist.clear();
-        categorylist.add("Category");
-        categorylist.addAll(java.util.Arrays.asList(categories));
+        categoryList.clear();
+        categoryList.add("Category");
+        categoryList.addAll(java.util.Arrays.asList(categories));
 
-        categoryAdapter = new ArrayAdapter<>(JobSearch.this, android.R.layout.simple_spinner_item, categorylist);
+        categoryAdapter = new ArrayAdapter<>(JobSearch.this, android.R.layout.simple_spinner_item, categoryList);
         categoryAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         category_filter.setAdapter(categoryAdapter);
         category_filter.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
@@ -125,6 +126,7 @@ public class JobSearch extends AppCompatActivity{
             }
         });
     }
+
 
     private void setBackButtonListener() {
         back.setOnClickListener(v -> finish());
@@ -143,7 +145,7 @@ public class JobSearch extends AppCompatActivity{
 
                 Search(x);
                 //if no keyword in jobs when the user searching, they will be a toast message.
-                if(jobAdapter.getItemCount() == 0 && !x.isEmpty()){
+                if(jobSearchAdapter.getItemCount() == 0 && !x.isEmpty()){
                     Toast.makeText(JobSearch.this, "No Jobs Found for" + "'" + x + "'" ,Toast.LENGTH_SHORT).show();
                 }
                 return true;
@@ -159,12 +161,12 @@ public class JobSearch extends AppCompatActivity{
     }
 
     private void loadJobsFromFirebase() {
-        JobCRUD.getAllJobs(
+        jobCRUD.getAllJobs(
                 loadedJobs -> {
                     jobList.clear();
                     jobList.addAll(loadedJobs);
 
-                    jobAdapter.update(jobList);
+                    jobSearchAdapter.update(jobList);
 
                     jobsFilteredByCategory.clear();
                     jobsFilteredByCategory.addAll(jobList);
@@ -180,67 +182,23 @@ public class JobSearch extends AppCompatActivity{
 
 
     private void filterByCategory(String selectedCategory) {
+        // Debugging log
+        Log.d("JobSearch", "Filtering by category: " + selectedCategory);
+
+        //override the onitemselected, it to change the category_adapter from jobsearch.the <?> is can everything like String, int...
         String select = (selectedCategory != null) ? selectedCategory.trim().toLowerCase() : "";
 
         jobsFilteredByCategory.clear();
-
-        if ("Category".equalsIgnoreCase(select)) {
-            jobsFilteredByCategory.addAll(jobList);
-        } else {
-            for (Job job : jobList) {
-                if (job != null && job.getCategory() != null) {
-                    String jobCategory = job.getCategory().trim().toLowerCase();
-                    if (jobCategory.equals(select)) {
-                        jobsFilteredByCategory.add(job);
-                    }
-                }
-            }
-        }
+        jobsFilteredByCategory.addAll(JobDataFilter.filterJobsByCategory(jobList, select));
         Search("");
     }
 
     private void Search(String x) {
-        //format search string
         String keyword = (x != null) ? x.trim().toLowerCase() : "";
-
-        //no keyword = all jobs displayed
-        if (keyword.isEmpty()) {
-            jobAdapter.update(jobsFilteredByCategory);
-            return;
-        }
-
-        List<Job> filter = new ArrayList<>();
-        for (Job j : jobsFilteredByCategory) {
-            if (j != null) {
-                // USE GETTERS for safer access
-                String title = (j.getTitle() != null) ? j.getTitle().trim().toLowerCase() : "";
-                String employerId = (j.getEmployerId() != null) ? j.getEmployerId().trim().toLowerCase() : "";
-                String category = (j.getCategory() != null) ? j.getCategory().trim().toLowerCase() : "";
-                String location = (j.getLocation() !=null)? j.getLocation().trim().toLowerCase(): "";
-
-                if (title.contains(keyword) || employerId.contains(keyword) || category.contains(keyword) || location.contains(keyword)) {
-                    filter.add(j);
-                }
-            }
-        }
-        jobAdapter.update(filter);
+        List<Job> filteredJobs = JobDataFilter.searchJobsByKeyword(jobsFilteredByCategory, keyword);
+        jobSearchAdapter.update(filteredJobs);
     }
-
-
-    // make a adapter for recyclerview. it need to receive firebase information.
-    @androidx.annotation.VisibleForTesting
-    void injectTestData(java.util.List<Job> items){
-        jobList.clear();
-        jobsFilteredByCategory.clear();
-        if (items != null) {
-            jobList.addAll(items);
-            jobsFilteredByCategory.addAll(items);
-        }
-        jobAdapter.update(jobsFilteredByCategory);
-    }
-
 }
-
 
 /*
 References

@@ -77,6 +77,9 @@ public class JobCRUD {
 
         // Use push() to create a unique ID for the new job
         DatabaseReference newJobRef = databaseReference.push();
+        String jobId = newJobRef.getKey();
+
+        job.setJobId(jobId);
 
         newJobRef.setValue(job)
                 .addOnSuccessListener(aVoid -> postListener.onJobPosted())

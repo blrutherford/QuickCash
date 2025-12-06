@@ -10,6 +10,7 @@ import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
+import com.dalcs.quickcash.util.UserLocation;
 import com.google.firebase.database.ValueEventListener;
 
 public class UserCRUD {
@@ -111,6 +112,36 @@ public class UserCRUD {
                 usersDbRef.child(uid).child("role").setValue(newRole);
             }
         }
+    }
+
+    /**
+     * Save the users current location to Firebase
+     * @param city - city name to be saved to Firebase
+     */
+    public void saveUserLocation(String city) {
+        String uid = getUserId();
+        if (uid == null || uid.isEmpty()) return;
+
+        usersDbRef.child(uid)
+                .child("city")
+                .setValue(city);
+    }
+
+    public interface CityCallback {
+        void onCityReceived(String city);
+        void onError(Exception e);
+    }
+
+    public void getUserLocation(String uid, CityCallback callback) {
+        usersDbRef.child(uid)
+                .child("city")
+                .get()
+                .addOnSuccessListener(snapshot -> {
+                    String city = snapshot.getValue(String.class);
+                    if (city == null) city = "Unknown. Value stored in firebase was null.";
+                    callback.onCityReceived(city);
+                })
+                .addOnFailureListener(callback::onError);
     }
 
     public void getUserById(String userId, @NonNull OnUserLoadedListener listener) {

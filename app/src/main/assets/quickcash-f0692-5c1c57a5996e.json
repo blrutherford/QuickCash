@@ -1,0 +1,13 @@
+{
+  "type": "service_account",
+  "project_id": "quickcash-f0692",
+  "private_key_id": "5c1c57a5996e7a6c8ba3aaf6999a5f67bfc3dfcf",
+  "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQDiwWuDQEHgsG81\ny4IHADNe7c72Tv6jAM3hYjc/8v6W7nQUbJJtGwbw8dPJCzhsuqJJXYo4mZjLRDpA\nKxSGRtI0byaZDBjxGpFITDmzkk+5ekQfOd1OtpI5eF2MZ+4yskpLgdmYG3Pwnx9O\nhnQhu5lZGBgwCnzGQKnMakUeiZ3lhs+qm1TR/U7Y5RDdsH5lygjuy0PzLtaxxeDy\nXMwMPp/J4vmOhoyildCttnX6lVSrxQr8O9jtj3nAJVkznxz1ndKju/8NdHZlzPWZ\nVmQmemkjYzcudD+jDun2F//lHUwPzby2R+elH506cqZdIWYw3kB1Ipiexk3mwH9y\nGfu9DaINAgMBAAECggEAIpm5jlhQhRjfC2Ifl/JhpFdcyIxiwhw2DjF2tUkerIi7\nyT8M892XKE56TtfptvuellvR4tObM08YpWB9fATUAADC7sEgEDBJ4XKSLnLBvA9q\nVCp3+NIWi3LwsWNNf0ph2FY6zgFIZnvdYtXU5C3UVzo8PJ5pDjZhQoonvGJq59Ip\n9vuUUbq7A+D+k0Og4d3eMD2uwafmC0gVECGrB+euT2maZ+NZcYp9CC7JljIOggWp\nUJ5hGO+zlWK902uMjDyejGGBtOLyVNFvpMliVpgxd4yBoD86dJ/4+eY9ajYvYngX\n2gMLPk8vuouC8sPcSRYVHnDZkTeTYSmIo/foo/qVQQKBgQD/pCQCXKX1nA5wdch8\ncBe1jpyVWsWJGbA5hojhc9YicrVspiFnvoqtZ4uu/trvQ+ggU3Sj390gr9s/0Cpp\n7lIkRzPnPQ+dr9Y1VHr373q9pB3kloNL9vs7MRf+2nQFuS6whZuFi69tH8BnqiQY\nje79NmwbTu4zSoTPPh1XbQHvTQKBgQDjEuZdSQ83VBhcSstqczd1zDPAMVGZcLwx\n0ZRPhNnqNLEAWs+xZUviExTwxlL9GwJkUclbw7NR9scbtR77Dsq+HIgkWQBBMbeV\n6mAexVsfPq8ti3V32G37WnGMYvhV/qzc8Z5Q85kH3NED+TuL/C1oAUtcxFl+UfIv\nTciLWy6dwQKBgBWOK5MfaMb676S/6bXEZdtjOQTG8J0M03UmSOhpsgaZkX6ly29J\n+7t/XaHVz3QZT7taDh27RJP7AAuza8Ae3kI81r2KwoRTTUaV5wB86uaOrg6WOl/v\nZWOqUhGlLd9FrBAqU+DA1HvpD3ouOHjxjtM/AYKT9zXP9L7cx/CVOnKJAoGBAKYt\n/L0kbKhXOQTCECA1dc8VxIHRFiCvKmtjL6EKXthR+3+A9iKjOWeYA2k6Gx30mEmG\nuVAY5rEDYy/Z23RsnN+IzfGb2N3dXreuMO4UDN3O6DDysOMmV0buJ89P1uJIYYXI\npc4kmEfyyFyaF4QY57oHyHl5kO0rV4xa5ntmHbWBAoGAPKu0BJ9el3qDW/DH1Zjw\nGQRRHjKVlfX0qpWNT4bWwqjUDxEULsqJqCFqbR1/DrmwKmfezJ9EGZoGohhHeAxm\nMKN/sLbhE6QjlCznnEuxBFPEELNnDg8AeGuCqGC47TJKuBy8WyjDGkcXWq0hfX2Y\nmBNiXRJSVfIgxxN0HBbADd4=\n-----END PRIVATE KEY-----\n",
+  "client_email": "firebase-adminsdk-fbsvc@quickcash-f0692.iam.gserviceaccount.com",
+  "client_id": "101451167751084494890",
+  "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+  "token_uri": "https://oauth2.googleapis.com/token",
+  "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+  "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/firebase-adminsdk-fbsvc%40quickcash-f0692.iam.gserviceaccount.com",
+  "universe_domain": "googleapis.com"
+}

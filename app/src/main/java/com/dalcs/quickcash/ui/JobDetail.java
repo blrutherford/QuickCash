@@ -49,7 +49,7 @@ public class JobDetail extends AppCompatActivity {
         TextView title_xml = findViewById(R.id.title);
         TextView category_xml = findViewById(R.id.Category);
         TextView employerId_xml = findViewById(R.id.employerId);
-        TextView location_xml = findViewById(R.id.Location);
+        TextView location_xml = findViewById(R.id.location);
         TextView payRate_xml = findViewById(R.id.payRate);
         TextView timestamp_xml = findViewById(R.id.timestamp);
         TextView description_xml = findViewById(R.id.description);

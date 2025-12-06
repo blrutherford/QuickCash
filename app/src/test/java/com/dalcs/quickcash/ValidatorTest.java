@@ -1,4 +1,4 @@
-package com.dalcs.quickcash.utilTest;
+package com.dalcs.quickcash;
 
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
