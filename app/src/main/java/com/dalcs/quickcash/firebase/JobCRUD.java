@@ -12,6 +12,11 @@ import com.google.firebase.database.Query;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.HashMap;
+
+
 
 public class JobCRUD {
 
@@ -35,6 +40,29 @@ public class JobCRUD {
         void onJobsLoaded(List<Job> jobs);
     }
 
+    public interface OnJobDeletedListener {
+        void onJobDeleted();
+    }
+
+    public interface OnJobUpdatedListener {
+        void onJobUpdated();
+    }
+
+
+    /**
+     * Listener for when jobs are read
+     */
+    public interface OnJobsReadListener {
+        void onJobsLoaded(List<Job> jobs);
+        void onNoJobsFound();
+    }
+
+    /**
+     * Listener for when categories are read
+     */
+    public interface OnCategoriesReadListener {
+        void onCategoriesLoaded(HashSet<String> uniqueCategories);
+    }
 
     /**
      * Pushes a new Job object to the Firebase Realtime Database.
@@ -56,24 +84,25 @@ public class JobCRUD {
     }
 
     /**
-     * Marks a job as closed in Realtime Database.
+     * Marks a job as complete in the Realtime Database.
      *
      * @param jobId     the id of the job node in "jobs"
      * @param onSuccess called when setValue succeeds
      * @param onError   called when setValue fails
      */
     public void closeJob(@NonNull String jobId,
-                         @NonNull OnJobPostListener onSuccess,
+                         @NonNull OnJobUpdatedListener onSuccess,
                          @NonNull OnErrorListener onError) {
-        DatabaseReference jobRef = FirebaseDatabase.getInstance()
-                .getReference("jobs")
-                .child(jobId)
-                .child("closed");
+        DatabaseReference jobRef = databaseReference.child(jobId);
 
-        jobRef.setValue(true)
-                .addOnSuccessListener(aVoid -> onSuccess.onJobPosted())
+        Map<String, Object> updates = new HashMap<>();
+        updates.put("complete", true);
+
+        jobRef.updateChildren(updates)
+                .addOnSuccessListener(aVoid -> onSuccess.onJobUpdated())
                 .addOnFailureListener(onError::onError);
     }
+
 
     public void getJobsByPosterId(String employerId, @NonNull OnJobsLoadedListener loadedListener, @NonNull OnErrorListener errorListener) {
         Query query = databaseReference.orderByChild("employerId").equalTo(employerId);
@@ -85,9 +114,8 @@ public class JobCRUD {
                 // Loop through all the results of the query
                 for (DataSnapshot snapshot : dataSnapshot.getChildren()) {
                     Job job = snapshot.getValue(Job.class);
-                    if (job != null) {
-                        String key = snapshot.getKey();
-                        job.setJobId(key);
+                    if (job != null && !job.getComplete()) {
+                        job.setJobId(snapshot.getKey());
                         jobs.add(job);
                     }
                 }
@@ -117,7 +145,7 @@ public class JobCRUD {
                     // Loop through all the results of the query
                     for (DataSnapshot snapshot : dataSnapshot.getChildren()) {
                         Job job = snapshot.getValue(Job.class);
-                        if (job != null) {
+                        if (job != null && !job.getComplete()) {
                             String key = snapshot.getKey();
                             job.setJobId(key);
                             jobs.add(job);
@@ -125,6 +153,57 @@ public class JobCRUD {
                     }
                 }
                 loadedListener.onJobsLoaded(jobs);
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError databaseError) {
+                errorListener.onError(databaseError.toException());
+            }
+        });
+    }
+
+    public void deleteJob(String jobId, @NonNull OnJobDeletedListener deletedListener, @NonNull OnErrorListener errorListener) {
+        databaseReference.child(jobId).removeValue()
+                .addOnSuccessListener(aVoid -> deletedListener.onJobDeleted())
+                .addOnFailureListener(errorListener::onError);
+    }
+
+    public void updateJob(@NonNull Job job, @NonNull OnJobUpdatedListener updatedListener, @NonNull OnErrorListener errorListener) {
+        if (job.getJobId() == null || job.getJobId().isEmpty()) {
+            errorListener.onError(new IllegalArgumentException("Job ID is required to update a job."));
+            return;
+        }
+
+        databaseReference.child(job.getJobId()).setValue(job)
+                .addOnSuccessListener(aVoid -> updatedListener.onJobUpdated())
+                .addOnFailureListener(errorListener::onError);
+    }
+
+    public interface OnPaidJobsLoadedListener {
+        void onPaidJobsLoaded(List<Job> paidJobs);
+    }
+
+    public void getPaidJobsByEmployerID(@NonNull String employerID,
+                                        @NonNull OnPaidJobsLoadedListener loadedListener,
+                                        @NonNull OnErrorListener errorListener) {
+        Query query = databaseReference.orderByChild("employerId").equalTo(employerID);
+
+        query.addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
+                List<Job> paidJobs = new ArrayList<>();
+
+                for (DataSnapshot snapshot : dataSnapshot.getChildren()) {
+                    Job job = snapshot.getValue(Job.class);
+                    if (job != null) {
+                        job.setJobId(snapshot.getKey());
+
+                        if (job.isPaid()) {
+                            paidJobs.add(job);
+                        }
+                    }
+                }
+                loadedListener.onPaidJobsLoaded(paidJobs);
             }
 
             @Override

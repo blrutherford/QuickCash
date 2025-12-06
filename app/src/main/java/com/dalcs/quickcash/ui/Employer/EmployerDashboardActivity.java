@@ -1,7 +1,10 @@
 package com.dalcs.quickcash.ui.Employer;
 
+import android.annotation.SuppressLint;
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
+import android.service.autofill.Validators;
 import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -13,8 +16,10 @@ import android.widget.TextView;
 
 
 import androidx.activity.EdgeToEdge;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -22,6 +27,8 @@ import androidx.core.view.WindowInsetsCompat;
 import com.dalcs.quickcash.R;
 import com.dalcs.quickcash.firebase.JobCRUD;
 import com.dalcs.quickcash.firebase.UserCRUD;
+import com.dalcs.quickcash.util.Messenger;
+import com.dalcs.quickcash.util.PayPalCRUD;
 import com.dalcs.quickcash.ui.Employer.ApplicationReview.JobApplicationReviewActivity;
 import com.dalcs.quickcash.model.Job;
 import com.dalcs.quickcash.ui.Employer.PostJob.JobPostingActivity;
@@ -67,10 +74,9 @@ public class EmployerDashboardActivity extends AppCompatActivity {
         // Set up the toolbar
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
-        // Check if a toast should be shown when switching to employer role
-        boolean shouldShowToast = getIntent().getBooleanExtra("SHOW_ROLE_SWITCH_TOAST_EMPLOYER", false);
-        if (shouldShowToast){
-            Toast.makeText(this, "Successfully changed to Employer", Toast.LENGTH_SHORT).show();
+        boolean shouldShowMessage = getIntent().getBooleanExtra("SHOW_ROLE_SWITCH_TOAST_EMPLOYER", false);
+        if (shouldShowMessage){
+            Messenger.createSnackBar("Successfully changed to Employer", EmployerDashboardActivity.this);
         }
 
         // Initialize CRUD operations
@@ -79,8 +85,10 @@ public class EmployerDashboardActivity extends AppCompatActivity {
 
         // Get reference to the container that will hold the job list
         jobsContainer = findViewById(R.id.jobsContainer);
+        Button oldJobsButton = findViewById(R.id.viewOldJobsButton);
 
         // Set up click listener for the "Post Job" button
+        setupOldJobsButton(oldJobsButton);
         Button goToPostJobButton = findViewById(R.id.goToPostJobButton);
         goToPostJobButton.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -99,7 +107,7 @@ public class EmployerDashboardActivity extends AppCompatActivity {
         // Get the current user's ID
         String currentUserId = userCRUD.getUserId();
         if (currentUserId == null || currentUserId.isEmpty()) {
-            Toast.makeText(this, "Error: Could not identify current user.", Toast.LENGTH_SHORT).show();
+            Messenger.createSnackBar("Error: Could not identify current user.", EmployerDashboardActivity.this);
             return;
         }
 
@@ -109,13 +117,13 @@ public class EmployerDashboardActivity extends AppCompatActivity {
                     // Success callback: display the jobs
                     displayJobs(jobs);
                     if (jobs.isEmpty()) {
-                        Toast.makeText(EmployerDashboardActivity.this, "You have not posted any jobs yet.", Toast.LENGTH_SHORT).show();
+                        Messenger.createSnackBar("You have not posted any jobs yet.", EmployerDashboardActivity.this);
                     }
                 },
                 e -> {
                     // Error callback: log the error and show a toast message
                     Log.e("EmployerDashboard", "Error fetching jobs: ", e);
-                    Toast.makeText(EmployerDashboardActivity.this, "Failed to load jobs.", Toast.LENGTH_SHORT).show();
+                    Messenger.createSnackBar("Failed to load jobs.", EmployerDashboardActivity.this);
                 }
         );
     }
@@ -127,15 +135,14 @@ public class EmployerDashboardActivity extends AppCompatActivity {
      *
      * @param jobs List of Job objects to display
      */
+    @SuppressLint("SetTextI18n")
     private void displayJobs(List<Job> jobs) {
         // Clear any old views from the container before adding new ones
         jobsContainer.removeAllViews();
-
-        if (jobs.isEmpty()) {
-            return;
+        if (jobs.isEmpty()){
+            TextView status = getTextView();
+            jobsContainer.addView(status);
         }
-
-        // Create a TextView for each job in the list
         for (Job job : jobs) {
             // Create a new TextView for each job
             TextView jobTextView = new TextView(this);
@@ -143,8 +150,8 @@ public class EmployerDashboardActivity extends AppCompatActivity {
             // Customize the TextView's appearance
             String title = job.getTitle() + " - $" + job.getPayRate();
             jobTextView.setText(title);
-            jobTextView.setTextSize(16f);
-            jobTextView.setPadding(0, 8, 0, 8);
+            jobTextView.setTextSize(20f);
+            jobTextView.setPadding(0, 12, 0, 12);
             jobTextView.setClickable(true);
             jobTextView.setFocusable(true);
 
@@ -155,18 +162,85 @@ public class EmployerDashboardActivity extends AppCompatActivity {
                 startActivity(intent);
             });
             jobsContainer.addView(jobTextView);
-
-            // Add a divider line between job items for visual separation
+            // Add a divider for visual separation
             View divider = new View(this);
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
-                    1
+                    1 // height of 1 pixel
             );
-            params.setMargins(16, 0, 16, 0);
+            params.setMargins(0, 8, 0, 8);
             divider.setLayoutParams(params);
-            divider.setBackgroundColor(getResources().getColor(android.R.color.darker_gray));
+            divider.setBackgroundColor(ContextCompat.getColor(this, android.R.color.darker_gray));
             jobsContainer.addView(divider);
         }
+    }
+    private void setupOldJobsButton(Button btn){
+        btn.setOnClickListener(v -> {
+            String employerID = userCRUD.getUserId();
+            jobCRUD.getPaidJobsByEmployerID(employerID, paidJobs -> {
+                if (paidJobs.isEmpty()){
+//                  // let user know they are don't have any paid and completed jobs
+                    new AlertDialog.Builder(this)
+                            .setTitle("No jobs completed")
+                            .setMessage("Post and complete payment some jobs for them to appear in the completed list")
+                            .setPositiveButton("OK", null)
+                            .show();
+                } else {
+                    showPaidJobs(paidJobs);
+                }
+            }, e -> {
+                Messenger.createSnackBar("Could not get complete jobs", EmployerDashboardActivity.this);
+            });
+        });
+    }
+
+
+    private void showPaidJobs(List<Job> jobs){
+        String[] jobTitles = new String[jobs.size()];
+        for (int i = 0; i < jobs.size(); i++) {
+            jobTitles[i] = jobs.get(i).getTitle() + "~ $" + jobs.get(i).getPayRate();
+        }
+        new AlertDialog.Builder(this)
+                .setTitle("Completed Jobs")
+                .setItems(jobTitles, (dialog, index) ->{
+                    Job job = jobs.get(index);
+                    showJobDetailsDialog(job);
+                })
+                .setNegativeButton("Back", null)
+                .show();
+    }
+    private void showJobDetailsDialog(Job job) {
+        StringBuilder details = new StringBuilder();
+        details.append("Title: ").append(job.getTitle()).append("\n\n");
+        details.append("Salary: $").append(job.getPayRate()).append("\n\n");
+        details.append("Description: ").append(job.getDescription()).append("\n\n");
+        details.append("Location: ").append(job.getLocation()).append("\n\n");
+        details.append("Category: ").append(job.getCategory()).append("\n\n");
+        details.append("Status: ").append(job.isPaid() ? "Paid" : "Ongoing").append("\n");
+
+        new AlertDialog.Builder(this)
+                .setTitle("Job Details")
+                .setMessage(details.toString())
+                .setPositiveButton("OK", null)
+                .show();
+    }
+
+    @SuppressLint("SetTextI18n")
+    @NonNull
+    private TextView getTextView() {
+        TextView status = new TextView(this);
+        status.setText("No Current Job Postings.");
+        status.setTextSize(18f);
+        status.setPadding(15, 8, 15, 8);
+        status.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
+        LinearLayout.LayoutParams params =
+                new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                );
+        params.setMargins(0, 10, 0, 10);
+        status.setLayoutParams(params);
+        return status;
     }
 
 

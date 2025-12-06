@@ -10,7 +10,8 @@ public class Application implements Serializable {
         PENDING,
         ACCEPTED,
         DECLINED,
-        COMPLETED
+        COMPLETED,
+        PAID
     }
     @Exclude
     private String applicationId;

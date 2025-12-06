@@ -45,6 +45,7 @@ public class ApplicantAdapter extends RecyclerView.Adapter<ApplicantAdapter.Appl
          * @param newStatus The new status to apply (ACCEPTED, DECLINED, etc.)
          */
         void onStatusUpdate(Application application, Application.ApplicationStatus newStatus);
+        void onPayEmployee(Application application);
     }
 
     /**
@@ -113,7 +114,7 @@ public class ApplicantAdapter extends RecyclerView.Adapter<ApplicantAdapter.Appl
         // Text views for displaying applicant information
         TextView applicantName, acceptedStatus, applicantDetails;
         // Action buttons for accepting or declining applications
-        Button acceptButton, declineButton;
+        Button acceptButton, declineButton, payButton;
         // Arrow icon that rotates when expanding/collapsing details
         ImageView arrowIcon; // Add reference for the arrow icon
 
@@ -132,7 +133,8 @@ public class ApplicantAdapter extends RecyclerView.Adapter<ApplicantAdapter.Appl
             applicantDetails = itemView.findViewById(R.id.applicantDetails);
             acceptButton = itemView.findViewById(R.id.acceptButton);
             declineButton = itemView.findViewById(R.id.declineButton);
-            arrowIcon = itemView.findViewById(R.id.arrowIcon); // Find the arrow icon
+            arrowIcon = itemView.findViewById(R.id.arrowIcon);
+            payButton = itemView.findViewById(R.id.payButton);
         }
 
         /**
@@ -170,20 +172,21 @@ public class ApplicantAdapter extends RecyclerView.Adapter<ApplicantAdapter.Appl
                     acceptedStatus.setTextColor(ContextCompat.getColor(itemView.getContext(), android.R.color.black));
                     acceptedStatus.setTypeface(null, Typeface.BOLD);
                     acceptedStatus.setVisibility(View.VISIBLE);
+                    payButton.setVisibility(View.VISIBLE);
                     break;
                 case DECLINED:
                     break;
             }
 
+
             // Set up accept button click listener
-            acceptButton.setOnClickListener(v -> {
-                listener.onStatusUpdate(application, Application.ApplicationStatus.ACCEPTED);
-            });
+            acceptButton.setOnClickListener(v -> listener.onStatusUpdate(application, Application.ApplicationStatus.ACCEPTED));
 
             // Set up decline button click listener
-            declineButton.setOnClickListener(v -> {
-                listener.onStatusUpdate(application, Application.ApplicationStatus.DECLINED);
-            });
+            declineButton.setOnClickListener(v -> listener.onStatusUpdate(application, Application.ApplicationStatus.DECLINED));
+
+            // Set up pay button click listener
+            payButton.setOnClickListener(v -> listener.onPayEmployee(application));
 
             // Set up expandable/collapsible details view
             headerLayout.setOnClickListener(v -> {

@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Locale;
 
 
+
 public class JobPostingActivity extends AppCompatActivity {
 
     // 1. Define UI Elements
@@ -146,7 +147,6 @@ public class JobPostingActivity extends AppCompatActivity {
                     return;
                 }
 
-
                 Address address = result.get(0);
 
                 if (address.getCountryCode() == null || !"CA".equalsIgnoreCase(address.getCountryCode())) {
@@ -163,7 +163,6 @@ public class JobPostingActivity extends AppCompatActivity {
                         return;
                     }
                 }
-
                 // If we reach here, location is valid.
                 runOnUiThread(listener::onLocationVerified);
 

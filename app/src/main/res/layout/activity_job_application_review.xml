@@ -17,8 +17,6 @@
             android:orientation="vertical"
             android:padding="16dp">
 
-            <!-- All your existing TextViews, RecyclerView, etc. go here -->
-            <!-- ... -->
             <TextView
                 android:id="@+id/jobDetailsTitle"
                 android:layout_width="wrap_content"
@@ -44,6 +42,15 @@
                 android:text="Job Type"
                 android:textSize="16sp"
                 android:textStyle="italic" />
+
+            <Button
+                android:id="@+id/closeJobButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Close Job"
+                android:backgroundTint="@color/design_default_color_error"
+                />
 
             <View
                 android:layout_width="match_parent"

@@ -3,7 +3,6 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical">
-    <!-- FIX: Removed android:background="?android:attr/selectableItemBackground" -->
 
     <LinearLayout
         android:id="@+id/headerLayout"
@@ -13,7 +12,6 @@
         android:padding="16dp"
         android:gravity="center_vertical"
         android:background="?android:attr/selectableItemBackground">
-        <!-- MOVED the background here to give feedback only on the header -->
 
         <TextView
             android:id="@+id/applicantName"
@@ -59,26 +57,44 @@
             android:layout_height="wrap_content"
             android:text="Email: email@example.com\n\nCover Letter:\n..." />
 
+<!-- This container now holds all possible action buttons -->
         <LinearLayout
-            android:id="@+id/buttonLayout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="end"
             android:layout_marginTop="16dp">
 
-            <Button
-                android:id="@+id/declineButton"
+            <!-- Accept/Decline Button Group -->
+            <LinearLayout
+                android:id="@+id/buttonLayout"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Decline"
-                android:layout_marginEnd="8dp"/>
+                android:orientation="horizontal"
+                android:visibility="visible"> <!-- Make this visible by default, logic in adapter will hide it -->
+
+                <Button
+                    android:id="@+id/declineButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Decline"
+                    android:layout_marginEnd="8dp"/>
+
+                <Button
+                    android:id="@+id/acceptButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Accept"/>
+            </LinearLayout>
 
             <Button
-                android:id="@+id/acceptButton"
+                android:id="@+id/payButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Accept"/>
+                android:text="Pay Employee"
+                style="@style/Widget.Material3.Button"
+                android:visibility="gone" />
+
         </LinearLayout>
     </LinearLayout>
 
