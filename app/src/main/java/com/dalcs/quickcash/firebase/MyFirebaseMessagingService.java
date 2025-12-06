@@ -9,6 +9,7 @@ import com.dalcs.quickcash.ui.ViewPushNotificationActivity;
 import com.dalcs.quickcash.util.JobNotificationManager;
 import com.dalcs.quickcash.util.NotificationSender;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.messaging.FirebaseMessagingService;
 import com.google.firebase.messaging.RemoteMessage;
 
@@ -82,7 +83,17 @@ public class MyFirebaseMessagingService extends FirebaseMessagingService {
 
         String uid = FirebaseAuth.getInstance().getUid();
         if(uid != null){
-            manager.handleNewJob(title, jobLocation, pendingIntent, uid);
+            FirebaseDatabase.getInstance()
+                            .getReference("users")
+                            .child(uid)
+                            .child("role")
+                            .get()
+                            .addOnSuccessListener(snapshot -> {
+                                String role = snapshot.getValue(String.class);
+
+                                if(!"EMPLOYEE".equalsIgnoreCase(role)) return;
+                                manager.handleNewJob(title, jobLocation, pendingIntent, uid);
+                            });
         }
     }
 }
