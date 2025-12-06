@@ -2,7 +2,7 @@ package com.dalcs.quickcash.firebase;
 
 import androidx.annotation.NonNull;
 
-import com.dalcs.quickcash.model.Job;
+import com.dalcs.quickcash.util.Job;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;

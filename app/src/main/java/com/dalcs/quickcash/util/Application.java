@@ -1,4 +1,4 @@
-package com.dalcs.quickcash.model;
+package com.dalcs.quickcash.util;
 
 import com.google.firebase.database.Exclude;
 import java.io.Serializable;

@@ -1,4 +1,4 @@
-package com.dalcs.quickcash.ui.Employer.PostJob;
+package com.dalcs.quickcash.ui;
 
 import android.location.Address;
 import android.location.Geocoder;
@@ -14,7 +14,7 @@ import com.dalcs.quickcash.util.Validator;
 import com.dalcs.quickcash.R;
 import com.dalcs.quickcash.firebase.JobCRUD;
 import com.dalcs.quickcash.firebase.UserCRUD;
-import com.dalcs.quickcash.model.Job;
+import com.dalcs.quickcash.util.Job;
 import com.google.android.material.snackbar.BaseTransientBottomBar;
 import com.google.android.material.snackbar.Snackbar;
 import java.util.List;

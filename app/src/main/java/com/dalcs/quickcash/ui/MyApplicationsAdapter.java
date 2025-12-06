@@ -1,4 +1,4 @@
-package com.dalcs.quickcash.ui.Employee.Application;
+package com.dalcs.quickcash.ui;
 
 import android.content.Context;
 import android.view.LayoutInflater;
@@ -13,7 +13,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.dalcs.quickcash.R;
 import com.dalcs.quickcash.firebase.ApplicationCRUD;
-import com.dalcs.quickcash.model.Application;
+import com.dalcs.quickcash.util.Application;
 
 import java.util.List;
 

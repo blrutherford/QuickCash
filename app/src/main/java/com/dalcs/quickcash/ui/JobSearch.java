@@ -1,4 +1,4 @@
-package com.dalcs.quickcash.ui.Employee.Search;
+package com.dalcs.quickcash.ui;
 
 import android.os.Bundle;
 import android.util.Log;
@@ -22,7 +22,8 @@ import android.widget.Toast;
 import android.view.View;
 import java.util.ArrayList;
 import java.util.List;
-import com.dalcs.quickcash.model.Job;
+
+import com.dalcs.quickcash.util.Job;
 import com.dalcs.quickcash.firebase.JobCRUD;
 
 

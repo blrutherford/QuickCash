@@ -1,7 +1,6 @@
-package com.dalcs.quickcash.ui.Employer.ApplicationReview;
+package com.dalcs.quickcash.ui;
 
 import android.content.Intent;
-import android.graphics.Color;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
@@ -16,9 +15,9 @@ import com.dalcs.quickcash.firebase.ApplicationCRUD;
 import com.dalcs.quickcash.firebase.UserCRUD;
 import com.dalcs.quickcash.util.PayPalCRUD;
 import com.dalcs.quickcash.firebase.JobCRUD;
-import com.dalcs.quickcash.model.Application;
-import com.dalcs.quickcash.model.Job;
-import com.dalcs.quickcash.model.User;
+import com.dalcs.quickcash.util.Application;
+import com.dalcs.quickcash.util.Job;
+import com.dalcs.quickcash.util.User;
 import com.google.android.material.snackbar.Snackbar;
 import com.paypal.android.sdk.payments.PaymentActivity;
 import com.paypal.android.sdk.payments.PaymentConfirmation;

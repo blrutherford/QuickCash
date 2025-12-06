@@ -1,4 +1,4 @@
-package com.dalcs.quickcash.ui.Employee.Application;
+package com.dalcs.quickcash.ui;
 
 import android.os.Bundle;
 import android.widget.Toast;
@@ -9,7 +9,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.dalcs.quickcash.R;
-import com.dalcs.quickcash.model.Application;
+import com.dalcs.quickcash.util.Application;
 import com.google.firebase.auth.FirebaseAuth;
 import com.dalcs.quickcash.firebase.ApplicationCRUD;
 

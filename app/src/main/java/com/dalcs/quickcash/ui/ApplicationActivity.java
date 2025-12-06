@@ -1,4 +1,4 @@
-package com.dalcs.quickcash.ui.Employee.Application;
+package com.dalcs.quickcash.ui;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -9,7 +9,7 @@ import android.widget.Toast;
 
 import com.dalcs.quickcash.R;
 import com.dalcs.quickcash.firebase.ApplicationCRUD;
-import com.dalcs.quickcash.model.Job;
+import com.dalcs.quickcash.util.Job;
 
 
 public class ApplicationActivity extends AppCompatActivity {

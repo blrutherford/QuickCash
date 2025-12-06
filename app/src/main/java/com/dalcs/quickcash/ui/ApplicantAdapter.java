@@ -1,4 +1,4 @@
-package com.dalcs.quickcash.ui.Employer.ApplicationReview;
+package com.dalcs.quickcash.ui;
 
 import android.graphics.Typeface;
 import android.view.LayoutInflater;
@@ -13,8 +13,8 @@ import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 import com.dalcs.quickcash.R;
-import com.dalcs.quickcash.model.Application;
-import com.dalcs.quickcash.model.User;
+import com.dalcs.quickcash.util.Application;
+import com.dalcs.quickcash.util.User;
 import java.util.List;
 import java.util.Map;
 

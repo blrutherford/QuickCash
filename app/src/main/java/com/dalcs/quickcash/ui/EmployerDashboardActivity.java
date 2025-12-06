@@ -1,16 +1,14 @@
-package com.dalcs.quickcash.ui.Employer;
+package com.dalcs.quickcash.ui;
 
 import android.annotation.SuppressLint;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
-import android.service.autofill.Validators;
 import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.Button;
-import android.widget.Toast;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -28,12 +26,7 @@ import com.dalcs.quickcash.R;
 import com.dalcs.quickcash.firebase.JobCRUD;
 import com.dalcs.quickcash.firebase.UserCRUD;
 import com.dalcs.quickcash.util.Messenger;
-import com.dalcs.quickcash.util.PayPalCRUD;
-import com.dalcs.quickcash.ui.Employer.ApplicationReview.JobApplicationReviewActivity;
-import com.dalcs.quickcash.model.Job;
-import com.dalcs.quickcash.ui.Employer.PostJob.JobPostingActivity;
-import com.dalcs.quickcash.ui.LoginActivity;
-import com.dalcs.quickcash.ui.SettingActivity;
+import com.dalcs.quickcash.util.Job;
 
 import java.util.List;
 

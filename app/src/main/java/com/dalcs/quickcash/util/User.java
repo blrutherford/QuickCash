@@ -1,4 +1,4 @@
-package com.dalcs.quickcash.model;
+package com.dalcs.quickcash.util;
 
 /**
  * This class represents an object in the "users" database and stores a user's name, email and role

@@ -1,4 +1,4 @@
-package com.dalcs.quickcash.ui.Employee.Search;
+package com.dalcs.quickcash.ui;
 
 import android.content.Context;
 import android.content.Intent;
@@ -8,7 +8,7 @@ import android.view.ViewGroup;
 import android.widget.TextView;import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.dalcs.quickcash.model.Job;
+import com.dalcs.quickcash.util.Job;
 
 import java.util.ArrayList;
 import java.util.List;

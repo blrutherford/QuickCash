@@ -14,18 +14,18 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.QuickCash">
 
-        <activity android:name=".ui.Employee.Application.ApplicationActivity" />
+        <activity android:name=".ui.ApplicationActivity" />
 
         <activity android:name=".ui.ResetPasswordActivity" />
-        <activity android:name=".ui.Employee.EmployeeDashboardActivity" />
-        <activity android:name=".ui.Employer.EmployerDashboardActivity" />
+        <activity android:name=".ui.EmployeeDashboardActivity" />
+        <activity android:name=".ui.EmployerDashboardActivity" />
         <activity android:name=".ui.SettingActivity" />
         <activity android:name=".ui.RegistrationActivity" />
         <activity android:name=".ui.MainActivity" />
         <activity android:name=".ui.EmailValidationActivity" />
-        <activity android:name=".ui.Employer.PostJob.JobPostingActivity" />
-        <activity android:name=".ui.Employer.ApplicationReview.JobApplicationReviewActivity" />
-        <activity android:name=".ui.Employee.Application.MyApplicationsActivity" />
+        <activity android:name=".ui.JobPostingActivity" />
+        <activity android:name=".ui.JobApplicationReviewActivity" />
+        <activity android:name=".ui.MyApplicationsActivity" />
 
         <activity
             android:name=".ui.LoginActivity"
@@ -36,9 +36,9 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity android:name=".ui.Employee.Search.JobSearch" />
-        <activity android:name=".ui.Employee.Search.JobDetail" />
-        <activity android:name=".ui.Employee.Search.JobMapActivity" />
+        <activity android:name=".ui.JobSearch" />
+        <activity android:name=".ui.JobDetail" />
+        <activity android:name=".ui.JobMapActivity" />
 
         <meta-data
             android:name="com.google.android.geo.API_KEY"

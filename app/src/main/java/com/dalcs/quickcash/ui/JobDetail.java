@@ -1,4 +1,4 @@
-package com.dalcs.quickcash.ui.Employee.Search;
+package com.dalcs.quickcash.ui;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -13,8 +13,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.dalcs.quickcash.R;
-import com.dalcs.quickcash.ui.Employee.Application.ApplicationActivity;
-import com.dalcs.quickcash.model.Job;
+import com.dalcs.quickcash.util.Job;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;

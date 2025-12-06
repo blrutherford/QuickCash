@@ -23,9 +23,9 @@ import androidx.test.uiautomator.By;
 import androidx.test.uiautomator.UiDevice;
 import androidx.test.uiautomator.Until;
 
-import com.dalcs.quickcash.model.Application;
-import com.dalcs.quickcash.model.Job;
-import com.dalcs.quickcash.ui.Employer.ApplicationReview.JobApplicationReviewActivity;
+import com.dalcs.quickcash.util.Application;
+import com.dalcs.quickcash.util.Job;
+import com.dalcs.quickcash.ui.JobApplicationReviewActivity;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.DatabaseReference;
