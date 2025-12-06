@@ -230,6 +230,7 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
         if (city == null || city.isEmpty()) return;
 
         List<Job> localJobs = JobDataFilter.getJobsByMatching(allJobs, "location", city);
+        localJobs.sort((job1, job2) -> Long.compare(job2.getTimestamp(), job1.getTimestamp()));
 
         if (localJobs.isEmpty()) {
             Toast.makeText(this, "No jobs available in your area.", Toast.LENGTH_SHORT).show();
