@@ -40,13 +40,20 @@ public class ViewPushNotificationActivity extends AppCompatActivity {
         viewJob.setOnClickListener(v -> {
             Intent intent = new Intent(this, JobDetail.class);
             Bundle extras = getIntent().getExtras();
-            intent.putExtra("title", extras.getString("title"));
-            intent.putExtra("category", extras.getString("category"));
-            intent.putExtra("employerId", extras.getString("employerId"));
-            intent.putExtra("location", extras.getString("jobLocation"));
-            intent.putExtra("payRate", extras.getString("payRate"));
-            intent.putExtra("description", extras.getString("description"));
-            intent.putExtra("timestamp", extras.getString("timestamp"));
+            if(extras == null){
+                return;
+            }
+            job = new Job(
+                    extras.getString("title"),
+                    extras.getString("description"),
+                    extras.getString("payRate"),
+                    extras.getString("jobLocation"),
+                    extras.getString("category"),
+                    extras.getString("employerId"),
+                    Long.parseLong(extras.getString("timestamp", "0"))
+            );
+            intent.putExtra("JOB_OBJECT", job);
+
             startActivity(intent);
         });
     }
@@ -67,6 +74,9 @@ public class ViewPushNotificationActivity extends AppCompatActivity {
     private void setData() {
         //whatever data is received in the push notification, the variables are being set to that
         final Bundle extras = getIntent().getExtras();
+        if(extras == null){
+            return;
+        }
         final String title = extras.getString("title");
         final String body = extras.getString("body");
         final String jobLocation = extras.getString("jobLocation");
