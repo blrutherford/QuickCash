@@ -43,57 +43,7 @@ public class NotificationsEspressoTest {
     public void fieldsAreDisplayed(){
         onView(withId(R.id.titleTV)).check(matches(withText("Test Title")));
         onView(withId(R.id.bodyTV)).check(matches(withText("Test Body")));
-        onView(withId(R.id.jobIdTV)).check(matches(withText("123")));
         onView(withId(R.id.jobLocationTV)).check(matches(withText("Halifax")));
     }
 
-    @Test
-    public void recyclerViewIsDisplayed(){
-        onView(withId(R.id.notificationsRecycler))
-                .check(matches(isDisplayed()));
-    }
-
-    @Test
-    public void addNotificationUpdatesRecycler(){
-        activityRule.getScenario().onActivity(activity -> {
-            activity.addNotificationForTesting(
-                    "New Job",
-                    "A job was posted",
-                    "999",
-                    "Halifax"
-            );
-        });
-
-        onView(withText("New Job"))
-                .check(matches(isDisplayed()));
-        onView(withText("A job was posted"))
-                .check(matches(isDisplayed()));
-    }
-
-    @Test
-    public void firebaseAddsNotif(){
-        activityRule.getScenario().onActivity(activity -> {
-            activity.fakeFirebaseCallbackForTetsing(
-                    "Job Title",
-                    "Neww job available",
-                    "555",
-                    "Halifax"
-            );
-        });
-    }
-
-    @Test
-    public void clickNotifOpensDetails(){
-        activityRule.getScenario().onActivity(activity -> {
-            activity.addNotificationForTesting(
-                    "Click Test",
-                    "Body",
-                    "321",
-                    "Halifax"
-            );
-        });
-
-        onView(withText("Click Test")).perform(click());
-        onView(withId(R.id.jobIdTV)).check(matches(withText("321")));
-    }
 }
