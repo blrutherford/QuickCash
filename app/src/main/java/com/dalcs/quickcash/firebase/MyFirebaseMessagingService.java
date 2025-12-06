@@ -43,15 +43,25 @@ public class MyFirebaseMessagingService extends FirebaseMessagingService {
         final Map<String, String> data = message.getData();
         Log.d("NotificationReceived", "Title: " + title + ", Body: " + body + ", Data: " + data);
 
-        final String jobId = data.get("job_id");
+        final String jobId = data.get("jobId");
         final String jobLocation = data.get("jobLocation");
+        final String category = data.get("category");
+        final String employerId = data.get("employerId");
+        final String payRate = data.get("payRate");
+        final String description = data.get("description");
+        final String timestamp = data.get("timestamp");
 
         // Create an intent to start activity when the notification is clicked.
         Intent intent = new Intent(this, ViewPushNotificationActivity.class);
         intent.putExtra("title", title);
-        intent.putExtra("body", body);
-        intent.putExtra("job_id", jobId);
+        intent.putExtra("category", category);
+        intent.putExtra("employerId", employerId);
+        intent.putExtra("payRate", payRate);
+        intent.putExtra("description", description);
+        intent.putExtra("timestamp", timestamp);
+        intent.putExtra("jobId", jobId);
         intent.putExtra("jobLocation", jobLocation);
+        intent.putExtra("body", body);
         Log.d("FCM_DEBUG", "jobLocation from payload: " + jobLocation);
         String userCity = getSharedPreferences("quickcash", MODE_PRIVATE)
                 .getString("user_city", null);

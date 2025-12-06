@@ -7,14 +7,15 @@ import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.dalcs.quickcash.R;
+import com.dalcs.quickcash.util.Job;
 import com.google.android.material.button.MaterialButton;
 
 public class ViewPushNotificationActivity extends AppCompatActivity {
 
     private TextView titleTV;
     private TextView bodyTV;
-    private TextView jobIdTV;
     private TextView jobLocationTV;
+    private Job job;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -27,6 +28,14 @@ public class ViewPushNotificationActivity extends AppCompatActivity {
 
         viewJob.setOnClickListener(v -> {
             Intent intent = new Intent(this, JobDetail.class);
+            Bundle extras = getIntent().getExtras();
+            intent.putExtra("title", extras.getString("title"));
+            intent.putExtra("category", extras.getString("category"));
+            intent.putExtra("employerId", extras.getString("employerId"));
+            intent.putExtra("location", extras.getString("jobLocation"));
+            intent.putExtra("payRate", extras.getString("payRate"));
+            intent.putExtra("description", extras.getString("description"));
+            intent.putExtra("timestamp", extras.getString("timestamp"));
             startActivity(intent);
         });
     }

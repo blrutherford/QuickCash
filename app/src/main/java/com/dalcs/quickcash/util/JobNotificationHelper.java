@@ -54,11 +54,11 @@ public class JobNotificationHelper {
         executorService.shutdown();
     }
 
-    public void sendNotifToDevice(String title, String location, String jobId){
+    public void sendNotifToDevice(Job job){
         getAccessToken(new AccessTokenListener() {
             @Override
             public void onAccessTokenReceived(String token) {
-                sendNotification(token, title, location, jobId);
+                sendNotification(token, job);
             }
 
             @Override
@@ -70,20 +70,25 @@ public class JobNotificationHelper {
 
     }
 
-    public void sendNotification(String authToken, String title, String location, String jobId) {
+    public void sendNotification(String authToken, Job job) {
         try {
             // Build the notification payload
             JSONObject notificationJSONBody = new JSONObject();
-            notificationJSONBody.put("title", "New Job Created: " + title);
+            notificationJSONBody.put("title", "New Job Created: " + job.title);
             notificationJSONBody.put("body", "A new job is created in your city.");
 
             JSONObject android= new JSONObject();
             android.put("notification", notificationJSONBody);
 
             JSONObject dataJSON = new JSONObject();
-            dataJSON.put("jobId", jobId);
-            dataJSON.put("jobLocation", location);
-            dataJSON.put("extra", "job_data_here");
+            dataJSON.put("jobId", String.valueOf(job.getJobId()));
+            dataJSON.put("title", job.title);
+            dataJSON.put("category", job.category);
+            dataJSON.put("employerId", String.valueOf(job.employerId));
+            dataJSON.put("jobLocation", job.location);
+            dataJSON.put("payRate", String.valueOf(job.payRate));
+            dataJSON.put("description", job.description);
+            dataJSON.put("timestamp", String.valueOf(job.timestamp));
 
             JSONObject messageJSONBody = new JSONObject();
             messageJSONBody.put("topic", "jobs");
