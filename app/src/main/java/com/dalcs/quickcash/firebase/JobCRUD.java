@@ -37,6 +37,14 @@ public class JobCRUD {
     public interface OnJobsLoadedListener {
         void onJobsLoaded(List<Job> jobs);
     }
+    
+    public interface OnJobDeletedListener {
+        void onJobDeleted();
+    }
+
+    public interface OnJobUpdatedListener {
+        void onJobUpdated();
+    }
 
 
     /**
@@ -148,6 +156,7 @@ public class JobCRUD {
                 for (DataSnapshot snapshot : dataSnapshot.getChildren()) {
                     Job job = snapshot.getValue(Job.class);
                     if (job != null) {
+                        job.setJobId(snapshot.getKey());
                         jobs.add(job);
                     }
                 }
@@ -158,6 +167,57 @@ public class JobCRUD {
             @Override
             public void onCancelled(@NonNull DatabaseError databaseError) {
                 // Pass the error to the listener
+                errorListener.onError(databaseError.toException());
+            }
+        });
+    }
+
+    public void deleteJob(String jobId, @NonNull OnJobDeletedListener deletedListener, @NonNull OnErrorListener errorListener) {
+        databaseReference.child(jobId).removeValue()
+                .addOnSuccessListener(aVoid -> deletedListener.onJobDeleted())
+                .addOnFailureListener(errorListener::onError);
+    }
+
+    public void updateJob(@NonNull Job job, @NonNull OnJobUpdatedListener updatedListener, @NonNull OnErrorListener errorListener) {
+        if (job.getJobId() == null || job.getJobId().isEmpty()) {
+            errorListener.onError(new IllegalArgumentException("Job ID is required to update a job."));
+            return;
+        }
+
+        databaseReference.child(job.getJobId()).setValue(job)
+                .addOnSuccessListener(aVoid -> updatedListener.onJobUpdated())
+                .addOnFailureListener(errorListener::onError);
+    }
+
+    public interface OnPaidJobsLoadedListener {
+        void onPaidJobsLoaded(List<Job> paidJobs);
+    }
+
+    public void getPaidJobsByEmployerID(@NonNull String employerID,
+                                        @NonNull OnPaidJobsLoadedListener loadedListener,
+                                        @NonNull OnErrorListener errorListener) {
+        Query query = databaseReference.orderByChild("employerId").equalTo(employerID);
+
+        query.addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
+                List<Job> paidJobs = new ArrayList<>();
+
+                for (DataSnapshot snapshot : dataSnapshot.getChildren()) {
+                    Job job = snapshot.getValue(Job.class);
+                    if (job != null) {
+                        job.setJobId(snapshot.getKey());
+
+                        if (job.isPaid()) {
+                            paidJobs.add(job);
+                        }
+                    }
+                }
+                loadedListener.onPaidJobsLoaded(paidJobs);
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError databaseError) {
                 errorListener.onError(databaseError.toException());
             }
         });
