@@ -109,7 +109,7 @@ public class JobNotificationHelper {
             dataJSON.put("jobLocation", job.location);
             dataJSON.put("payRate", String.valueOf(job.payRate));
             dataJSON.put("description", job.description);
-            dataJSON.put("timestamp", String.valueOf(job.timestamp));
+            dataJSON.put("timestamp", String.valueOf(job.getTimestamp()));
 
             JSONObject messageJSONBody = new JSONObject();
             messageJSONBody.put("topic", "jobs");
