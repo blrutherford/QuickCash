@@ -40,7 +40,7 @@ public class Job {
     public boolean getComplete(){
         return complete;
     }
-
+    public void setComplete(boolean complete){this.complete = complete;}
     public String getCategory(){return category;}
     public String getDescription(){return description;}
     public String getEmployerId(){return employerId;}
