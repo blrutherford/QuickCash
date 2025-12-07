@@ -13,4 +13,5 @@ public interface IPaymentProcessor {
      */
     int processPayment(String amount, String paymentDescription, final String employeeEmail);
 
+    int processPayment(double amount, String paymentDescription, String employeeEmail);
 }

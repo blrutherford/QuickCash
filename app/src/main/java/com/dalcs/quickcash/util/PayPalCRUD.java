@@ -60,4 +60,10 @@ public class PayPalCRUD implements IPaymentProcessor {
             return 0;
         }
     }
+
+    // Handle Double Input type for safety
+    @Override
+    public int processPayment(final double amount, final String paymentDescription, String employeeEmail) {
+        return processPayment(Double.toString(amount), paymentDescription, employeeEmail);
+    }
 }
