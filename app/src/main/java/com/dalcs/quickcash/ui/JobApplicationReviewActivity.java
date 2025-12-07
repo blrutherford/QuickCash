@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.dalcs.quickcash.R;
 import com.dalcs.quickcash.firebase.ApplicationCRUD;
 import com.dalcs.quickcash.firebase.UserCRUD;
+import com.dalcs.quickcash.util.Messenger;
 import com.dalcs.quickcash.util.PayPalCRUD;
 import com.dalcs.quickcash.firebase.JobCRUD;
 import com.dalcs.quickcash.util.Application;
@@ -28,6 +29,7 @@ import org.json.JSONException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
@@ -241,13 +243,17 @@ public class JobApplicationReviewActivity extends AppCompatActivity {
                 if (job != null) {
                     String amount = job.getPayRate();
                     String description = "Payment for job: " + job.getTitle();
-                    int result = paymentProcessor.processPayment(amount, description);
+                    String employeeEmail = Objects.requireNonNull(userMap.get(application.getApplicantId())).getEmail();
 
-                    if (result == 0) {
-                        Snackbar.make(rootLayout, "Could not initiate payment. Invalid amount.", BaseTransientBottomBar.LENGTH_LONG).show();
-                    }
-                    else {
+                    int result = paymentProcessor.processPayment(amount, description, employeeEmail);
 
+                    if(result == 0){
+                        Messenger.createSnackBar("Could not initiate payment. Invalid amount.", rootLayout);
+                    } else {
+                        application.setStatus(Application.ApplicationStatus.COMPLETED);
+                        job.setPaid(true);
+                        closeJob();
+                        Messenger.createSnackBar("Payment Complete", rootLayout);
                     }
                 } else {
                     Snackbar.make(rootLayout, "Error: Cannot process payment without job details.", BaseTransientBottomBar.LENGTH_LONG).show();
@@ -294,18 +300,22 @@ public class JobApplicationReviewActivity extends AppCompatActivity {
             closeJobButton.setOnClickListener(v -> {
                Snackbar.make(rootLayout, "Closing job...", BaseTransientBottomBar.LENGTH_LONG).show();
 
-                //Pass two separate listeners to the closeJob method
-                jobCRUD.closeJob(job.getJobId(),
-                        () -> { // OnSuccess Listener
-                            Snackbar.make(rootLayout, "Job has been closed.", BaseTransientBottomBar.LENGTH_LONG).show();
-                            closeJobButton.setVisibility(View.GONE); // Hide after successful closing
-                            job.setComplete(true); // Update local object
-                        },
-                        error -> { // OnError Listener
-                            Snackbar.make(rootLayout, "Error: " + error.getMessage(), BaseTransientBottomBar.LENGTH_LONG).show();
-                        }
-                );
+                closeJob();
             });
         }
+    }
+
+    //Pass two separate listeners to the closeJob method
+    private void closeJob(){
+        jobCRUD.closeJob(job.getJobId(),
+                () -> { // OnSuccess Listener
+                    Snackbar.make(rootLayout, "Job has been closed.", Snackbar.LENGTH_LONG).show();
+                    closeJobButton.setVisibility(View.GONE); // Hide after successful closing
+                    job.setComplete(true); // Update local object
+                },
+                error -> { // OnError Listener
+                    Snackbar.make(rootLayout, "Error: " + error.getMessage(), Snackbar.LENGTH_LONG).show();
+                }
+        );
     }
 }

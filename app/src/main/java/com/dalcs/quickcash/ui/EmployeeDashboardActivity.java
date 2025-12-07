@@ -340,20 +340,17 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
     }
 
     /**
-     * Refreshes jobs when page is visible
+     * Reloading user location and job data
      */
     @Override
     protected void onResume() {
         super.onResume();
-
-        if (!permissionManager.hasPermission()) {
-            permissionManager.requestPermission();
-        } else {
+        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
+                ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
             requestCity();
+        } else {
+            updateCity("Location permission is required to show nearby jobs.");
+            jobAdapter.update(new ArrayList<>());
         }
-
-        loadAllJobs();
-        checkAndRequestNotificationPermission();
-        checkIfNotificationsDisabled();
     }
 }
