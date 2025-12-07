@@ -1,4 +1,4 @@
-package com.dalcs.quickcash.utilTest;
+package com.dalcs.quickcash;
 
 import static org.junit.Assert.*;
 
@@ -15,6 +15,7 @@ public class PaypalIntegrationTest {
 
     private IPaymentProcessor paymentProcessor;
     private MockPaymentProcessor mockProcessor;
+    private static final String email = "TestEmail@gmail.com";
 
     @Before
     public void setUp() {
@@ -24,7 +25,7 @@ public class PaypalIntegrationTest {
 
     @Test
     public void testValidPayment() {
-        int result = paymentProcessor.processPayment(100.0, "Test payment");
+        int result = paymentProcessor.processPayment(100.0, "Test payment", email);
         assertEquals(1, result);
         assertEquals(1, mockProcessor.getProcessPaymentCallCount());
         assertEquals("100.0", mockProcessor.getLastAmount());
@@ -33,108 +34,108 @@ public class PaypalIntegrationTest {
 
     @Test
     public void testInvalidPayment() {
-        int result = paymentProcessor.processPayment("abc", "Invalid Amount");
+        int result = paymentProcessor.processPayment("abc", "Invalid Amount", email);
         assertEquals(0, result);
         assertEquals(1, mockProcessor.getProcessPaymentCallCount());
     }
 
     @Test
     public void testPaymentWithInsufficientFunds() {
-        int result = paymentProcessor.processPayment(0.0, "Empty Payment");
+        int result = paymentProcessor.processPayment(0.0, "Empty Payment", email);
         assertEquals(1, result);
         assertEquals("0.0", mockProcessor.getLastAmount());
     }
 
     @Test
     public void testPaymentWithInvalidCurrency() {
-        int result = paymentProcessor.processPayment(50, "Test Currency");
+        int result = paymentProcessor.processPayment(50, "Test Currency", email);
         assertEquals(1, result);
     }
 
     @Test
     public void testRetrievePaymentById() {
-        int result = paymentProcessor.processPayment(10.0, "Retrieve Test");
+        int result = paymentProcessor.processPayment(10.0, "Retrieve Test", email);
         assertEquals(1, result);
     }
 
     @Test
     public void testRetrieveNonexistentPayment() {
-        assertEquals(1, paymentProcessor.processPayment(5, "Lookup"));
+        assertEquals(1, paymentProcessor.processPayment(5, "Lookup", email));
     }
 
     @Test
     public void testUpdatePaymentStatus() {
-        int updateResult = paymentProcessor.processPayment(12.0, "Update");
+        int updateResult = paymentProcessor.processPayment(12.0, "Update", email);
         assertEquals(1, updateResult);
     }
 
     @Test
     public void testUpdatePaymentWithInvalidId() {
-        int res = paymentProcessor.processPayment(20.0, "Invalid ID Update");
+        int res = paymentProcessor.processPayment(20.0, "Invalid ID Update", email);
         assertEquals(1, res);
     }
 
     @Test
     public void testUpdatePaymentWithInvalidAmount() {
-        int res = paymentProcessor.processPayment("bad", "Bad Amount");
+        int res = paymentProcessor.processPayment("bad", "Bad Amount", email);
         assertEquals(0, res);
     }
 
     @Test
     public void testDeletePayment() {
-        int res = paymentProcessor.processPayment(5.0, "Delete Test");
+        int res = paymentProcessor.processPayment(5.0, "Delete Test", email);
         assertEquals(1, res);
     }
 
     @Test
     public void testDeleteNonexistentPayment() {
-        int res = paymentProcessor.processPayment(3.0, "Delete None");
+        int res = paymentProcessor.processPayment(3.0, "Delete None", email);
         assertEquals(1, res);
     }
 
     @Test
     public void testPaymentWithNegativeAmount() {
-        int res = paymentProcessor.processPayment(-10.0, "Negative Payment");
+        int res = paymentProcessor.processPayment(-10.0, "Negative Payment", email);
         assertEquals(1, res);
         assertEquals("-10.0", mockProcessor.getLastAmount());
     }
 
     @Test
     public void testPaymentWithNullFields() {
-        int res = paymentProcessor.processPayment(10.0, null);
+        int res = paymentProcessor.processPayment(10.0, null, email);
         assertEquals(1, res);
         assertNull(mockProcessor.getLastDescription());
     }
 
     @Test
     public void testPaymentWithMalformedEmail() {
-        int res = paymentProcessor.processPayment(5.0, "email@bad");
+        int res = paymentProcessor.processPayment(5.0, "email@bad", email);
         assertEquals(1, res);
     }
 
     @Test
     public void testPayPalApiTimeout() {
-        int res = paymentProcessor.processPayment(10.0, "Timeout");
+        int res = paymentProcessor.processPayment(10.0, "Timeout", email);
         assertEquals(1, res);
     }
 
     @Test
     public void testPayPalApiUnauthorized() {
-        int res = paymentProcessor.processPayment(20.0, "Unauthorized");
+        int res = paymentProcessor.processPayment(20.0, "Unauthorized", email);
         assertEquals(1, res);
     }
 
     @Test
     public void testNetworkFailureDuringPayment() {
-        int res = paymentProcessor.processPayment(15.0, "Network Fail");
+        int res = paymentProcessor.processPayment(15.0, "Network Fail", email);
         assertEquals(1, res);
     }
 
     @Test
     public void testMultiplePayments() {
-        paymentProcessor.processPayment(10.0, "Payment 1");
-        paymentProcessor.processPayment(20.0, "Payment 2");
-        paymentProcessor.processPayment(30.0, "Payment 3");
+        paymentProcessor.processPayment(10.0, "Payment 1", email);
+        paymentProcessor.processPayment(20.0, "Payment 2", email);
+        paymentProcessor.processPayment(30.0, "Payment 3", email);
 
         assertEquals(3, mockProcessor.getProcessPaymentCallCount());
         assertEquals("30.0", mockProcessor.getLastAmount());
@@ -142,20 +143,20 @@ public class PaypalIntegrationTest {
 
     @Test
     public void testStringAndDoublePaymentEquivalence() {
-        int result1 = paymentProcessor.processPayment("50.5", "String payment");
-        int result2 = paymentProcessor.processPayment(50.5, "Double payment");
+        int result1 = paymentProcessor.processPayment("50.5", "String payment", email);
+        int result2 = paymentProcessor.processPayment(50.5, "Double payment", email);
 
         assertEquals(result1, result2);
         assertEquals(1, result1);
     }
-    class MockPaymentProcessor implements IPaymentProcessor {
+    static class MockPaymentProcessor implements IPaymentProcessor {
 
         private int processPaymentCallCount = 0;
         private String lastAmount;
         private String lastDescription;
 
         @Override
-        public int processPayment(String amount, String paymentDescription) {
+        public int processPayment(String amount, String paymentDescription, String employeeEmail) {
             processPaymentCallCount++;
             lastAmount = amount;
             lastDescription = paymentDescription;
@@ -170,8 +171,8 @@ public class PaypalIntegrationTest {
         }
 
         @Override
-        public int processPayment(double amount, String paymentDescription) {
-            return processPayment(Double.toString(amount), paymentDescription);
+        public int processPayment(double amount, String paymentDescription, String employeeEmail) {
+            return processPayment(Double.toString(amount), paymentDescription, employeeEmail);
         }
 
         // Helper methods for testing

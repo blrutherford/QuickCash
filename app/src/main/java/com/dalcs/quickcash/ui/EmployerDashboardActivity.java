@@ -78,10 +78,8 @@ public class EmployerDashboardActivity extends AppCompatActivity {
 
         // Get reference to the container that will hold the job list
         jobsContainer = findViewById(R.id.jobsContainer);
-        Button oldJobsButton = findViewById(R.id.viewOldJobsButton);
 
         // Set up click listener for the "Post Job" button
-        setupOldJobsButton(oldJobsButton);
         Button goToPostJobButton = findViewById(R.id.goToPostJobButton);
         goToPostJobButton.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -166,56 +164,6 @@ public class EmployerDashboardActivity extends AppCompatActivity {
             divider.setBackgroundColor(ContextCompat.getColor(this, android.R.color.darker_gray));
             jobsContainer.addView(divider);
         }
-    }
-    private void setupOldJobsButton(Button btn){
-        btn.setOnClickListener(v -> {
-            String employerID = userCRUD.getUserId();
-            jobCRUD.getPaidJobsByEmployerID(employerID, paidJobs -> {
-                if (paidJobs.isEmpty()){
-//                  // let user know they are don't have any paid and completed jobs
-                    new AlertDialog.Builder(this)
-                            .setTitle("No jobs completed")
-                            .setMessage("Post and complete payment some jobs for them to appear in the completed list")
-                            .setPositiveButton("OK", null)
-                            .show();
-                } else {
-                    showPaidJobs(paidJobs);
-                }
-            }, e -> {
-                Messenger.createSnackBar("Could not get complete jobs", EmployerDashboardActivity.this);
-            });
-        });
-    }
-
-
-    private void showPaidJobs(List<Job> jobs){
-        String[] jobTitles = new String[jobs.size()];
-        for (int i = 0; i < jobs.size(); i++) {
-            jobTitles[i] = jobs.get(i).getTitle() + "~ $" + jobs.get(i).getPayRate();
-        }
-        new AlertDialog.Builder(this)
-                .setTitle("Completed Jobs")
-                .setItems(jobTitles, (dialog, index) ->{
-                    Job job = jobs.get(index);
-                    showJobDetailsDialog(job);
-                })
-                .setNegativeButton("Back", null)
-                .show();
-    }
-    private void showJobDetailsDialog(Job job) {
-        StringBuilder details = new StringBuilder();
-        details.append("Title: ").append(job.getTitle()).append("\n\n");
-        details.append("Salary: $").append(job.getPayRate()).append("\n\n");
-        details.append("Description: ").append(job.getDescription()).append("\n\n");
-        details.append("Location: ").append(job.getLocation()).append("\n\n");
-        details.append("Category: ").append(job.getCategory()).append("\n\n");
-        details.append("Status: ").append(job.isPaid() ? "Paid" : "Ongoing").append("\n");
-
-        new AlertDialog.Builder(this)
-                .setTitle("Job Details")
-                .setMessage(details.toString())
-                .setPositiveButton("OK", null)
-                .show();
     }
 
     @SuppressLint("SetTextI18n")
