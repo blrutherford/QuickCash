@@ -12,7 +12,6 @@ import com.paypal.android.sdk.payments.PaymentActivity;
 import java.math.BigDecimal;
 
 public class PayPalCRUD implements IPaymentProcessor {
-    // ⬆️ ONLY CHANGE: Added "implements IPaymentProcessor"
     // Paypal object
     private final PayPalConfiguration payPalConfiguration;
     public static final String CURRENCY = "CAD";
@@ -38,18 +37,19 @@ public class PayPalCRUD implements IPaymentProcessor {
      *
      * @param amount - the amount taken as a string or double for the payment
      * @param paymentDescription - Description of the payment for records
+     * @param employeeEmail - The email of the employee to be paid
      *
      * @return an integer as status code 1 for success 0 for failure
      */
     @Override
-    public int processPayment(final String amount, final String paymentDescription){
+    public int processPayment(final String amount, final String paymentDescription, final String employeeEmail){
         try {
-            final PayPalPayment payPalPayment = new PayPalPayment(new BigDecimal(amount),
+            PayPalPayment payPalPayment = new PayPalPayment(new BigDecimal(amount),
                     CURRENCY,
                     paymentDescription,
                     PayPalPayment.PAYMENT_INTENT_SALE
             );
-
+            payPalPayment.payeeEmail(employeeEmail);
             final Intent intent = new Intent(activity, PaymentActivity.class);
             intent.putExtra(PaymentActivity.EXTRA_PAYMENT, payPalPayment);
             intent.putExtra(PayPalService.EXTRA_PAYPAL_CONFIGURATION, payPalConfiguration);
@@ -59,11 +59,5 @@ public class PayPalCRUD implements IPaymentProcessor {
             Messenger.createSnackBar("Invalid Payment amount", activity);
             return 0;
         }
-    }
-
-    // Handle Double Input type for safety
-    @Override
-    public int processPayment(final double amount, final String paymentDescription) {
-        return processPayment(Double.toString(amount), paymentDescription);
     }
 }
