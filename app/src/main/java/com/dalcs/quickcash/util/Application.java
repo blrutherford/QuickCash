@@ -24,7 +24,7 @@ public class Application implements Serializable {
     private ApplicationStatus status = ApplicationStatus.PENDING;
 
     public Application() {
-
+        // Default constructor required for calls to DataSnapshot.getValue(Application.class)
     }
 
     // --- Getters ---

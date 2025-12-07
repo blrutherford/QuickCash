@@ -18,6 +18,7 @@ import com.dalcs.quickcash.firebase.JobCRUD;
 import com.dalcs.quickcash.util.Application;
 import com.dalcs.quickcash.util.Job;
 import com.dalcs.quickcash.util.User;
+import com.google.android.material.snackbar.BaseTransientBottomBar;
 import com.google.android.material.snackbar.Snackbar;
 import com.paypal.android.sdk.payments.PaymentActivity;
 import com.paypal.android.sdk.payments.PaymentConfirmation;
@@ -93,7 +94,7 @@ public class JobApplicationReviewActivity extends AppCompatActivity {
             populateJobDetails(job);
             fetchAndDisplayApplicants(job.getJobId());
         } else {
-            Snackbar.make(rootLayout, "Error: Job details not found.", Snackbar.LENGTH_LONG).show();
+            Snackbar.make(rootLayout, "Error: Job details not found.", BaseTransientBottomBar.LENGTH_LONG).show();
             finish();
         }
     }
@@ -108,7 +109,7 @@ public class JobApplicationReviewActivity extends AppCompatActivity {
                 if (confirm != null && applicationBeingPaid != null) {
                     try {
                         Log.i("Payment", "Payment successful: " + confirm.toJSONObject().toString(4));
-                        Snackbar.make(rootLayout, "Payment Successful. Updating status...", Snackbar.LENGTH_LONG).show();
+                        Snackbar.make(rootLayout, "Payment Successful. Updating status...", BaseTransientBottomBar.LENGTH_LONG).show();
 
                         // Update the application status to PAID in Firebase
                         applicationCRUD.updateApplicationStatus(applicationBeingPaid.getApplicationId(), Application.ApplicationStatus.PAID,
@@ -117,7 +118,7 @@ public class JobApplicationReviewActivity extends AppCompatActivity {
                                     fetchAndDisplayApplicants(job.getJobId());
                                 },
                                 error -> {
-                                    Snackbar.make(rootLayout, "Payment successful, but failed to update application status.", Snackbar.LENGTH_LONG).show();
+                                    Snackbar.make(rootLayout, "Payment successful, but failed to update application status.", BaseTransientBottomBar.LENGTH_LONG).show();
                                 }
                         );
 
@@ -126,9 +127,9 @@ public class JobApplicationReviewActivity extends AppCompatActivity {
                     }
                 }
             } else if (resultCode == AppCompatActivity.RESULT_CANCELED) {
-                Snackbar.make(rootLayout, "Payment Canceled.", Snackbar.LENGTH_SHORT).show();
+                Snackbar.make(rootLayout, "Payment Canceled.", BaseTransientBottomBar.LENGTH_SHORT).show();
             } else if (resultCode == PaymentActivity.RESULT_EXTRAS_INVALID) { // FIX: Use correct constant
-                Snackbar.make(rootLayout, "Invalid payment details.", Snackbar.LENGTH_LONG).show();
+                Snackbar.make(rootLayout, "Invalid payment details.", BaseTransientBottomBar.LENGTH_LONG).show();
             }
         }
     }
@@ -168,7 +169,7 @@ public class JobApplicationReviewActivity extends AppCompatActivity {
                 },
                 error -> {
                     // Error callback: show error message and hide RecyclerView
-                    Snackbar.make(rootLayout, "Failed to load applicants: " + error.getMessage(), Snackbar.LENGTH_LONG).show();
+                    Snackbar.make(rootLayout, "Failed to load applicants: " + error.getMessage(), BaseTransientBottomBar.LENGTH_LONG).show();
                     applicantsRecyclerView.setVisibility(View.GONE);
                     noApplicantsTextView.setVisibility(View.VISIBLE);
                     setupCloseJobButton(null);
@@ -225,12 +226,12 @@ public class JobApplicationReviewActivity extends AppCompatActivity {
                 applicationCRUD.updateApplicationStatus(app.getApplicationId(), newStatus,
                         () -> { // OnSuccess
                             // Show success message and refresh the applicant list
-                            Snackbar.make(rootLayout, "Application " + newStatus.toString().toLowerCase(), Snackbar.LENGTH_SHORT).show();
+                            Snackbar.make(rootLayout, "Application " + newStatus.toString().toLowerCase(), BaseTransientBottomBar.LENGTH_SHORT).show();
                             fetchAndDisplayApplicants(job.getJobId());
                         },
                         error -> { // OnError
                             // Show error message if update fails
-                            Snackbar.make(rootLayout, "Failed to update status: " + error.getMessage(), Snackbar.LENGTH_LONG).show();
+                            Snackbar.make(rootLayout, "Failed to update status: " + error.getMessage(), BaseTransientBottomBar.LENGTH_LONG).show();
                         }
                 );
             }
@@ -243,13 +244,13 @@ public class JobApplicationReviewActivity extends AppCompatActivity {
                     int result = paymentProcessor.processPayment(amount, description);
 
                     if (result == 0) {
-                        Snackbar.make(rootLayout, "Could not initiate payment. Invalid amount.", Snackbar.LENGTH_LONG).show();
+                        Snackbar.make(rootLayout, "Could not initiate payment. Invalid amount.", BaseTransientBottomBar.LENGTH_LONG).show();
                     }
                     else {
 
                     }
                 } else {
-                    Snackbar.make(rootLayout, "Error: Cannot process payment without job details.", Snackbar.LENGTH_LONG).show();
+                    Snackbar.make(rootLayout, "Error: Cannot process payment without job details.", BaseTransientBottomBar.LENGTH_LONG).show();
                 }
             }
         };
@@ -291,17 +292,17 @@ public class JobApplicationReviewActivity extends AppCompatActivity {
             closeJobButton.setVisibility(View.VISIBLE);
             closeJobButton.setText("Close Job");
             closeJobButton.setOnClickListener(v -> {
-               Snackbar.make(rootLayout, "Closing job...", Snackbar.LENGTH_LONG).show();
+               Snackbar.make(rootLayout, "Closing job...", BaseTransientBottomBar.LENGTH_LONG).show();
 
                 //Pass two separate listeners to the closeJob method
                 jobCRUD.closeJob(job.getJobId(),
                         () -> { // OnSuccess Listener
-                            Snackbar.make(rootLayout, "Job has been closed.", Snackbar.LENGTH_LONG).show();
+                            Snackbar.make(rootLayout, "Job has been closed.", BaseTransientBottomBar.LENGTH_LONG).show();
                             closeJobButton.setVisibility(View.GONE); // Hide after successful closing
                             job.setComplete(true); // Update local object
                         },
                         error -> { // OnError Listener
-                            Snackbar.make(rootLayout, "Error: " + error.getMessage(), Snackbar.LENGTH_LONG).show();
+                            Snackbar.make(rootLayout, "Error: " + error.getMessage(), BaseTransientBottomBar.LENGTH_LONG).show();
                         }
                 );
             });

@@ -35,11 +35,6 @@ public class JobDataFilter {
                         result.add(job);
                     }
                     break;
-                case "employerid":
-                    if (job.getEmployerId() != null && job.getEmployerId().trim().toLowerCase().equals(searchValue)) {
-                        result.add(job);
-                    }
-                    break;
             }
         }
         return result;

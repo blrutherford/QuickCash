@@ -338,4 +338,22 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
                     .show();
         }
     }
+
+    /**
+     * Refreshes jobs when page is visible
+     */
+    @Override
+    protected void onResume() {
+        super.onResume();
+
+        if (!permissionManager.hasPermission()) {
+            permissionManager.requestPermission();
+        } else {
+            requestCity();
+        }
+
+        loadAllJobs();
+        checkAndRequestNotificationPermission();
+        checkIfNotificationsDisabled();
+    }
 }

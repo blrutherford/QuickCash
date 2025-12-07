@@ -8,6 +8,7 @@ import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -158,7 +159,7 @@ public class EmployerDashboardActivity extends AppCompatActivity {
             // Add a divider for visual separation
             View divider = new View(this);
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT,
                     1 // height of 1 pixel
             );
             params.setMargins(0, 8, 0, 8);
@@ -228,8 +229,8 @@ public class EmployerDashboardActivity extends AppCompatActivity {
         status.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
         LinearLayout.LayoutParams params =
                 new LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT
                 );
         params.setMargins(0, 10, 0, 10);
         status.setLayoutParams(params);
