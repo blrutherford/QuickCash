@@ -38,7 +38,6 @@
         <activity android:name=".ui.JobSearch" />
         <activity android:name=".ui.JobDetail" />
         <activity android:name=".ui.JobMapActivity" />
-
         <meta-data
             android:name="com.google.android.geo.API_KEY"
             android:value="@string/google_maps_key" />

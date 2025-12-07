@@ -3,7 +3,9 @@ package com.dalcs.quickcash.ui;
 import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.widget.Button;
@@ -11,6 +13,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
+import androidx.annotation.NonNull;
 import androidx.annotation.RequiresPermission;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
@@ -28,6 +31,10 @@ import com.dalcs.quickcash.util.Job;
 import com.dalcs.quickcash.util.JobDataFilter;
 import com.dalcs.quickcash.util.LocationPermissionManager;
 import com.dalcs.quickcash.util.UserLocation;
+import com.dalcs.quickcash.firebase.JobCRUD;
+import com.google.firebase.messaging.FirebaseMessaging;
+
+import java.util.List;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -66,6 +73,8 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
     private GeocoderTranslation geocoder;
     private TextView cityNameTextView;
     private String currentCity = "";
+    private JobCRUD jobCRUD;
+    private TextView jobResultsTextView;
 
     @RequiresPermission(allOf = {Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION})
     @Override
@@ -79,12 +88,16 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
             return insets;
         });
 
+        jobCRUD = new JobCRUD();
+
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
 
         //location + dashboard display
         cityNameTextView = findViewById(R.id.cityName);
         cityNameTextView.setText("Finding your city...");
+        jobResultsTextView = findViewById(R.id.jobResults);
+
 
         //recycler set-up
         jobRecyclerView = findViewById(R.id.jobsUserCityRcylView);
@@ -97,7 +110,7 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
         userLocation = new UserLocation(this);
         geocoder = new GeocoderTranslation(this);
 
-        //go crazy time
+        //do the location + job display
         requestCity();
         loadAllJobs();
 
@@ -156,6 +169,11 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
             new UserCRUD().saveUserLocation(city);
             filterJobsByLocation(currentCity);
         });
+
+        //code from retry-notif  branch
+        currentCity = city.trim();
+        SharedPreferences prefs = getSharedPreferences("quickcash", MODE_PRIVATE);
+        prefs.edit().putString("user_city", currentCity).apply();
     }
 
     @RequiresPermission(allOf = {Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION})
@@ -179,6 +197,7 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
             public void onJobsLoaded(List<Job> fetchedJobs) {
                 allJobs.clear();
                 allJobs.addAll(fetchedJobs);
+                jobResultsTextView.setText("Showing jobs near you ...");
                 filterJobsByLocation(currentCity);
             }
 
@@ -186,7 +205,7 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
             public void onNoJobsFound() {
                 allJobs.clear();
                 jobAdapter.update(new ArrayList<>());
-                Toast.makeText(EmployeeDashboardActivity.this, "No jobs available.", Toast.LENGTH_SHORT).show();
+                jobResultsTextView.setText("No jobs near you ...");
             }
         }, e -> Toast.makeText(EmployeeDashboardActivity.this, "Firebase error: " + e.getMessage(), Toast.LENGTH_LONG).show());
     }
