@@ -7,25 +7,45 @@ import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.activity.EdgeToEdge;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 import com.dalcs.quickcash.R;
+import com.dalcs.quickcash.util.Job;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+
+/**
+ * Activity that displays detailed information about a job posting.
+ * Shows job title, category, employer ID, location, pay rate, timestamp, and description.
+ * Provides functionality to apply for the job, view the job on a map, or navigate back.
+ */
 public class JobDetail extends AppCompatActivity {
+    /**
+     * Initializes the activity and sets up the UI components.
+     * Retrieves the job object from the intent and populates all text views with job information.
+     * Sets up click listeners for the application, back, and view on map buttons.
+     *
+     * @param savedInstanceState If the activity is being re-initialized after previously being shut down,
+     *                           this Bundle contains the data it most recently supplied.
+     */
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
         setContentView(R.layout.activiy_jobdetail);
+
+        // Configure window insets to handle system bars properly
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
 
+        // Initialize all UI components from the layout
         TextView title_xml = findViewById(R.id.title);
         TextView category_xml = findViewById(R.id.Category);
         TextView employerId_xml = findViewById(R.id.employerId);
@@ -33,87 +53,62 @@ public class JobDetail extends AppCompatActivity {
         TextView payRate_xml = findViewById(R.id.payRate);
         TextView timestamp_xml = findViewById(R.id.timestamp);
         TextView description_xml = findViewById(R.id.description);
-        Button Application_xml = findViewById(R.id.application);
-        Button Back_xml = findViewById(R.id.back);
+        Button application_xml = findViewById(R.id.application);
+        Button back_xml = findViewById(R.id.back);
         Button ViewOnMap_xml = findViewById(R.id.viewOnMap);
         // connect components
 
-        Intent intent = getIntent();
-        String title = intent.getStringExtra("title");
-        String category = intent.getStringExtra("category");
-        String employerId = intent.getStringExtra("employerId");
-        String location = intent.getStringExtra("location");
-        String payRate = intent.getStringExtra("payRate");
-        Long timestamp = intent.getLongExtra("timestamp", 0);
-        String description = intent.getStringExtra("description");
-        // get the information in firebase
+        // Retrieve the job object passed from the previous activity
+        Job job = (Job) getIntent().getSerializableExtra("JOB_OBJECT");
 
-        if(title == null || title.trim().isEmpty()){
-            title_xml.setText("Title: N/A" );
-        }else{
-            title_xml.setText("Title: " + title);
+        // Validate that the job object was successfully passed
+        if (job == null) {
+            Toast.makeText(this, "Error: Could not load job details.", Toast.LENGTH_LONG).show();
+            finish();
+            return;
         }
-        if(category == null || category.trim().isEmpty()){
-            category_xml.setText("Category: N/A" );
-        }else {
-            category_xml.setText("Category: " + category);
-        }
-        if(employerId == null || employerId.trim().isEmpty()){
-            employerId_xml.setText("EmployerId: N/A" );
-        }else{
-            employerId_xml.setText("EmployerId: " + employerId);
-        }
-        if(location == null || location.trim().isEmpty()){
-            location_xml.setText("Location: N/A" );
-        }else{
-            location_xml.setText("Location: " + location);
-        }
-        if(payRate == null || payRate.trim().isEmpty()){
-            payRate_xml.setText("PayRate: N/A" );
-        }else{
-            payRate_xml.setText("PayRate: " + payRate);
-        }
-        if(timestamp <= 0){
-            timestamp_xml.setText("Timestamp: N/A" );
-        }else{
-            timestamp_xml.setText("Timestamp: " + timestamp);
-        }
-        if(description == null || description.trim().isEmpty()){
-            description_xml.setText("Description: N/A" );
-        }else{
-            description_xml.setText("Description: " + description);
-        }
-        // Upload different information to different components.
 
-        Application_xml.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                Intent intent = new Intent(JobDetail.this, ApplicationActivity.class);
-                intent.putExtra("jobTitle", title);
-                startActivity(intent);
-            }
+        // Populate all text views with job information, using "N/A" as fallback for null values
+        title_xml.setText("Title: " + (job.getTitle() != null ? job.getTitle() : "N/A"));
+        category_xml.setText("Category: " + (job.getCategory() != null ? job.getCategory() : "N/A"));
+        employerId_xml.setText("EmployerId: " + (job.getEmployerId() != null ? job.getEmployerId() : "N/A"));
+        location_xml.setText("Location: " + (job.getLocation() != null ? job.getLocation() : "N/A"));
+        payRate_xml.setText("PayRate: $" + (job.getPayRate() != null ? job.getPayRate() : "0.00"));
+
+        // Format and display the timestamp if it exists and is valid
+        if (job.getTimestamp() != null && job.getTimestamp() > 0) {
+            SimpleDateFormat sdf = new SimpleDateFormat("MMM dd, yyyy", Locale.getDefault());
+            timestamp_xml.setText("Posted: " + sdf.format(new Date(job.getTimestamp())));
+        } else {
+            timestamp_xml.setText("Posted: N/A");
+        }
+
+        description_xml.setText("Description: " + (job.getDescription() != null ? job.getDescription() : "N/A"));
+
+        // Set up click listener for the application button - navigates to ApplicationActivity
+        application_xml.setOnClickListener(view -> {
+            Intent intent = new Intent(JobDetail.this, ApplicationActivity.class);
+            intent.putExtra("JOB_OBJECT", job);
+            startActivity(intent);
         });
 
-        //use application button, it has a toast message
+        // Set up click listener for the back button - closes the current activity
+        back_xml.setOnClickListener(view -> finish());
 
-        Back_xml.setOnClickListener(new View.OnClickListener(){
-            @Override
-            public void onClick(View view){
-               finish();
-            }
-        });
-        //if use back button, go back search page
+        // Set up click listener for the view on map button - opens JobMapActivity if location is valid
         ViewOnMap_xml.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                if (location == null || location.trim().isEmpty() || "N/A".equalsIgnoreCase(location.trim())) {
+                // Validate that the job has a valid location before opening the map
+                if (job.getLocation() == null || job.getLocation().trim().isEmpty() || "N/A".equalsIgnoreCase(job.getLocation().trim())) {
                     Toast.makeText(JobDetail.this, "No valid location for this job.", Toast.LENGTH_SHORT).show();
                     return;
                 }
 
+                // Navigate to JobMapActivity with the job location and title
                 Intent mapIntent = new Intent(JobDetail.this, JobMapActivity.class);
-                mapIntent.putExtra("location", location);
-                mapIntent.putExtra("title", title);
+                mapIntent.putExtra("location", job.getLocation());
+                mapIntent.putExtra("title", job.getTitle());
                 startActivity(mapIntent);
             }
         });

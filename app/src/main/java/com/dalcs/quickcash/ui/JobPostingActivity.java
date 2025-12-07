@@ -19,7 +19,6 @@ import com.dalcs.quickcash.firebase.UserCRUD;
 import com.dalcs.quickcash.util.Job;
 import com.google.android.material.snackbar.BaseTransientBottomBar;
 import com.google.android.material.snackbar.Snackbar;
-
 import java.util.List;
 import java.util.Locale;
 
@@ -30,12 +29,17 @@ public class JobPostingActivity extends AppCompatActivity {
     private EditText jobNameEditText;
     private EditText jobDescriptionEditText;
     private EditText jobLocationEditText;
-    private EditText payRateEditText; // Added this from previous steps
+    private EditText payRateEditText;
     private Spinner jobCategorySpinner;
     private Button submitJobButton;
 
     private JobCRUD jobCRUD;
     private UserCRUD userCRUD;
+
+    private interface LocationVerificationListener {
+        void onLocationVerified();
+        void onLocationError(String errorMessage);
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -97,90 +101,80 @@ public class JobPostingActivity extends AppCompatActivity {
             return;
         }
 
-        // If all checks pass, proceed to create and post the job.
-        String Location1 = location;
-        String[] x = Location1.split(",");
-        String Postal;
+        // All local form validations passed. Now, create the job object and verify its location.
+        Job newJob = new Job(title, description, payRate, location, category, posterId, System.currentTimeMillis());
 
-        if (x.length >= 4) {
-            String y = x[3];
+        submitJobButton.setEnabled(false);
 
-            if (y != null) {
-                y = y.trim();
-                y = y.replaceAll("\\s+", "");
-                Postal = y;
-            }else {
-                Postal = null;
+        verifyLocationAsync(newJob, new LocationVerificationListener() {
+            @Override
+            public void onLocationVerified() {
+                postNewJob(newJob);
             }
-        }else {
-            Postal = null;
+
+            @Override
+            public void onLocationError(String errorMessage) {
+                Toast.makeText(JobPostingActivity.this, errorMessage, Toast.LENGTH_LONG).show();
+                submitJobButton.setEnabled(true);
+            }
+        });
+    }
+
+    /**
+     * FIX: Renamed and refactored. This method's ONLY responsibility is to verify the location.
+     * It uses a listener to communicate the result asynchronously.
+     * @param newJob The Job object containing the location to verify.
+     * @param listener The callback to be invoked with the verification result.
+     */
+    private void verifyLocationAsync(Job newJob, LocationVerificationListener listener) {
+        String[] locationParts = newJob.getLocation().split(",");
+        String postalFromInput = null;
+
+        if (locationParts.length >= 4) {
+            String postalPart = locationParts[3];
+            if (postalPart != null) {
+                postalFromInput = postalPart.trim().replaceAll("\\s+", "");
+            }
         }
-        //get post code from location
+        final String finalPostalFromInput = postalFromInput;
 
         new Thread(() -> {
             Geocoder geocoder = new Geocoder(JobPostingActivity.this, Locale.CANADA);
+            //find address from location, and check address is in canada or not or invalid.
             try {
-                List<Address> result = geocoder.getFromLocationName(Location1, 1);
+                List<Address> result = geocoder.getFromLocationName(newJob.getLocation(), 1);
                 if (result == null || result.isEmpty()) {
-                    runOnUiThread(() -> {
-                        submitJobButton.setEnabled(true);
-                        Toast.makeText(JobPostingActivity.this, "Address not found. Check again.", Toast.LENGTH_LONG).show();
-                    });
+                    runOnUiThread(() -> listener.onLocationError("Address not found. Check again."));
                     return;
                 }
-                //find address from location, and check address is in canada or not or invaild.
 
                 Address address = result.get(0);
 
                 if (address.getCountryCode() == null || !"CA".equalsIgnoreCase(address.getCountryCode())) {
-                    runOnUiThread(() -> {
-                        submitJobButton.setEnabled(true);
-                        Toast.makeText(JobPostingActivity.this, "Address must be in Canada.", Toast.LENGTH_LONG).show();
-                    });
+                    runOnUiThread(() -> listener.onLocationError("Address must be in Canada."));
                     return;
                 }
                 // get country number like CA, US. and check it is must CA
 
                 String geoPostal = address.getPostalCode();
-
-                if (Postal != null && geoPostal != null) {
+                if (finalPostalFromInput != null && geoPostal != null) {
                     String geoNormalized = geoPostal.replaceAll("\\s+", "");
-                    if (!geoNormalized.equalsIgnoreCase(Postal)) {
-                        runOnUiThread(() -> {
-                            submitJobButton.setEnabled(true);
-                            Toast.makeText(JobPostingActivity.this, "Postal code no match address.", Toast.LENGTH_LONG).show();
-                        });
+                    if (!geoNormalized.equalsIgnoreCase(finalPostalFromInput)) {
+                        runOnUiThread(() -> listener.onLocationError("Postal code does not match address."));
                         return;
                     }
                 }
-                //get post code, and check the post code is this adress, if not return the message.
-
-                runOnUiThread(() -> {
-                    submitJobButton.setEnabled(true);
-
-                    long currentTimeMillis = System.currentTimeMillis();
-                    Job newJob = new Job(title, description, payRate, Location1, category, posterId, currentTimeMillis);
-
-                    postNewJob(newJob);
-                });
-
-                //if all real, it is post.
+                // If we reach here, location is valid.
+                runOnUiThread(listener::onLocationVerified);
 
             } catch (Exception e) {
-                runOnUiThread(() -> {
-                    submitJobButton.setEnabled(true);
-                    Toast.makeText(JobPostingActivity.this, "Fail! Check your network.", Toast.LENGTH_LONG).show();
-                });
+                runOnUiThread(() -> listener.onLocationError("Failed to verify location. Check your network."));
             }
-            //if fail, return the message.
         }).start();
     }
 
-
-
     /**
-     * This method now uses JobCRUD to post the job to Firebase.
-     * The Firebase logic is completely gone from the activity.
+     * This method's responsibility is to post the job to Firebase.
      */
     public void postNewJob(Job newJob) {
         jobCRUD.postJob(newJob,
@@ -192,7 +186,10 @@ public class JobPostingActivity extends AppCompatActivity {
                     finish(); // Closes the activity
                 },
                 // Failure listener
-                e -> Toast.makeText(JobPostingActivity.this, "Error: " + e.getMessage(), Toast.LENGTH_LONG).show()
+                e -> {
+                    Toast.makeText(JobPostingActivity.this, "Error: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                    submitJobButton.setEnabled(true);
+                }
         );
     }
 }

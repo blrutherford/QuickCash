@@ -25,6 +25,15 @@
         android:layout_height="wrap_content"
         android:text="Search Jobs" />
 
+    <Button
+        android:id="@+id/buttonMyApplications"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="My Applications"
+        android:layout_marginTop="20dp"
+        android:textColor="@android:color/white"/>
+
+
     <TextView
         android:id="@+id/cityName"
         android:layout_width="match_parent"

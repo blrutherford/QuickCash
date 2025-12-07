@@ -7,7 +7,7 @@ import android.widget.Spinner;
 import android.widget.SearchView;
 
 import com.dalcs.quickcash.R;
-import com.dalcs.quickcash.firebase.JobCRUD;
+import com.dalcs.quickcash.ui.JobSearchAdapter;
 
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -24,7 +24,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.dalcs.quickcash.util.JobDataFilter;
+
 import com.dalcs.quickcash.util.Job;
+import com.dalcs.quickcash.firebase.JobCRUD;
+
 
 /**
  *
@@ -38,10 +41,10 @@ public class JobSearch extends AppCompatActivity {
     private Button back;
     private ArrayList<String> categoryList;
     private ArrayAdapter<String> categoryAdapter;
+    private Spinner category_filter;
     private SearchView search_job;
     private RecyclerView search_list;
     private JobSearchAdapter jobSearchAdapter;
-
 
     List<Job> jobList = new ArrayList<>();
     private final List<Job> jobsFilteredByCategory = new ArrayList<>();
@@ -66,16 +69,14 @@ public class JobSearch extends AppCompatActivity {
 
         //initialise jobcrud
         jobCRUD = new JobCRUD();
-
-        //initialise ui
+        //initialisations
         initViews();
         initRecyclerView();
         initCategorySpinner();
 
-        //load jobs from firebase
         loadJobsFromFirebase();
 
-        //adding listeners, back button
+        //adding listeners
         setSearchListener();
         setBackButtonListener();
     }
@@ -87,12 +88,11 @@ public class JobSearch extends AppCompatActivity {
         search_job.setIconified(false);
         search_job.clearFocus();
         search_list = findViewById(R.id.search_list);
-        categorySpinner = findViewById(R.id.category_filter);
+        category_filter = findViewById(R.id.category_filter);
         back = findViewById(R.id.back);
 
         //make a list, initial value is Category
         categoryList = new ArrayList<>();
-        categoryList.add("Category");
     }
 
     private void initRecyclerView() {
@@ -103,65 +103,30 @@ public class JobSearch extends AppCompatActivity {
     }
 
     private void initCategorySpinner() {
+        String[] categories = getResources().getStringArray(R.array.job_categories);
+
+        categoryList.clear();
+        categoryList.add("Category");
+        categoryList.addAll(java.util.Arrays.asList(categories));
+
         categoryAdapter = new ArrayAdapter<>(JobSearch.this, android.R.layout.simple_spinner_item, categoryList);
         categoryAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        categorySpinner.setAdapter(categoryAdapter);
-        categorySpinner.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
-            //it is filter, like spinner is service, it only has service jobs
+        category_filter.setAdapter(categoryAdapter);
+        category_filter.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(android.widget.AdapterView<?> parent, View view, int position, long id) {
-                //call this method instead
                 filterByCategory(parent.getItemAtPosition(position).toString());
             }
 
             @Override
             public void onNothingSelected(android.widget.AdapterView<?> parent) {
                 jobsFilteredByCategory.clear();
+                jobsFilteredByCategory.addAll(jobList);
                 Search("");
-                Toast.makeText(JobSearch.this, "No jobs found.", Toast.LENGTH_SHORT).show();
             }
         });
     }
 
-    private void loadJobsFromFirebase() {
-
-        jobCRUD.getAllJobs(new JobCRUD.OnJobsReadListener() {
-
-            //jobs found, slay
-            @Override
-            public void onJobsLoaded(List<Job> fetchedJobs) {
-
-                //clear for reloading
-                jobList.clear();
-                jobList.addAll(fetchedJobs);
-
-                //filtered list intially contains all jobs
-                jobsFilteredByCategory.clear();
-                jobsFilteredByCategory.addAll(jobList);
-
-                //update ui
-                jobSearchAdapter.update(jobList);
-                Toast.makeText(JobSearch.this, "Jobs loaded successfully, slay.", Toast.LENGTH_LONG).show();
-
-                //load categories from job list
-                categoryList.clear();
-                categoryList.add("Category");
-                categoryList.addAll(JobDataFilter.getUniqueCategories(jobList));
-                categoryAdapter.notifyDataSetChanged();
-                categorySpinner.setSelection(0);
-
-            }
-
-            //database connected, but no jobs found
-            public void onNoJobsFound() {
-                jobList.clear();
-                jobsFilteredByCategory.clear();
-                jobSearchAdapter.update(jobList);
-
-                Toast.makeText(JobSearch.this, "No jobs found.", Toast.LENGTH_LONG).show();
-            }
-        }, e -> Toast.makeText(JobSearch.this, "Firebase error: " + e.getMessage(), Toast.LENGTH_LONG).show());
-    }
 
     private void setBackButtonListener() {
         back.setOnClickListener(v -> finish());
@@ -169,6 +134,7 @@ public class JobSearch extends AppCompatActivity {
 
     private void setSearchListener() {
         search_job.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
+            //Search without considering case and ignoring spaces
             @Override
             public boolean onQueryTextSubmit(String x) {
                 if (x != null) {
@@ -176,23 +142,44 @@ public class JobSearch extends AppCompatActivity {
                 } else {
                     x = "";
                 }
-                //Search without considering case and ignoring spaces
-                Search(x);
 
-                if (jobSearchAdapter.getItemCount() == 0 && !x.isEmpty()) {
-                    Toast.makeText(JobSearch.this, "No Jobs Found for" + "'" + x + "'", Toast.LENGTH_SHORT).show();
+                Search(x);
+                //if no keyword in jobs when the user searching, they will be a toast message.
+                if(jobSearchAdapter.getItemCount() == 0 && !x.isEmpty()){
+                    Toast.makeText(JobSearch.this, "No Jobs Found for" + "'" + x + "'" ,Toast.LENGTH_SHORT).show();
                 }
                 return true;
             }
-            //if no keyword in jobs when the user searching, they will be a toast message.
 
+            // if user no press enter, it cannot search.
             @Override
             public boolean onQueryTextChange(String x) {
                 return false;
             }
-            // if user no press enter, it cannot search.
+
         });
     }
+
+    private void loadJobsFromFirebase() {
+        jobCRUD.getAllJobs(
+                loadedJobs -> {
+                    jobList.clear();
+                    jobList.addAll(loadedJobs);
+
+                    jobSearchAdapter.update(jobList);
+
+                    jobsFilteredByCategory.clear();
+                    jobsFilteredByCategory.addAll(jobList);
+                },
+                // OnErrorListener
+                error -> {
+                    Log.e("JobSearch", "Failed to load jobs via JobCRUD", error);
+                    Toast.makeText(this, "Failed to load jobs: " + error.getMessage(), Toast.LENGTH_SHORT).show();
+                }
+        );
+    }
+
+
 
     private void filterByCategory(String selectedCategory) {
         // Debugging log

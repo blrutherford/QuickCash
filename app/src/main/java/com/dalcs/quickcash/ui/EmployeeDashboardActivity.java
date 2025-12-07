@@ -126,6 +126,12 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
             Intent intent = new Intent(this, JobSearch.class);
             startActivity(intent);
         });
+
+        Button myAppsButton = findViewById(R.id.buttonMyApplications);
+        myAppsButton.setOnClickListener(v -> {
+            Intent intent = new Intent(EmployeeDashboardActivity.this, MyApplicationsActivity.class);
+            startActivity(intent);
+        });
     }
 
     /**
@@ -257,23 +263,24 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
     /**
      * load jobs for recycler
      */
+    /**
+     * load jobs for recycler
+     */
     private void loadAllJobs() {
-        new JobCRUD().getAllJobs(new JobCRUD.OnJobsReadListener() {
-            @Override
-            public void onJobsLoaded(List<Job> fetchedJobs) {
-                allJobs.clear();
-                allJobs.addAll(fetchedJobs);
-                filterJobsByLocation(currentCity);
-            }
+        jobCRUD.getAllJobs(
+                fetchedJobs -> {
+                    allJobs.clear();
+                    allJobs.addAll(fetchedJobs);
+                    filterJobsByLocation(currentCity);
 
-            @Override
-            public void onNoJobsFound() {
-                allJobs.clear();
-                jobAdapter.update(new ArrayList<>());
-                Toast.makeText(EmployeeDashboardActivity.this, "No jobs available.", Toast.LENGTH_SHORT).show();
-            }
-        }, e -> Toast.makeText(EmployeeDashboardActivity.this, "Firebase error: " + e.getMessage(), Toast.LENGTH_LONG).show());
+                    if (fetchedJobs.isEmpty()) {
+                        Toast.makeText(EmployeeDashboardActivity.this, "No jobs available.", Toast.LENGTH_SHORT).show();
+                    }
+                },
+                e -> Toast.makeText(EmployeeDashboardActivity.this, "Firebase error: " + e.getMessage(), Toast.LENGTH_LONG).show()
+        );
     }
+
 
     /**
      * filter jobs so only ones in users location appear

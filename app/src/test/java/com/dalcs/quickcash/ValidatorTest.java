@@ -184,5 +184,31 @@ public class ValidatorTest {
         assertFalse(Validator.checkValidEmail("   "));
     }
 
-    //
+    // ===== Application Track Management Validation Tests =====
+    @Test
+    public void isStringEmpty_nullOrBlank_returnsTrue() {
+        assertTrue(Validator.isStringEmpty(null));
+        assertTrue(Validator.isStringEmpty(""));
+        assertTrue(Validator.isStringEmpty("   "));
+    }
+
+    @Test
+    public void isStringEmpty_nonBlank_returnsFalse() {
+        assertFalse(Validator.isStringEmpty("x"));
+        assertFalse(Validator.isStringEmpty("  job  "));
+    }
+
+    @Test
+    public void isPayRateValid_validNumbers_returnTrue() {
+        assertTrue(Validator.isPayRateValid("10"));
+        assertTrue(Validator.isPayRateValid("15.50"));
+    }
+
+    @Test
+    public void isPayRateValid_invalidValues_returnFalse() {
+        assertFalse(Validator.isPayRateValid(null));
+        assertFalse(Validator.isPayRateValid(""));
+        assertFalse(Validator.isPayRateValid("abc"));
+        assertFalse(Validator.isPayRateValid("-5"));
+    }
 }

@@ -28,6 +28,9 @@
         <activity android:name=".ui.MainActivity" />
         <activity android:name=".ui.EmailValidationActivity" />
         <activity android:name=".ui.JobPostingActivity" />
+        <activity android:name=".ui.JobApplicationReviewActivity" />
+        <activity android:name=".ui.MyApplicationsActivity" />
+
         <activity
             android:name=".ui.LoginActivity"
             android:exported="true">
@@ -40,6 +43,11 @@
         <activity android:name=".ui.JobSearch" />
         <activity android:name=".ui.JobDetail" />
         <activity android:name=".ui.JobMapActivity" />
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="@string/google_maps_key" />
+
+
 
         <service
             android:name=".firebase.MyFirebaseMessagingService"

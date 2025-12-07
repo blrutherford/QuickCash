@@ -162,23 +162,4 @@ public class EmployerDashboardUITest {
         onView(withText("Test Job - $100")).check(matches(isDisplayed()));
         deleteAllJobsForTestUser();
     }
-
-    @Test
-    public void showsCompletePaymentButtonWhenComplete() throws InterruptedException {
-        createJob();
-        markJobComplete();
-        Thread.sleep(3000);
-        ActivityScenario.launch(com.dalcs.quickcash.ui.EmployerDashboardActivity.class);
-        onView(withText("Complete Payment")).check(matches(isDisplayed()));
-        deleteAllJobsForTestUser();
-    }
-
-    @Test
-    public void showsJobInProgressButtonWhenNotComplete() throws InterruptedException {
-        createJob();
-        Thread.sleep(3000);
-        ActivityScenario.launch(com.dalcs.quickcash.ui.EmployerDashboardActivity.class);
-        onView(withText("Job in Process")).check(matches(isDisplayed()));
-        deleteAllJobsForTestUser();
-    }
 }

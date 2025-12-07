@@ -12,9 +12,11 @@ import com.google.firebase.database.Query;
 
 import java.util.ArrayList;
 import java.util.List;
-
-
 import java.util.HashSet;
+import java.util.Map;
+import java.util.HashMap;
+
+
 
 public class JobCRUD {
 
@@ -37,7 +39,7 @@ public class JobCRUD {
     public interface OnJobsLoadedListener {
         void onJobsLoaded(List<Job> jobs);
     }
-    
+
     public interface OnJobDeletedListener {
         void onJobDeleted();
     }
@@ -52,7 +54,6 @@ public class JobCRUD {
      */
     public interface OnJobsReadListener {
         void onJobsLoaded(List<Job> jobs);
-
         void onNoJobsFound();
     }
 
@@ -85,65 +86,26 @@ public class JobCRUD {
                 .addOnFailureListener(errorListener::onError);
     }
 
-    public void getAllJobs(@NonNull OnJobsReadListener readListener, @NonNull OnErrorListener errorListener) {
-        //find the firebase jobs branch
-        //return cause of failure
-        databaseReference.get().addOnSuccessListener(
-                snapshot -> {
-
-                    if (snapshot.exists() && snapshot.getChildrenCount() > 0) {
-
-                        //get jobs
-                        List<Job> jobsFetched = new ArrayList<>();
-                        for (DataSnapshot jobname : snapshot.getChildren()) {
-                            Job j = jobname.getValue(Job.class);
-                            if (j != null) {
-                                jobsFetched.add(j);
-                            }
-                        }
-
-                        //return jobs
-                        readListener.onJobsLoaded(jobsFetched);
-                    } else {
-                        readListener.onNoJobsFound();
-                    }
-
-                }).addOnFailureListener(errorListener::onError);
-    }
-
     /**
-     * Get unique categories by going through jobs
+     * Marks a job as complete in the Realtime Database.
      *
-     * @param readListener
+     * @param jobId     the id of the job node in "jobs"
+     * @param onSuccess called when setValue succeeds
+     * @param onError   called when setValue fails
      */
-    public void getUniqueJobCategories(@NonNull OnCategoriesReadListener readListener, @NonNull OnErrorListener errorListener) {
-        //store categories
-        HashSet<String> hash_id = new HashSet<>();
+    public void closeJob(@NonNull String jobId,
+                         @NonNull OnJobUpdatedListener onSuccess,
+                         @NonNull OnErrorListener onError) {
+        DatabaseReference jobRef = databaseReference.child(jobId);
 
-        //return cause of failure
-        databaseReference.get().addOnSuccessListener(
-                snapshot -> {
+        Map<String, Object> updates = new HashMap<>();
+        updates.put("complete", true);
 
-                    //checking jobs database exists
-                    if (snapshot.exists()) {
-
-                        //iterate through every job
-                        for (DataSnapshot jobSnapshot : snapshot.getChildren()) {
-
-                            String category = jobSnapshot.child("category").getValue(String.class);
-                            // take content of job branch "category"
-                            if (category != null && !category.isEmpty()) {
-                                hash_id.add(category);
-                            }
-                            //if not empty and null, return it.
-                        }
-
-                        //return jobs
-                        readListener.onCategoriesLoaded(hash_id);
-                    }
-
-                }).addOnFailureListener(errorListener::onError);
+        jobRef.updateChildren(updates)
+                .addOnSuccessListener(aVoid -> onSuccess.onJobUpdated())
+                .addOnFailureListener(onError::onError);
     }
+
 
     public void getJobsByPosterId(String employerId, @NonNull OnJobsLoadedListener loadedListener, @NonNull OnErrorListener errorListener) {
         Query query = databaseReference.orderByChild("employerId").equalTo(employerId);
@@ -155,7 +117,7 @@ public class JobCRUD {
                 // Loop through all the results of the query
                 for (DataSnapshot snapshot : dataSnapshot.getChildren()) {
                     Job job = snapshot.getValue(Job.class);
-                    if (job != null) {
+                    if (job != null && !job.getComplete()) {
                         job.setJobId(snapshot.getKey());
                         jobs.add(job);
                     }
@@ -167,6 +129,37 @@ public class JobCRUD {
             @Override
             public void onCancelled(@NonNull DatabaseError databaseError) {
                 // Pass the error to the listener
+                errorListener.onError(databaseError.toException());
+            }
+        });
+    }
+    /**
+     * Retrieves all jobs from the Firebase database, capturing the unique key for each.
+     *
+     * @param loadedListener A listener to be called on successful data retrieval.
+     * @param errorListener  A listener to be called if an error occurs.
+     */
+    public void getAllJobs(@NonNull OnJobsLoadedListener loadedListener, @NonNull OnErrorListener errorListener) {
+        databaseReference.addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
+                List<Job> jobs = new ArrayList<>();
+                if (dataSnapshot.exists()) {
+                    // Loop through all the results of the query
+                    for (DataSnapshot snapshot : dataSnapshot.getChildren()) {
+                        Job job = snapshot.getValue(Job.class);
+                        if (job != null && !job.getComplete()) {
+                            String key = snapshot.getKey();
+                            job.setJobId(key);
+                            jobs.add(job);
+                        }
+                    }
+                }
+                loadedListener.onJobsLoaded(jobs);
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError databaseError) {
                 errorListener.onError(databaseError.toException());
             }
         });

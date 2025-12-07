@@ -35,5 +35,6 @@
     <string name="password">password</string>
     <string name="register">Register</string>
     <string name="create_account">Create Account</string>
+    <string name="expand_applicant_details">Expand to see applicant details</string>
 
 </resources>

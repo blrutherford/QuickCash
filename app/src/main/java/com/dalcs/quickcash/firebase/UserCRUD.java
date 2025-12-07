@@ -1,12 +1,17 @@
 package com.dalcs.quickcash.firebase;
 
+import androidx.annotation.NonNull;
+
 import com.dalcs.quickcash.util.User;
 import com.google.android.gms.tasks.Task;
 import com.google.firebase.auth.AuthResult;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.dalcs.quickcash.util.UserLocation;
+import com.google.firebase.database.ValueEventListener;
 
 public class UserCRUD {
 
@@ -27,6 +32,11 @@ public class UserCRUD {
 
     public interface LoginCallBack {
         void onLoginResult(String message, boolean success);
+    }
+
+    public interface OnUserLoadedListener {
+        void onUserLoaded(User user);
+        void onError(Exception e);
     }
     public void loginWithEmailAndPassword(String email, String password, LoginCallBack callBack){
         mAuth.signInWithEmailAndPassword(email, password).addOnCompleteListener(task -> {
@@ -132,5 +142,24 @@ public class UserCRUD {
                     callback.onCityReceived(city);
                 })
                 .addOnFailureListener(callback::onError);
+    }
+
+    public void getUserById(String userId, @NonNull OnUserLoadedListener listener) {
+        usersDbRef.child(userId).addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                if (snapshot.exists()) {
+                    User user = snapshot.getValue(User.class);
+                    listener.onUserLoaded(user);
+                } else {
+                    listener.onError(new Exception("User not found."));
+                }
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                listener.onError(error.toException());
+            }
+        });
     }
 }
