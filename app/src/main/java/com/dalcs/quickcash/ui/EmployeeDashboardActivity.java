@@ -165,7 +165,7 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
     public void updateCity(String city) {
         runOnUiThread(() -> {
             currentCity = city;
-            cityNameTextView.setText("Your city is Halifax");
+            cityNameTextView.setText("Your city is " + city);
             new UserCRUD().saveUserLocation(city);
             filterJobsByLocation(currentCity);
         });
@@ -222,4 +222,16 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
             jobAdapter.update(localJobs);
         }
     }
+
+    /**
+     * For reloading
+     */
+    @RequiresPermission(allOf = {Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION})
+    @Override
+    protected void onResume() {
+        super.onResume();
+        requestCity();
+        loadAllJobs();
+    }
+
 }
