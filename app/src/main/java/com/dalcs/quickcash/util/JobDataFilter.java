@@ -4,14 +4,17 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * Utility class for filtering and searching lists of Job objects based on various criteria.
+ */
 public class JobDataFilter {
 
     /**
-     * Filters jobs by field
-     * @param jobs
-     * @param field the database field / columns
-     * @param value string matching value
-     * @return
+     * Filters list of jobs based on an exact match within the specified database field.
+     * @param jobs The list of Jobs to be filtered.
+     * @param field The database field for filtering.
+     * @param value The value to search for within the specified field.
+     * @return A new list containing only the Jobs that match the criteria.
      */
     public static List<Job> getJobsByMatching(List<Job> jobs, String field, String value) {
         List<Job> result = new ArrayList<>();
@@ -45,6 +48,11 @@ public class JobDataFilter {
         return result;
     }
 
+    /**
+     * Extracts, returns list of distinct job categories from the provided list
+     * @param jobs The list of Jobs to extract categories from.
+     * @return A list of unique categories
+     */
     public static List<String> getUniqueCategories(List<Job> jobs) {
         Set<String> uniqueCategories = new HashSet<>();
 
@@ -62,6 +70,12 @@ public class JobDataFilter {
         return new ArrayList<>(uniqueCategories);
     }
 
+    /**
+     * Filters jobs based on an exact match of the provided category name.
+     * @param jobs The list of Jobs to be filtered.
+     * @param selectedCategory (case-insensitive) category to filter by
+     * @return A subset of objects that match the category.
+     */
     public static List<Job> filterJobsByCategory(List<Job> jobs, String selectedCategory) {
         List<Job> filtered = new ArrayList<>();
         if (jobs == null || selectedCategory == null || selectedCategory.equalsIgnoreCase("Category")) {
@@ -77,6 +91,12 @@ public class JobDataFilter {
         return filtered;
     }
 
+    /**
+     * Filters jobs that match the keyword in the title, employer ID, or category.
+     * @param jobs The list of Jobs to search through.
+     * @param keyword The keyword  used for the search (partial, case-insensitive matching).
+     * @return The subset of jobs containing the keyword in one of its fields.
+     */
     public static List<Job> searchJobsByKeyword(List<Job> jobs, String keyword) {
         List<Job> filtered = new ArrayList<>();
         if (jobs == null || keyword == null || keyword.trim().isEmpty()) {

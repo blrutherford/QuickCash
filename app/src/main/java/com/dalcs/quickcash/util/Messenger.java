@@ -6,8 +6,19 @@ import android.view.View;
 import com.google.android.material.snackbar.BaseTransientBottomBar;
 import com.google.android.material.snackbar.Snackbar;
 
+/**
+ * Utility class for creating and displaying standardized Android Snackbar messages.
+ */
 public class Messenger {
 
+    /**
+     * Creates and immediately shows a Snackbar
+     *
+     * @param message content to be displayed
+     * @param view to anchor the Snackbar
+     * @param duration for display time.
+     * @return created Snackbar object, or null on failure.
+     */
     public static Snackbar createSnackBar(String message, View view, int duration) {
         try {
             if (message == null || message.trim().isEmpty()) {
