@@ -8,6 +8,9 @@ import android.location.Location;
 import java.util.List;
 import java.util.Locale;
 
+/**
+ * Class that converts geographic coordinates (latitude and longitude) into a human-readable city name.
+ */
 public class GeocoderTranslation {
 
     private final Geocoder geocoder;
@@ -20,6 +23,11 @@ public class GeocoderTranslation {
         geocoder = new Geocoder(context, Locale.getDefault());
     }
 
+    /**
+     * Converts geographic coordinates from a {Location} object to a city name asynchronously.
+     * @param location object containing the latitude and longitude coordinates.
+     * @param callback callback to handle the final result
+     */
     public void getCity(Location location, Callback callback) {
         new Thread(() -> {
             try {

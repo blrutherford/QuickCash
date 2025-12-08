@@ -8,6 +8,9 @@ import java.util.List;
 import java.util.concurrent.Executor;
 import java.util.function.Consumer;
 
+/**
+ * Manages Firebase authentication operations, sending password reset emails.
+ */
 public class AuthManager {
 
     private final FirebaseAuth auth;
@@ -18,6 +21,12 @@ public class AuthManager {
         this.post = postToMain;
     }
 
+    /**
+     * Sends a password reset email after verifying that an account associated with the email exists.
+     * @param email email address to which the password reset link should be sent.
+     * @param onSuccess executed upon successful completion of the reset email task.
+     * @param onFailure executed if the account check or email sending fails.
+     */
     public void sendPasswordReset(
             String email,
             Runnable onSuccess,
@@ -37,6 +46,10 @@ public class AuthManager {
         }
     }
 
+    /**
+     * Processes the result of fetchSignInMethodsForEmail
+     * to verify account existence, then initiates the password reset.
+     */
     private void handleCheck(
             String email,
             Task<SignInMethodQueryResult> resultTask,
@@ -70,6 +83,9 @@ public class AuthManager {
         }
     }
 
+    /**
+     * Posts the final success or failure callback result onto the executing activity
+     */
     private void finishReset(
             Task<Void> t,
             Runnable onSuccess,
